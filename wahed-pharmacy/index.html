@@ -42,14 +42,14 @@ const SB_KEY="sb_publishable_NSZJjX9Rln4Q6wyR5dkYdg_7qNiOgAS";
 const OWNER_USER_ID="420a7f93-8b68-49c3-b8d6-fcdf0ba98568";
 const db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user=null, page="Dashboard", products=[], batches=[], customers=[], suppliers=[], sales=[], purchases=[], expenses=[], cart=[], purchaseCart=[];
+let user=null, cloudStatus="Not synced", page="Dashboard", products=[], batches=[], customers=[], suppliers=[], sales=[], purchases=[], expenses=[], cart=[], purchaseCart=[];
 const money=n=>"৳ "+Number(n||0).toFixed(2), fmt=d=>d?new Date(d).toLocaleDateString():"—";
 const tabs=["Dashboard","Products","Purchase","Sales","Stock & Expiry","Customers","Suppliers","Expenses","Reports","Settings"];
 function msg(t,err=false){const el=$("notice");if(el){el.textContent=t;el.className=err?"error":"muted"}else alert(t)}
 async function fetchAllRows(tableName,orderColumn){
  const rows=[];let from=0;const pageSize=1000;
  while(true){
-  const {data,error}=await db.from(tableName).select("*").order(orderColumn,{ascending:false}).range(from,from+pageSize-1);
+  const {data,error}=await db.from(tableName).select("*").eq("owner_id",user.id).order(orderColumn,{ascending:false}).order("id",{ascending:true}).range(from,from+pageSize-1);
   if(error)throw error;
   rows.push(...(data||[]));
   if(!data||data.length<pageSize)break;
@@ -61,23 +61,23 @@ async function load(){
  if(!user)return;
  if(!navigator.onLine){msg("আপনি Offline আছেন—Cloud Sync-এর জন্য Internet প্রয়োজন।",true);return}
  try{
-  $("net").textContent="Cloud syncing…";
+  cloudStatus="Cloud syncing…";$("net").textContent=cloudStatus;
   const names=["pharmacy_products","pharmacy_batches","pharmacy_customers","pharmacy_suppliers","pharmacy_sales","pharmacy_purchases","pharmacy_expenses"];
   const order=["created_at","created_at","created_at","created_at","sold_at","purchased_at","expense_date"];
   const result=await Promise.all(names.map((n,i)=>fetchAllRows(n,order[i])));
   [products,batches,customers,suppliers,sales,purchases,expenses]=result;
   localStorage.setItem("wahed_cache",JSON.stringify({products,batches,customers,suppliers,sales,purchases,expenses,cloud_synced_at:new Date().toISOString(),owner_id:user.id}));
-  $("net").textContent="Cloud synced";
+  cloudStatus="Cloud synced";$("net").textContent=cloudStatus;
   render();
  }catch(err){
-  $("net").textContent="Sync error";
+  cloudStatus="Sync error";$("net").textContent=cloudStatus;
   console.error("Wahed POS cloud sync failed",err);
   msg("Cloud Sync হয়নি: "+(err.message||"Connection error"),true);
  }
 }
 function cacheLoad(){try{const x=JSON.parse(localStorage.getItem("wahed_cache")||"{}");products=x.products||[];batches=x.batches||[];customers=x.customers||[];suppliers=x.suppliers||[];sales=x.sales||[];purchases=x.purchases||[];expenses=x.expenses||[]}catch{}}
 function shell(){ $("auth").classList.add("hidden");$("app").classList.remove("hidden");$("userbox").innerHTML='<button class="secondary" id="logout">Log out</button>'; $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};$("nav").innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(page===t?'active':'')+'">'+t+'</button>').join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{page=b.dataset.tab;render()}); }
-function render(){shell();$("offline").classList.toggle("hidden",navigator.onLine);$("net").textContent=navigator.onLine?"Online":"Offline";$("nav").innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(page===t?'active':'')+'">'+t+'</button>').join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{page=b.dataset.tab;render()});const v=$("view");({Dashboard:dashboard,Products:productPage,Purchase:purchasePage,Sales:salesPage,"Stock & Expiry":stockPage,Customers:customerPage,Suppliers:supplierPage,Expenses:expensePage,Reports:reportPage,Settings:settingsPage}[page]||dashboard)(v)}
+function render(){shell();$("offline").classList.toggle("hidden",navigator.onLine);$("net").textContent=navigator.onLine?cloudStatus:"Offline";$("nav").innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(page===t?'active':'')+'">'+t+'</button>').join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{page=b.dataset.tab;render()});const v=$("view");({Dashboard:dashboard,Products:productPage,Purchase:purchasePage,Sales:salesPage,"Stock & Expiry":stockPage,Customers:customerPage,Suppliers:supplierPage,Expenses:expensePage,Reports:reportPage,Settings:settingsPage}[page]||dashboard)(v)}
 function dashboard(v){const stock=batches.reduce((a,b)=>a+Number(b.quantity),0),today=new Date().toDateString(),day=sales.filter(s=>new Date(s.sold_at).toDateString()===today).reduce((a,s)=>a+Number(s.total),0),due=sales.reduce((a,s)=>a+Number(s.total)-Number(s.paid),0),expired=batches.filter(b=>b.expiry_date&&new Date(b.expiry_date)<new Date()).length,low=products.filter(p=>batches.filter(b=>b.product_id===p.id).reduce((a,b)=>a+Number(b.quantity),0)<=Number(p.reorder_level||0)).length;
 v.innerHTML='<h2>Dashboard</h2><div class="grid">'+[['Today Sales',money(day)],['Stock Units',stock],['Customer Due',money(due)],['Low Stock',low],['Expired Batches',expired],['Products',products.length]].map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join("")+'</div><div class="panel"><h3>Quick actions</h3><div class="actions"><button onclick="go(\'Sales\')">＋ New Sale</button><button class="secondary" onclick="go(\'Purchase\')">＋ Purchase Stock</button><button class="secondary" onclick="go(\'Products\')">＋ Add Product</button></div></div><div class="panel"><h3>Recent Sales</h3>'+table(["Date","Customer","Total","Paid","Due"],sales.slice(0,7).map(s=>[fmt(s.sold_at),esc(s.customer_name||"Walk-in"),money(s.total),money(s.paid),money(Number(s.total)-Number(s.paid))]))+'</div>'}
 function go(t){page=t;render()}
@@ -128,7 +128,7 @@ $("forgot").onclick=async()=>{if(!validEmail())return;const {error}=await db.aut
 $("togglePassword").onclick=()=>{const p=$("password"),show=p.type==="password";p.type=show?"text":"password";$("togglePassword").textContent=show?"Hide":"Show";$("togglePassword").setAttribute("aria-label",show?"Hide password":"Show password")};
 async function start(){const {data}=await db.auth.getSession();user=data.session?.user;if(!user)return;if(user.id!==OWNER_USER_ID){await db.auth.signOut();user=null;authMessage("এই POS শুধু অনুমোদিত Owner account-এর জন্য।",true);return}$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("signup").classList.add("hidden");cacheLoad();render();if(navigator.onLine)await load()}
 db.auth.onAuthStateChange((_e,s)=>{if(s?.user){user=s.user;start()}});
-window.addEventListener("online",()=>{if(user)load();$("offline").classList.add("hidden");$("net").textContent="Reconnecting…"});window.addEventListener("offline",()=>{$("offline").classList.remove("hidden");$("net").textContent="Offline"});
+window.addEventListener("online",()=>{if(user){cloudStatus="Reconnecting…";load()}$("offline").classList.add("hidden");$("net").textContent="Reconnecting…"});window.addEventListener("offline",()=>{$("offline").classList.remove("hidden");$("net").textContent="Offline"});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(console.warn);
 start();
 </script></body></html>
