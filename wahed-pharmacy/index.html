@@ -99,6 +99,6 @@ $("togglePassword").onclick=()=>{const p=$("password"),show=p.type==="password";
 async function start(){const {data}=await db.auth.getSession();user=data.session?.user;if(!user)return;$("auth").classList.add("hidden");$("app").classList.remove("hidden");cacheLoad();render();if(navigator.onLine)await load()}
 db.auth.onAuthStateChange((_e,s)=>{if(s?.user){user=s.user;start()}});
 window.addEventListener("online",()=>{if(user)load();$("offline").classList.add("hidden")});window.addEventListener("offline",()=>{$("offline").classList.remove("hidden");$("net").textContent="Offline"});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(console.warn);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(console.warn);
 start();
 </script></body></html>
