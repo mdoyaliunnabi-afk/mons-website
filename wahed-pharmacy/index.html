@@ -111,7 +111,37 @@ function salesPage(v){v.innerHTML='<h2>New Sale</h2><div class="panel"><div clas
 function cartTableSale(){return table(["Product / Batch","Qty","Price",""],cart.map((x,i)=>[esc(products.find(p=>p.id===x.product_id)?.name||"")+" / "+esc(x.batch_no),x.quantity,money(x.unit_price),'<button class="danger" onclick="cart.splice('+i+',1);render()">×</button>']))}
 function scanAdd(){const q=$("sScan").value.trim().toLowerCase(),p=products.find(p=>p.id===q||p.name.toLowerCase()===q||[p.barcode,p.pack_barcode,p.unit_barcode].some(z=>String(z||"").toLowerCase()===q));if(!p)return msg("Product পাওয়া যায়নি",true);const b=batches.filter(b=>b.product_id===p.id&&Number(b.quantity)>0&&(!b.expiry_date||new Date(b.expiry_date)>=new Date())).sort((a,b)=>String(a.expiry_date||"9999").localeCompare(String(b.expiry_date||"9999")))[0];if(!b)return msg("এই পণ্যের sellable stock নেই",true);const isBox=[p.pack_barcode,p.barcode].some(z=>String(z||"").toLowerCase()===q)&&Number(p.pack_size||1)>1;const qty=isBox?Number(p.pack_size):1;const old=cart.find(x=>x.batch_id===b.id);if(old)old.quantity+=qty;else cart.push({product_id:p.id,batch_id:b.id,batch_no:b.batch_no,quantity:qty,unit_price:Number(b.sale_price)});render()}
 function setQty(){const q=Number($("sq").value);if(!cart.length||q<=0)return msg("আগে item যোগ করুন",true);cart[cart.length-1].quantity=q;$("scart").innerHTML=cartTableSale()}
-async function cameraScan(){if(!("BarcodeDetector" in window))return msg("এই browser-এ camera barcode scanning support নেই; scanner keyboard/input ব্যবহার করুন",true);try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});const video=document.createElement("video");video.srcObject=stream;await video.play();const dlg=document.createElement("div");dlg.className="panel";dlg.style="position:fixed;inset:10%;z-index:20;background:white";dlg.innerHTML='<button onclick="this.parentElement.remove()">Close scanner</button>';dlg.append(video);document.body.append(dlg);const detector=new BarcodeDetector();const timer=setInterval(async()=>{try{const codes=await detector.detect(video);if(codes.length){$("sScan").value=codes[0].rawValue;clearInterval(timer);stream.getTracks().forEach(t=>t.stop());dlg.remove();scanAdd()}}catch{}},500)}catch(e){msg(e.message,true)}}
+async function cameraScan(){
+ let stream=null,reader=null,controls=null,timer=null,closed=false;
+ const stop=()=>{closed=true;if(timer)clearInterval(timer);try{controls?.stop()}catch{}try{reader?.reset()}catch{}try{stream?.getTracks().forEach(t=>t.stop())}catch{}dlg?.remove()};
+ let dlg;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("Camera চালাতে HTTPS ও camera permission প্রয়োজন।");
+  dlg=document.createElement("div");dlg.className="panel";dlg.style="position:fixed;inset:3%;z-index:30;background:white;overflow:auto;box-shadow:0 8px 40px #0005";
+  dlg.innerHTML='<h3>Barcode Scanner</h3><p id="scanStatus" class="muted">ক্যামেরা চালু হচ্ছে… Barcode-টি ক্যামেরার সামনে ধরুন।</p><video id="scanVideo" playsinline muted autoplay></video><div class="actions"><button type="button" id="scanClose" class="secondary">Close scanner</button></div>';
+  document.body.append(dlg);dlg.querySelector("#scanClose").onclick=stop;
+  const video=dlg.querySelector("#scanVideo"),status=dlg.querySelector("#scanStatus");
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  if(closed)return;
+  video.srcObject=stream;await video.play();
+  const found=value=>{if(closed||!value)return;const input=$("sScan");if(input)input.value=value;stop();if(input)scanAdd();};
+  if("BarcodeDetector" in window){
+   const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code","itf","codabar"]});
+   status.textContent="ক্যামেরা প্রস্তুত। Barcode-টি ফ্রেমের মধ্যে ধরুন।";
+   timer=setInterval(async()=>{if(closed||video.readyState<2)return;try{const codes=await detector.detect(video);if(codes.length)found(codes[0].rawValue)}catch(e){}},350);
+  }else{
+   status.textContent="এই browser-এ built-in scanner নেই; বিকল্প scanner লোড হচ্ছে…";
+   if(!window.ZXingBrowser){
+    await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js";s.onload=resolve;s.onerror=()=>reject(Error("বিকল্প barcode scanner লোড হয়নি। Internet সংযোগ পরীক্ষা করুন।"));document.head.append(s)});
+   }
+   if(closed)return;
+   if(!window.ZXingBrowser?.BrowserMultiFormatReader)throw Error("Barcode scanner library পাওয়া যায়নি।");
+   reader=new ZXingBrowser.BrowserMultiFormatReader();
+   status.textContent="ক্যামেরা প্রস্তুত। Barcode-টি ফ্রেমের মধ্যে ধরুন।";
+   controls=await reader.decodeFromVideoElement(video,(result)=>{if(result)found(result.getText())});
+  }
+ }catch(e){stop();msg("Camera scanner চালু হয়নি: "+(e.message||e),true)}
+}
 async function saveSale(){try{if(!navigator.onLine)throw Error("Sale সংরক্ষণ করতে Internet প্রয়োজন");if(!["owner","seller"].includes(userRole))throw Error("অনুমোদিত Owner/Seller login প্রয়োজন");if(!cart.length)throw Error("Cart খালি");const c=customers.find(c=>c.id===$("sCust").value);const {data,error}=await db.rpc("pharmacy_record_sale",{p_sale:{customer_id:c?.id||null,customer_name:c?.name||"Walk-in",discount:Number($("sdiscount").value||0),paid:Number($("spaid").value||0)},p_items:cart.map(x=>({batch_id:x.batch_id,quantity:x.quantity,unit_price:x.unit_price}))});if(error)throw error;cart=[];await load();msg("Sale saved successfully")}catch(e){msg(e.message,true)}}
 function stockPage(v){const now=new Date(),soon=new Date();soon.setDate(soon.getDate()+90);v.innerHTML='<h2>Stock & Batch / Expiry</h2>'+table(["Product","Batch","Expiry","Qty","Cost","Sale","Status"],batches.map(b=>{const p=products.find(p=>p.id===b.product_id)||{};const ex=b.expiry_date?new Date(b.expiry_date):null;return [esc(p.name||"—"),esc(b.batch_no),fmt(b.expiry_date),b.quantity,money(b.cost_price),money(b.sale_price),ex&&ex<now?'<span class="error">Expired</span>':ex&&ex<soon?'<span class="pill">Expiring soon</span>':'OK']}))}
 function simplePeople(v,type,rows){const isC=type==="customer",t=isC?"pharmacy_customers":"pharmacy_suppliers";v.innerHTML='<h2>'+type.charAt(0).toUpperCase()+type.slice(1)+'</h2><div class="panel"><div class="row">'+formField("personName","Name")+formField("personPhone","Phone")+formField("personAddr","Address")+'<button onclick="savePerson(\''+t+'\')">Save</button></div><p id="notice"></p></div>'+table(["Name","Phone","Address"],rows.map(x=>[esc(x.name),esc(x.phone||""),esc(x.address||"")]))}
