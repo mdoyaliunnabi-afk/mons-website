@@ -96,9 +96,9 @@ function shell(){ $("auth").classList.add("hidden");$("app").classList.remove("h
 function render(){shell();$("offline").classList.toggle("hidden",navigator.onLine);$("net").textContent=navigator.onLine?cloudStatus:"Offline";$("nav").innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(page===t?'active':'')+'">'+t+'</button>').join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{page=b.dataset.tab;render()});const v=$("view");({Dashboard:dashboard,Products:productPage,Purchase:purchasePage,Sales:salesPage,"Stock & Expiry":stockPage,Customers:customerPage,Suppliers:supplierPage,Expenses:expensePage,Reports:reportPage,Settings:settingsPage}[page]||dashboard)(v)}
 function dashboard(v){
  const stock=batches.reduce((a,b)=>a+Number(b.quantity||0),0),now=new Date();
- const todayKey=now.toDateString(),monthKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ const todayKey=now.toDateString(),todayISO=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-"),monthKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
  const todaySales=sales.filter(s=>new Date(s.sold_at).toDateString()===todayKey);
- const monthSales=sales.filter(s=>String(s.sold_at||"").slice(0,7)===monthKey);
+ const monthSales=sales.filter(s=>{const d=new Date(s.sold_at);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===monthKey});
  const profitFor=list=>{
   const ids=new Set(list.map(x=>x.id));
   const lines=saleItems.filter(x=>ids.has(x.sale_id));
@@ -106,7 +106,7 @@ function dashboard(v){
   const discount=list.reduce((a,x)=>a+Number(x.discount||0),0);
   return gross-discount;
  };
- const todayExpense=expenses.filter(e=>String(e.expense_date||"").slice(0,10)===now.toISOString().slice(0,10)).reduce((a,e)=>a+Number(e.amount||0),0);
+ const todayExpense=expenses.filter(e=>String(e.expense_date||"").slice(0,10)===todayISO).reduce((a,e)=>a+Number(e.amount||0),0);
  const monthExpense=expenses.filter(e=>String(e.expense_date||"").slice(0,7)===monthKey).reduce((a,e)=>a+Number(e.amount||0),0);
  const todayNet=profitFor(todaySales)-todayExpense,monthNet=profitFor(monthSales)-monthExpense,allNet=profitFor(sales)-expenses.reduce((a,e)=>a+Number(e.amount||0),0);
  const day=todaySales.reduce((a,s)=>a+Number(s.total||0),0);
