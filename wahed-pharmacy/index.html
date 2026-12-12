@@ -85,6 +85,8 @@ async function load(){
  }catch(err){
   cloudStatus="Sync error";$("net").textContent=cloudStatus;
   console.error("Wahed POS cloud sync failed",err);
+  const v=$("view");
+  if(v){v.insertAdjacentHTML("afterbegin",'<div class="alert error" style="padding:14px;margin:10px 0"><b>Cloud data load হয়নি</b><p style="margin:6px 0">'+esc(err.message||"Connection error")+'</p><button onclick="load()">আবার চেষ্টা করুন</button></div>');}
   msg("Cloud Sync হয়নি: "+(err.message||"Connection error"),true);
  }
 }
