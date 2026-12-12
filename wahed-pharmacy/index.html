@@ -44,7 +44,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}td,th{p
 @media(min-width:560px){.wrap{padding:18px}.row{flex-direction:row;flex-wrap:wrap;align-items:end}.field{min-width:180px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:23px}}
 @media(max-width:360px){.wrap{padding:9px}.grid{gap:7px}.stat,.panel{padding:10px}.stat b{font-size:18px}header strong{font-size:16px}}
 </style></head><body>
-<header><div style="display:flex;align-items:center;gap:11px"><div aria-hidden="true" style="width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#fff,#fce7f3);display:grid;place-items:center;color:#6d28d9;font-weight:1000;font-size:21px;box-shadow:0 3px 12px #30105b40;transform:rotate(-5deg)">W<span style="color:#ec4899">+</span></div><div><strong>Wahed Pharmacy</strong><div style="font-size:12px;opacity:.9;font-weight:600">POS · Bogura</div></div></div><div style="display:flex;align-items:center;gap:9px"><button type="button" id="appRefreshBtn" class="secondary" title="অ্যাপ Refresh করুন" aria-label="অ্যাপ Refresh করুন" onclick="window.location.reload()" style="min-width:42px;width:42px;height:42px;padding:0;border-radius:12px;font-size:22px;display:grid;place-items:center">↻</button><div id="userbox"></div></div></header>
+<header><div style="display:flex;align-items:center;gap:11px"><div aria-hidden="true" style="width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#fff,#fce7f3);display:grid;place-items:center;color:#6d28d9;font-weight:1000;font-size:21px;box-shadow:0 3px 12px #30105b40;transform:rotate(-5deg)">W<span style="color:#ec4899">+</span></div><div><strong>Wahed Pharmacy</strong><div style="font-size:12px;opacity:.9;font-weight:600">POS · Bogura</div></div></div><div style="display:flex;align-items:center;gap:9px"><button type="button" id="appRefreshBtn" class="secondary" title="অ্যাপ Refresh করুন" aria-label="অ্যাপ Refresh করুন" onclick="refreshDashboard()" style="min-width:42px;width:42px;height:42px;padding:0;border-radius:12px;font-size:22px;display:grid;place-items:center">↻</button><div id="userbox"></div></div></header>
 <div id="auth" class="auth"><section id="loginPanel"><h2>Login</h2><p class="muted">আপনার Owner অথবা অনুমোদিত Seller account দিয়ে প্রবেশ করুন।</p><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="your@email.com"></div><div class="field"><label>Password</label><div style="display:flex;gap:7px"><input id="password" type="password" autocomplete="current-password" placeholder="আপনার Password"><button class="secondary" type="button" id="togglePassword" style="min-width:92px">Show</button></div></div><div class="actions"><button id="login">Login</button></div><div class="actions"><button class="secondary" id="forgot">Forgot password?</button><button class="secondary" type="button" id="showSignup">Create account</button></div><p id="loginMsg" class="muted" aria-live="polite"></p></section><section id="signupPanel" class="hidden"><h2>Create Seller Account</h2><p class="muted">নতুন Seller account খুলুন। নাম ও Email দিন, Email OTP verify করার পর Owner-এর approval লাগবে।</p><div class="field"><label>আপনার নাম</label><input id="signupName" type="text" autocomplete="name" maxlength="80" placeholder="সম্পূর্ণ নাম"></div><div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="your@email.com"></div><div class="field"><label>Create Password</label><div style="display:flex;gap:7px"><input id="signupPassword" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর"><button class="secondary" type="button" id="toggleSignupPassword" style="min-width:92px">Show</button></div></div><div class="field"><label>Confirm Password</label><input id="signupConfirmPassword" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড আবার লিখুন"></div><div class="actions"><button id="signup">Create account</button></div><section id="signupOtpPanel" class="hidden"><div class="field"><label>Email OTP (ইমেইলে পাওয়া কোড)</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="ইমেইলের verification code"></div><div class="actions"><button type="button" id="verifySignupOtp">Verify Email OTP</button><button type="button" class="secondary" id="resendSignupOtp">Resend OTP</button></div></section><div class="actions"><button class="secondary" type="button" id="showLogin">Back to Login</button></div><p id="signupMsg" class="muted" aria-live="polite"></p></section></div>
 <main id="app" class="wrap hidden"><div id="offline" class="alert hidden">আপনি Offline আছেন। আগে লোড করা ডাটা দেখা যাবে; নতুন বিক্রয়/ক্রয়/পরিবর্তন করতে Internet প্রয়োজন।</div>
 <div class="nav" id="nav"></div><section id="view"></section><div class="foot">Wahed Pharmacy POS · ৳ · Receipt printing disabled · <span id="net">Online</span></div></main>
@@ -71,6 +71,13 @@ async function fetchAllRows(tableName,orderColumn){
  return rows;
 }
 async function syncNow(){const b=$("syncNowBtn");if(b){b.disabled=true;b.textContent="Sync হচ্ছে…"}cloudStatus="Sync requested…";const n=$("net");if(n)n.textContent=cloudStatus;try{await load()}finally{const current=$("syncNowBtn");if(current){current.disabled=false;current.textContent="↻ Sync Now"}}}
+async function refreshDashboard(){
+ const b=$("appRefreshBtn");
+ if(!user){authMessage("আগে Owner/Seller account দিয়ে Login করুন।",true);return}
+ if(!navigator.onLine){msg("Internet সংযোগ নেই—Refresh করা যাচ্ছে না।",true);return}
+ if(b){b.disabled=true;b.textContent="…"}
+ try{await load()}finally{if(b){b.disabled=false;b.textContent="↻"}}
+}
 async function load(){
  if(!user)return;
  if(!navigator.onLine){msg("আপনি Offline আছেন—Cloud Sync-এর জন্য Internet প্রয়োজন।",true);return}
@@ -259,26 +266,38 @@ db.auth.onAuthStateChange((event)=>{if(event!=="PASSWORD_RECOVERY")return;recove
 $("togglePassword").onclick=()=>{const p=$("password"),show=p.type==="password";p.type=show?"text":"password";$("togglePassword").textContent=show?"Hide":"Show"};
 $("toggleSignupPassword").onclick=()=>{const p=$("signupPassword"),show=p.type==="password";p.type=show?"text":"password";$("toggleSignupPassword").textContent=show?"Hide":"Show"};
 async function start(){if(recoveryMode)return;if(!db){authMessage("Login service লোড হয়নি। Internet চালু করে পেজ Refresh করুন; প্রয়োজনে অন্য নেটওয়ার্কে চেষ্টা করুন।",true);return}const {data}=await db.auth.getSession();user=data.session?.user;if(!user)return;const {data:roleData,error:roleError}=await db.rpc("pharmacy_my_role");if(roleError){authMessage("Account role যাচাই হয়নি: "+roleError.message,true);return}userRole=roleData||"none";if(userRole==="none"){const {data:req,error:reqError}=await db.rpc("pharmacy_request_seller");if(reqError){authMessage(reqError.message,true);return}userRole=req||"seller_pending"}if(userRole==="seller_pending"){$("app").classList.add("hidden");$("auth").classList.remove("hidden");showAuthPanel("login");authMessage("আপনার Seller account request Owner-এর অনুমোদনের অপেক্ষায় আছে।",true);return}if(userRole==="seller_disabled"){await db.auth.signOut();user=null;showAuthPanel("login");authMessage("এই Seller account-এর access Owner বন্ধ করেছেন।",true);return}if(userRole==="seller_active")userRole="seller";if(!["owner","seller"].includes(userRole)){authMessage("এই account-এর access নেই।",true);return}tenantOwnerId=OWNER_USER_ID;$("auth").classList.add("hidden");$("app").classList.remove("hidden");cacheLoad();render();if(navigator.onLine)await load()}
-// Dashboard pull-to-refresh: reload cloud data without reloading the page or signing out.
-let pullStartY=0,pullStartX=0,pullBusy=false;
+// Dashboard pull-to-refresh: intercept a downward pull at the top and sync data in place.
+let pullStartY=0,pullStartX=0,pullBusy=false,pullTracking=false;
 const pullHint=document.createElement("div");
 pullHint.id="pullRefreshHint";
 pullHint.textContent="↓ Refresh করতে নিচে টানুন";
-pullHint.style.cssText="display:none;position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:30;background:#fff;color:#5b21b6;border:1px solid #e8def8;border-radius:24px;padding:9px 16px;box-shadow:0 4px 16px #30105b22;font-size:13px;font-weight:700;white-space:nowrap";
+pullHint.style.cssText="display:none;position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:30;background:#fff;color:#5b21b6;border:1px solid #e8def8;border-radius:24px;padding:9px 16px;box-shadow:0 4px 16px #30105b22;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none";
 document.body.appendChild(pullHint);
 window.addEventListener("touchstart",e=>{
- if(!user||page!=="Dashboard"||window.scrollY>0||!e.touches?.length)return;
- pullStartY=e.touches[0].clientY;pullStartX=e.touches[0].clientX;
+ if(!user||page!=="Dashboard"||window.scrollY>0||!e.touches?.length||pullBusy)return;
+ pullStartY=e.touches[0].clientY;pullStartX=e.touches[0].clientX;pullTracking=true;
 },{passive:true});
+window.addEventListener("touchmove",e=>{
+ if(!pullTracking||!user||page!=="Dashboard"||!e.touches?.length)return;
+ const dy=e.touches[0].clientY-pullStartY,dx=e.touches[0].clientX-pullStartX;
+ if(dy>8&&Math.abs(dy)>Math.abs(dx)&&window.scrollY<=0){
+  e.preventDefault();
+  pullHint.style.display="block";
+  pullHint.textContent=dy>=75?"↻ ছেড়ে দিন—Refresh হবে":"↓ Refresh করতে আরও নিচে টানুন";
+ }
+},{passive:false});
 window.addEventListener("touchend",async e=>{
- if(!user||page!=="Dashboard"||pullBusy||!pullStartY||!e.changedTouches?.length)return;
- const dy=e.changedTouches[0].clientY-pullStartY,dx=e.changedTouches[0].clientX-pullStartX;
- pullStartY=0;
- if(dy<90||Math.abs(dx)>Math.abs(dy)||window.scrollY>0||!navigator.onLine)return;
- pullBusy=true;pullHint.textContent="↻ ডাটা Refresh হচ্ছে…";pullHint.style.display="block";
- try{await load();pullHint.textContent="✓ Dashboard আপডেট হয়েছে"}catch(err){pullHint.textContent="Refresh হয়নি—আবার চেষ্টা করুন"}
- setTimeout(()=>{pullHint.style.display="none";pullBusy=false},1300);
+ if(!pullTracking)return;
+ pullTracking=false;
+ const dy=e.changedTouches?.length?e.changedTouches[0].clientY-pullStartY:0;
+ const dx=e.changedTouches?.length?e.changedTouches[0].clientX-pullStartX:0;
+ pullStartY=0;pullStartX=0;
+ if(!user||page!=="Dashboard"||pullBusy||dy<75||Math.abs(dx)>Math.abs(dy)||!navigator.onLine){pullHint.style.display="none";return}
+ pullBusy=true;pullHint.textContent="↻ ডাটা Refresh হচ্ছে…";
+ try{await load();pullHint.textContent="✓ Refresh সম্পন্ন"}catch(err){pullHint.textContent="Refresh হয়নি—আবার চেষ্টা করুন"}
+ setTimeout(()=>{pullHint.style.display="none";pullBusy=false},1400);
 },{passive:true});
+window.addEventListener("touchcancel",()=>{pullTracking=false;pullStartY=0;pullStartX=0;pullHint.style.display="none"},{passive:true});
 // Auth is initialized once by start(); avoid calling getSession() from inside the auth callback.
 window.addEventListener("online",()=>{if(user){cloudStatus="Reconnecting…";load()}$("offline").classList.add("hidden");$("net").textContent="Reconnecting…"});window.addEventListener("offline",()=>{$("offline").classList.remove("hidden");$("net").textContent="Offline"});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(console.warn);
