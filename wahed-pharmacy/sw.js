@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v28";
+const CACHE="wahed-pos-v29";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
