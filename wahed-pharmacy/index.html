@@ -194,41 +194,35 @@ function cartTableSale(){return table(["Product / Batch","Qty","Price",""],cart.
 function scanAdd(){const q=$("sScan").value.trim().toLowerCase(),p=products.filter(p=>p.is_active!==false).find(p=>p.id===q||[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode].some(z=>String(z||"").trim().toLowerCase()===q))||products.filter(p=>p.is_active!==false).find(p=>[p.name,p.generic_name,p.company].some(z=>String(z||"").toLowerCase().includes(q)));if(!p)return msg("Product পাওয়া যায়নি",true);const b=batches.filter(b=>b.product_id===p.id&&Number(b.quantity)>0&&(!b.expiry_date||new Date(b.expiry_date)>=new Date())).sort((a,b)=>String(a.expiry_date||"9999").localeCompare(String(b.expiry_date||"9999")))[0];if(!b)return msg("এই পণ্যের sellable stock নেই",true);const isBox=[p.pack_barcode,p.barcode].some(z=>String(z||"").toLowerCase()===q)&&Number(p.pack_size||1)>1;const qty=isBox?Number(p.pack_size):1;const old=cart.find(x=>x.batch_id===b.id);if(old)old.quantity+=qty;else cart.push({product_id:p.id,batch_id:b.id,batch_no:b.batch_no,quantity:qty,unit_price:Number(b.sale_price)});render()}
 function setQty(){const q=Number($("sq").value);if(!cart.length||q<=0)return msg("আগে item যোগ করুন",true);cart[cart.length-1].quantity=q;$("scart").innerHTML=cartTableSale()}
 async function cameraScan(targetId="sScan"){
- let stream=null,reader=null,controls=null,closed=false,dlg=null;
- const stop=()=>{closed=true;try{controls?.stop()}catch{}try{reader?.reset()}catch{}try{stream?.getTracks().forEach(t=>t.stop())}catch{}dlg?.remove()};
+ let stream=null,reader=null,controls=null,raf=0,closed=false,dlg=null,detector=null,busy=false;
+ const stop=()=>{closed=true;if(raf)cancelAnimationFrame(raf);try{controls?.stop()}catch{}try{reader?.reset()}catch{}try{stream?.getTracks().forEach(t=>t.stop())}catch{}dlg?.remove()};
  try{
-  if(!navigator.mediaDevices?.getUserMedia)throw Error("এই browser-এ camera পাওয়া যাচ্ছে না। Chrome দিয়ে HTTPS link খুলে Camera permission দিন।");
-  dlg=document.createElement("div");dlg.className="panel";dlg.style="position:fixed;inset:3%;z-index:9999;background:white;overflow:auto;box-shadow:0 8px 40px #0005";
-  dlg.innerHTML='<h3>Barcode Scanner</h3><p id="scanStatus" class="muted">ক্যামেরা চালু হচ্ছে…</p><video id="scanVideo" playsinline muted autoplay style="width:100%;max-height:65vh;object-fit:contain;background:#111;border-radius:12px"></video><div class="actions"><button type="button" id="scanClose" class="secondary">Close scanner</button></div>';
-  document.body.append(dlg);
-  dlg.querySelector("#scanClose").onclick=stop;
+  if(!window.isSecureContext)throw Error("Camera চালাতে HTTPS link প্রয়োজন।");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Error("এই browser-এ camera access নেই। Android Chrome বা iPhone Safari দিয়ে HTTPS link খুলুন।");
+  dlg=document.createElement("div");dlg.className="panel";dlg.style="position:fixed;inset:3%;z-index:99999;background:white;color:#111;overflow:auto;box-shadow:0 8px 40px #0005";
+  dlg.innerHTML='<h3>Barcode Scanner</h3><p id="scanStatus" class="muted">ক্যামেরার অনুমতি চাওয়া হচ্ছে…</p><video id="scanVideo" playsinline muted autoplay style="width:100%;max-height:65vh;object-fit:contain;background:#111;border-radius:12px"></video><div class="actions"><button type="button" id="scanClose" class="secondary">বন্ধ করুন</button></div><small>বারকোডটি পরিষ্কার আলোতে ক্যামেরার সামনে স্থিরভাবে ধরুন।</small>';
+  document.body.append(dlg);dlg.querySelector("#scanClose").onclick=stop;
   const video=dlg.querySelector("#scanVideo"),status=dlg.querySelector("#scanStatus");
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
   if(closed)return;
   video.srcObject=stream;await video.play();
-  status.textContent="Scanner প্রস্তুত—barcode-টি ক্যামেরার সামনে ধরুন।";
+  if("BarcodeDetector" in window){
+   let formats=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"];
+   try{const supported=await BarcodeDetector.getSupportedFormats();formats=formats.filter(x=>supported.includes(x));detector=new BarcodeDetector({formats})}catch{detector=new BarcodeDetector()}
+   status.textContent="ক্যামেরা চালু—বারকোড স্ক্যান হচ্ছে…";
+   const tick=async()=>{if(closed)return;if(!busy&&video.readyState>=2){busy=true;try{const found=await detector.detect(video);if(found?.length){const value=found[0].rawValue;if(value){const input=$(targetId);if(input)input.value=value;stop();if(targetId==="sScan")scanAdd();else if(targetId==="homeStockSearch")searchHomeStock();else if(targetId==="pbar")lookupBarcode(value,targetId);else msg("Barcode scan হয়েছে: "+value);return}}}catch{}finally{busy=false}}if(!closed)raf=requestAnimationFrame(tick)};
+   raf=requestAnimationFrame(tick);return;
+  }
+  status.textContent="Scanner library লোড হচ্ছে…";
   if(!window.ZXingBrowser?.BrowserMultiFormatReader){
-   await new Promise((resolve,reject)=>{
-    const script=document.createElement("script");
-    script.src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js";
-    script.onload=resolve;script.onerror=()=>reject(Error("Scanner library লোড হয়নি। Internet connection পরীক্ষা করুন।"));
-    document.head.append(script);
-   });
+   const urls=["https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js","https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"];
+   let loaded=false;
+   for(const url of urls){try{await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=url;script.onload=resolve;script.onerror=()=>reject(Error("load failed"));document.head.append(script)});if(window.ZXingBrowser?.BrowserMultiFormatReader){loaded=true;break}}catch{}}
+   if(!loaded)throw Error("এই browser-এ built-in scanner নেই এবং scanner library-ও লোড হয়নি। Internet চালু করে আবার চেষ্টা করুন।");
   }
   if(closed)return;
-  if(!window.ZXingBrowser?.BrowserMultiFormatReader)throw Error("Barcode scanner চালু করা যায়নি।");
-  reader=new ZXingBrowser.BrowserMultiFormatReader();
-  controls=await reader.decodeFromVideoElement(video,(result)=>{
-   if(closed||!result)return;
-   const value=result.getText();
-   if(!value)return;
-   const input=$(targetId);
-   if(input)input.value=value;
-   stop();
-   if(targetId==="sScan"&&input)scanAdd();
-   else if(targetId==="homeStockSearch"&&input){input.focus();searchHomeStock()}
-   else if(input){input.focus();if(targetId==="pbar")lookupBarcode(value,targetId);else msg("Barcode scan হয়েছে: "+value)}
-  });
+  reader=new ZXingBrowser.BrowserMultiFormatReader();status.textContent="Scanner প্রস্তুত—বারকোড ক্যামেরার সামনে ধরুন।";
+  controls=await reader.decodeFromVideoElement(video,(result)=>{if(closed||!result)return;const value=result.getText();if(!value)return;const input=$(targetId);if(input)input.value=value;stop();if(targetId==="sScan")scanAdd();else if(targetId==="homeStockSearch")searchHomeStock();else if(targetId==="pbar")lookupBarcode(value,targetId);else msg("Barcode scan হয়েছে: "+value)});
  }catch(e){stop();msg("Camera scanner চালু হয়নি: "+(e.message||e),true)}
 }
 async function saveSale(){try{if(!navigator.onLine)throw Error("Sale সংরক্ষণ করতে Internet প্রয়োজন");if(!["owner","seller"].includes(userRole))throw Error("অনুমোদিত Owner/Seller login প্রয়োজন");if(!cart.length)throw Error("Cart খালি");const c=customers.find(c=>c.id===$("sCust").value);const {data,error}=await db.rpc("pharmacy_record_sale",{p_sale:{customer_id:c?.id||null,customer_name:c?.name||"Walk-in",discount:Number($("sdiscount").value||0),paid:Number($("spaid").value||0)},p_items:cart.map(x=>({batch_id:x.batch_id,quantity:x.quantity,unit_price:x.unit_price}))});if(error)throw error;cart=[];await load();msg("Sale saved successfully")}catch(e){msg(e.message,true)}}
