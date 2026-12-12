@@ -98,7 +98,52 @@ function table(head,rows){return '<div class="tablewrap"><table><thead><tr>'+hea
 function formField(id,label,type="text",placeholder=""){return '<div class="field"><label>'+label+'</label><input id="'+id+'" type="'+type+'" placeholder="'+placeholder+'"></div>'}
 async function add(tableName,obj){if(!navigator.onLine)throw Error("নতুন তথ্য Cloud-এ সংরক্ষণ করতে Internet connection প্রয়োজন");if(!user||!["owner","seller"].includes(userRole))throw Error("অনুমোদিত Owner/Seller login প্রয়োজন");const r=await db.from(tableName).insert({...obj,owner_id:tenantOwnerId});if(r.error)throw r.error;await load()}
 function barcodeField(id,label){return '<div class="field"><label>'+label+'</label><div style="display:flex;gap:6px;align-items:center"><input id="'+id+'" inputmode="numeric" placeholder="Barcode number" style="min-width:0;flex:1"><button type="button" class="secondary" aria-label="Open camera barcode scanner for '+label+'" style="min-width:118px;padding:9px;white-space:nowrap" onclick="cameraScan(\''+id+'\')">📷 Camera Scan</button></div></div>'}
-function productPage(v){v.innerHTML='<h2>Products</h2><div class="panel"><h3>Add medicine / product</h3><div class="row">'+formField("pn","Product name")+formField("pg","Generic name")+formField("pc","Company")+barcodeField("pbar","General barcode")+formField("psku","SKU")+'</div><div class="row">'+formField("ppack","এক বক্সে কয় পিস?","number")+formField("ppackunit","Box unit (বক্স/কার্টন)")+formField("ppieceunit","Piece unit (ট্যাবলেট/পিস)")+barcodeField("ppackbar","Box barcode")+barcodeField("ppiecebar","Piece barcode")+'</div><div class="row"><div class="field"><label>Category</label><input id="pct" placeholder="Medicine / OTC / Other"></div><div class="field"><label>Unit</label><input id="pu" placeholder="piece / strip / bottle"></div><div class="field"><label>Low-stock alert at (pieces)</label><input id="pr" type="number" min="0" value="5"></div><button onclick="saveProduct()">Save product</button></div><p id="notice"></p></div><div class="panel"><input id="psearch" placeholder="Search name, generic, company or barcode" oninput="filterProducts()"><div id="plist">'+productTable(products)+'</div></div>'}
+function productPage(v){v.innerHTML='<h2>Products</h2><div class="panel"><h3>Add medicine / product</h3><div class="row">'+formField("pn","Product name")+formField("pg","Generic name")+formField("pc","Company")+barcodeField("pbar","General barcode")+formField("psku","SKU")+'</div><div class="row">'+formField("ppack","এক বক্সে কয় পিস?","number")+formField("ppackunit","Box unit (বক্স/কার্টন)")+formField("ppieceunit","Piece unit (ট্যাবলেট/পিস)")+barcodeField("ppackbar","Box barcode")+barcodeField("ppiecebar","Piece barcode")+'</div><div class="row"><div class="field"><label>Category</label><input id="pct" placeholder="Medicine / OTC / Other"></div><div class="field"><label>Unit</label><input id="pu" placeholder="piece / strip / bottle"></div><div class="field"><label>Low-stock alert at (pieces)</label><input id="pr" type="number" min="0" value="5"></div><button onclick="saveProduct()">Save product</button></div><p id="barcodeLookupStatus" class="muted" aria-live="polite">General Barcode স্ক্যান করলে অনলাইনে পাওয়া গেলে পণ্যের নাম, জেনেরিক, কোম্পানি ও ক্যাটাগরি পূরণ হবে। দাম নিজে লিখবেন।</p><p id="notice"></p></div><div class="panel"><input id="psearch" placeholder="Search name, generic, company or barcode" oninput="filterProducts()"><div id="plist">'+productTable(products)+'</div></div>'}
+async function lookupBarcode(value,targetId="pbar"){
+ const code=String(value||"").trim(),status=$("barcodeLookupStatus");
+ if(!code)return;
+ if(status)status.textContent="Barcode ডাটাবেজে খোঁজা হচ্ছে…";
+ const set=(id,val)=>{const el=$(id);if(el&&val&&!String(el.value||"").trim())el.value=val};
+ try{
+  let p=null,source="";
+  for(const host of ["world.openfoodfacts.org","world.openbeautyfacts.org","world.openproductsfacts.org"]){
+   try{
+    const res=await fetch("https://"+host+"/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,categories,quantity,ingredients_text,ingredients_text_en,product_type");
+    if(!res.ok)continue;
+    const data=await res.json();
+    if(data.status===1&&data.product?.product_name){p=data.product;source=host;break}
+   }catch(e){}
+  }
+  if(p){
+   set("pn",p.product_name);
+   set("pc",String(p.brands||"").split(",")[0].trim());
+   const ingredients=p.ingredients_text_en||p.ingredients_text||"";
+   set("pg",ingredients?ingredients.slice(0,180):"");
+   const cats=String(p.categories||"").split(",").map(x=>x.trim()).filter(Boolean);
+   set("pct",cats.length?cats[cats.length-1].split(":").pop().trim():"");
+   if(status)status.textContent="পণ্যের তথ্য পাওয়া গেছে ("+source+")। দাম ও বিক্রয়মূল্য নিজে লিখুন।";
+   return;
+  }
+  try{
+   const res=await fetch("https://api.fda.gov/drug/ndc.json?search=packaging.package_ndc:"+encodeURIComponent(code)+"&limit=1");
+   if(res.ok){
+    const data=await res.json(),d=data.results?.[0];
+    if(d){
+     set("pn",d.brand_name||d.generic_name||"");
+     set("pg",(d.active_ingredients||[]).map(x=>x.name).filter(Boolean).join(", "));
+     set("pc",d.labeler_name||"");
+     set("pct",d.dosage_form||"");
+     set("pu",d.dosage_form||"");
+     if(status)status.textContent="ওষুধের তথ্য FDA ডাটাবেজ থেকে পাওয়া গেছে। দাম নিজে লিখুন।";
+     return;
+    }
+   }
+  }catch(e){}
+  if(status)status.textContent="এই Barcode-এর তথ্য অনলাইন ডাটাবেজে পাওয়া যায়নি। Barcode সংরক্ষিত আছে—নাম, জেনেরিক ও কোম্পানি হাতে লিখুন।";
+ }catch(e){
+  if(status)status.textContent="তথ্য খোঁজা যায়নি। Internet সংযোগ পরীক্ষা করে আবার Scan করুন।";
+ }
+}
 function productTable(list){return table(["Product","Generic / Company","Barcode","Stock",""],list.map(p=>[esc(p.name),esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),batches.filter(b=>b.product_id===p.id).reduce((a,b)=>a+Number(b.quantity),0),'<button class="secondary" onclick="editProduct(\''+p.id+'\')">Edit</button>']))}
 async function saveProduct(){try{const pack=Number($("ppack").value||1);if(!Number.isInteger(pack)||pack<1)throw Error("বক্সে পিসের সংখ্যা ১ বা তার বেশি পূর্ণসংখ্যা দিন");await add("pharmacy_products",{name:$("pn").value.trim(),generic_name:$("pg").value,company:$("pc").value,barcode:$("pbar").value||null,sku:$("psku").value||null,category:$("pct").value,unit:$("pu").value||$("ppieceunit").value,pack_size:pack,pack_unit:$("ppackunit").value||"বক্স",piece_unit:$("ppieceunit").value||"পিস",pack_barcode:$("ppackbar").value||null,unit_barcode:$("ppiecebar").value||null,reorder_level:Number($("pr").value||0)});msg("Product saved")}catch(e){msg(e.message,true)}}
 function filterProducts(){const q=$("psearch").value.toLowerCase();$("plist").innerHTML=productTable(products.filter(p=>[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode].join(" ").toLowerCase().includes(q)))}
@@ -145,7 +190,7 @@ async function cameraScan(targetId="sScan"){
    if(input)input.value=value;
    stop();
    if(targetId==="sScan"&&input)scanAdd();
-   else if(input){input.focus();msg("Barcode scan হয়েছে: "+value)}
+   else if(input){input.focus();if(targetId==="pbar")lookupBarcode(value,targetId);else msg("Barcode scan হয়েছে: "+value)}
   });
  }catch(e){stop();msg("Camera scanner চালু হয়নি: "+(e.message||e),true)}
 }
