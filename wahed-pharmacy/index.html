@@ -293,13 +293,13 @@ document.body.appendChild(pullHint);
 function movePullScreen(distance,animate=false){
  const y=Math.max(0,Math.min(110,distance));
  const style=animate?"transform .22s ease-out":"none";
- for(const el of [document.querySelector("header"),$("app")]){
+ for(const el of [$("app")]){
   if(el){el.style.transition=style;el.style.transform=y? "translate3d(0,"+y+"px,0)":"";}
  }
 }
 function resetPullScreen(){movePullScreen(0,true);pullDistance=0;}
 window.addEventListener("touchstart",e=>{
- if(!user||page!=="Dashboard"||window.scrollY>0||!e.touches?.length||pullBusy)return;
+ if(!user||page!=="Dashboard"||window.scrollY>0||!e.touches?.length||pullBusy||e.target.closest("header"))return;
  pullStartY=e.touches[0].clientY;pullStartX=e.touches[0].clientX;pullTracking=true;
 },{passive:true});
 window.addEventListener("touchmove",e=>{
