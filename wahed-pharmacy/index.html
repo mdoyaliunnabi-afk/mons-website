@@ -299,7 +299,8 @@ function movePullScreen(distance,animate=false){
 }
 function resetPullScreen(){movePullScreen(0,true);pullDistance=0;}
 window.addEventListener("touchstart",e=>{
- if(!user||page!=="Dashboard"||window.scrollY>0||!e.touches?.length||pullBusy||e.target.closest("header"))return;
+ const app=$("app");
+ if(!user||page!=="Dashboard"||!app||!app.contains(e.target)||window.scrollY>2||!e.touches?.length||pullBusy)return;
  pullStartY=e.touches[0].clientY;pullStartX=e.touches[0].clientX;pullTracking=true;
 },{passive:true});
 window.addEventListener("touchmove",e=>{
