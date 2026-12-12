@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v35";;
+const CACHE="wahed-pos-v36";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
@@ -19,15 +19,24 @@ self.addEventListener("fetch",event=>{
   const request=event.request;
   if(request.method!=="GET") return;
   const url=new URL(request.url);
-  // Never cache Supabase/API or third-party requests: they must stay live.
   if(url.origin!==self.location.origin) return;
 
   if(request.mode==="navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/wahed-pharmacy/")){
-    event.respondWith(fetch(request).then(response=>{
-      const copy=response.clone();
-      caches.open(CACHE).then(cache=>cache.put("./index.html",copy));
-      return response;
-    }).catch(()=>caches.match("./index.html")));
+    event.respondWith((async()=>{
+      const cached=await caches.match("./index.html");
+      const update=fetch(request).then(response=>{
+        if(response.ok){
+          const copy=response.clone();
+          caches.open(CACHE).then(cache=>cache.put("./index.html",copy));
+        }
+        return response;
+      }).catch(()=>null);
+      if(cached){
+        event.waitUntil(update);
+        return cached;
+      }
+      return (await update)||Response.error();
+    })());
     return;
   }
 
