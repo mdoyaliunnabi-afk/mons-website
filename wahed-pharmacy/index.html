@@ -259,6 +259,26 @@ db.auth.onAuthStateChange((event)=>{if(event!=="PASSWORD_RECOVERY")return;recove
 $("togglePassword").onclick=()=>{const p=$("password"),show=p.type==="password";p.type=show?"text":"password";$("togglePassword").textContent=show?"Hide":"Show"};
 $("toggleSignupPassword").onclick=()=>{const p=$("signupPassword"),show=p.type==="password";p.type=show?"text":"password";$("toggleSignupPassword").textContent=show?"Hide":"Show"};
 async function start(){if(recoveryMode)return;if(!db){authMessage("Login service লোড হয়নি। Internet চালু করে পেজ Refresh করুন; প্রয়োজনে অন্য নেটওয়ার্কে চেষ্টা করুন।",true);return}const {data}=await db.auth.getSession();user=data.session?.user;if(!user)return;const {data:roleData,error:roleError}=await db.rpc("pharmacy_my_role");if(roleError){authMessage("Account role যাচাই হয়নি: "+roleError.message,true);return}userRole=roleData||"none";if(userRole==="none"){const {data:req,error:reqError}=await db.rpc("pharmacy_request_seller");if(reqError){authMessage(reqError.message,true);return}userRole=req||"seller_pending"}if(userRole==="seller_pending"){$("app").classList.add("hidden");$("auth").classList.remove("hidden");showAuthPanel("login");authMessage("আপনার Seller account request Owner-এর অনুমোদনের অপেক্ষায় আছে।",true);return}if(userRole==="seller_disabled"){await db.auth.signOut();user=null;showAuthPanel("login");authMessage("এই Seller account-এর access Owner বন্ধ করেছেন।",true);return}if(userRole==="seller_active")userRole="seller";if(!["owner","seller"].includes(userRole)){authMessage("এই account-এর access নেই।",true);return}tenantOwnerId=OWNER_USER_ID;$("auth").classList.add("hidden");$("app").classList.remove("hidden");cacheLoad();render();if(navigator.onLine)await load()}
+// Dashboard pull-to-refresh: reload cloud data without reloading the page or signing out.
+let pullStartY=0,pullStartX=0,pullBusy=false;
+const pullHint=document.createElement("div");
+pullHint.id="pullRefreshHint";
+pullHint.textContent="↓ Refresh করতে নিচে টানুন";
+pullHint.style.cssText="display:none;position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:30;background:#fff;color:#5b21b6;border:1px solid #e8def8;border-radius:24px;padding:9px 16px;box-shadow:0 4px 16px #30105b22;font-size:13px;font-weight:700;white-space:nowrap";
+document.body.appendChild(pullHint);
+window.addEventListener("touchstart",e=>{
+ if(!user||page!=="Dashboard"||window.scrollY>0||!e.touches?.length)return;
+ pullStartY=e.touches[0].clientY;pullStartX=e.touches[0].clientX;
+},{passive:true});
+window.addEventListener("touchend",async e=>{
+ if(!user||page!=="Dashboard"||pullBusy||!pullStartY||!e.changedTouches?.length)return;
+ const dy=e.changedTouches[0].clientY-pullStartY,dx=e.changedTouches[0].clientX-pullStartX;
+ pullStartY=0;
+ if(dy<90||Math.abs(dx)>Math.abs(dy)||window.scrollY>0||!navigator.onLine)return;
+ pullBusy=true;pullHint.textContent="↻ ডাটা Refresh হচ্ছে…";pullHint.style.display="block";
+ try{await load();pullHint.textContent="✓ Dashboard আপডেট হয়েছে"}catch(err){pullHint.textContent="Refresh হয়নি—আবার চেষ্টা করুন"}
+ setTimeout(()=>{pullHint.style.display="none";pullBusy=false},1300);
+},{passive:true});
 // Auth is initialized once by start(); avoid calling getSession() from inside the auth callback.
 window.addEventListener("online",()=>{if(user){cloudStatus="Reconnecting…";load()}$("offline").classList.add("hidden");$("net").textContent="Reconnecting…"});window.addEventListener("offline",()=>{$("offline").classList.remove("hidden");$("net").textContent="Offline"});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(console.warn);
