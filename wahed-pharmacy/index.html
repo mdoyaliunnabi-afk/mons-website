@@ -908,6 +908,11 @@ input[type="email"], input[type="tel"], input[type="password"], input[type="text
   border:1.5px solid #222!important;
   color-scheme:light!important;
 }
+#auth input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+#auth select,#auth textarea {
+  border:2px solid #fff!important;
+  box-shadow:0 0 0 1px #b8b8b8!important;
+}
 #app input::placeholder,#app textarea::placeholder,
 #auth input::placeholder,#auth textarea::placeholder {
   color:#777!important;opacity:1!important;
