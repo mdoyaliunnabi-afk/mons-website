@@ -406,6 +406,7 @@ function applyAppTheme(theme){
 }
 function toggleAppTheme(){applyAppTheme(document.body.classList.contains("theme-light")?"dark":"light")}
 try{document.documentElement.dataset.appTheme=localStorage.getItem("wahed-pos-theme")==="light"?"light":"dark"}catch(e){}
+applyAppTheme(document.documentElement.dataset.appTheme);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user=null, userRole="none", tenantOwnerId=OWNER_USER_ID, cloudStatus="Not synced", page="Dashboard", products=[], batches=[], customers=[], suppliers=[], sales=[], saleItems=[], purchases=[], expenses=[], customerPayments=[], supplierPayments=[], stockAdjustments=[], cart=[], purchaseCart=[], recoveryMode=false;
 const money=n=>"৳ "+Number(n||0).toFixed(2), fmt=d=>d?new Date(d).toLocaleDateString():"—";
