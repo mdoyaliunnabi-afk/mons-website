@@ -423,26 +423,6 @@ const SB_KEY="sb_publishable_NSZJjX9Rln4Q6wyR5dkYdg_7qNiOgAS";
 const OWNER_USER_ID="420a7f93-8b68-49c3-b8d6-fcdf0ba98568";
 const db=window.supabase?.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})||null;
 const $=id=>document.getElementById(id);
-async function handleWahedLogin(){
- try{
-  if(!validEmail())return;
-  const password=$("password").value;
-  if(!password){authMessage("পাসওয়ার্ড লিখুন।",true);return}
-  if(!db){authMessage("Login service লোড হয়নি। Internet চালু করে Refresh করুন।",true);return}
-  const btn=$("login");btn.disabled=true;
-  authMessage("Login যাচাই হচ্ছে… অনুগ্রহ করে অপেক্ষা করুন।");
-  let timer;
-  try{
-   const result=await Promise.race([db.auth.signInWithPassword({email:$("email").value.trim(),password}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("২০ সেকেন্ডেও সার্ভার উত্তর দেয়নি। Internet পরীক্ষা করুন।")),20000)})]);
-   clearTimeout(timer);
-   if(result.error)throw result.error;
-   authMessage("Login সফল। Account permission যাচাই হচ্ছে…");
-   await start();
-  }catch(e){clearTimeout(timer);authMessage(e.message||"Login করা যায়নি।",true)}
-  finally{btn.disabled=false}
- }catch(e){authMessage("Login চালু করা যায়নি: "+(e.message||e),true)}
-}
-$("login")?.addEventListener("click",handleWahedLogin);
 function applyAppTheme(theme){
  const light=theme==="light";
  document.body.classList.toggle("theme-light",light);
