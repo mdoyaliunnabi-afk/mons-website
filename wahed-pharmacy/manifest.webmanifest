@@ -8,7 +8,7 @@
   "description": "Wahed Pharmacy inventory and sales POS",
   "icons": [
     {
-      "src": "./icon.svg?v=46",
+      "src": "./icon.svg?v=47",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
