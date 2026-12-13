@@ -568,5 +568,18 @@ td,th{border-bottom-color:#ddd!important}
 .boot-logo{background:#000!important;color:#fff!important;border-color:#2563eb!important}
 .boot-track{background:#ddd!important}.boot-track i{background:#2563eb!important}
 #pullRefreshHint{background:#fff!important;color:#111!important;border-color:#2563eb!important}
+
+/* Colourful touch/click feedback for every button */
+button,.btn,.nav button{transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .12s ease,border-color .18s ease!important;-webkit-tap-highlight-color:transparent}
+button:active,.btn:active,.nav button:active,
+button:focus, .btn:focus, .nav button:focus{
+ background:linear-gradient(110deg,#7c3aed 0%,#2563eb 48%,#ec4899 100%)!important;
+ color:#fff!important;border-color:#7c3aed!important;
+ box-shadow:0 0 0 3px #8b5cf633,0 5px 18px #7c3aed55!important;
+ transform:scale(.97)!important;outline:none!important
+}
+button:focus:not(:focus-visible),.btn:focus:not(:focus-visible),.nav button:focus:not(:focus-visible){background:linear-gradient(110deg,#7c3aed,#2563eb,#ec4899)!important;color:#fff!important}
+button:focus-visible,.btn:focus-visible,.nav button:focus-visible{outline:3px solid #f59e0b!important;outline-offset:2px!important}
+button.danger:active{background:linear-gradient(110deg,#ef4444,#f97316)!important;border-color:#ef4444!important}
 </style>
 </body></html>
