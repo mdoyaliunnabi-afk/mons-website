@@ -750,43 +750,32 @@ window.addEventListener("online",()=>{if(user){cloudStatus="Reconnecting…";loa
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(console.warn);
 start();
 </script><style id="wahed-final-theme">
-:root{color-scheme:light;--g:#111!important;--g2:#222!important;--accent:#2563eb!important;--bg:#fff!important;--ink:#111!important;--muted:#666!important;--line:#ddd!important;--red:#b42318!important;--mint:#222!important}
-html,body{background:#fff!important;background-image:none!important;color:#111!important}
-header{background:#000!important;color:#fff!important;border:0!important;box-shadow:0 3px 14px #0002!important}
-header strong,header *{color:#fff!important}
-#app,.wrap{background:#fff!important;color:#111!important}
-.auth,.stat,.panel,#settingsMenu,details.panel,.boot-card{background:#fff!important;color:#111!important;border:1px solid #ddd!important;box-shadow:0 3px 14px #0000000a!important}
-.nav{background:#fff!important}
-.nav button,.nav button:not(.active){background:#f2f2f2!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important;font-weight:800!important}
-.nav button.active{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
-button,.btn{background:#000!important;color:#fff!important;border:1px solid #000!important;border-radius:10px!important;font-weight:900!important;letter-spacing:.1px!important;box-shadow:none!important}
-button:hover,.btn:hover{background:#222!important;filter:none!important}
-button.secondary{background:#f2f2f2!important;color:#111!important;border:1px solid #ccc!important}
-button.danger{background:#333!important;color:#fff!important;border-color:#333!important}
-input,select,textarea{background:#fff!important;color:#111!important;border:1px solid #bbb!important}
-input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd!important;border-color:#2563eb!important}
-h1,h2,h3,h4,strong,summary{color:#111!important}
-label,.muted,.foot,.stat small{color:#666!important}
-th{background:#f2f2f2!important;color:#111!important}
-td,th{border-bottom-color:#ddd!important}
-.pill{background:#e8f0ff!important;color:#1746a2!important}
-.stat:nth-child(3n+1),.stat:nth-child(3n+2),.stat:nth-child(3n){border-top:3px solid #2563eb!important}
-#boot{background:#fff!important}
-.boot-logo{background:#000!important;color:#fff!important;border-color:#2563eb!important}
-.boot-track{background:#ddd!important}.boot-track i{background:#2563eb!important}
-#pullRefreshHint{background:#fff!important;color:#111!important;border-color:#2563eb!important}
-
-/* Colourful touch/click feedback for every button */
-button,.btn,.nav button{transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .12s ease,border-color .18s ease!important;-webkit-tap-highlight-color:transparent}
-button:active,.btn:active,.nav button:active,
-button:focus, .btn:focus, .nav button:focus{
- background:linear-gradient(110deg,#7c3aed 0%,#2563eb 48%,#ec4899 100%)!important;
- color:#fff!important;border-color:#7c3aed!important;
- box-shadow:0 0 0 3px #8b5cf633,0 5px 18px #7c3aed55!important;
- transform:scale(.97)!important;outline:none!important
-}
-button:focus:not(:focus-visible),.btn:focus:not(:focus-visible),.nav button:focus:not(:focus-visible){background:linear-gradient(110deg,#7c3aed,#2563eb,#ec4899)!important;color:#fff!important}
-button:focus-visible,.btn:focus-visible,.nav button:focus-visible{outline:3px solid #f59e0b!important;outline-offset:2px!important}
-button.danger:active{background:linear-gradient(110deg,#ef4444,#f97316)!important;border-color:#ef4444!important}
+:root{color-scheme:dark;--g:#d9ad52!important;--g2:#f5d27a!important;--accent:#f5d27a!important;--bg:#0b0b0b!important;--ink:#f7f4ed!important;--muted:#b7b2a8!important;--line:#403a2e!important;--red:#ef6b70!important;--mint:#d9ad52!important}
+html,body{min-height:100%;background:#0b0b0b!important;background-image:radial-gradient(ellipse at 15% 8%,#292116 0,transparent 38%),radial-gradient(ellipse at 88% 34%,#1b1812 0,transparent 42%)!important;color:#f7f4ed!important}
+header{background:linear-gradient(110deg,#050505,#17130c)!important;color:#f7f4ed!important;border-bottom:1px solid #403a2e!important;box-shadow:0 4px 18px #0009!important}
+header strong,header *{color:#f7f4ed!important}
+#app,.wrap{background:transparent!important;color:#f7f4ed!important}
+.auth,.stat,.panel,#settingsMenu,details.panel,.boot-card{background:linear-gradient(145deg,#191816,#101010)!important;color:#f7f4ed!important;border:1px solid #494131!important;box-shadow:0 7px 24px #0008!important}
+.nav{background:#0b0b0b!important}
+.nav button,.nav button:not(.active){background:#191816!important;color:#eee5d2!important;border:1px solid #514735!important;box-shadow:none!important;font-weight:850!important}
+.nav button.active{background:linear-gradient(115deg,#f5d27a,#d9ad52)!important;color:#15120b!important;border-color:#f5d27a!important}
+button,.btn{background:linear-gradient(115deg,#f5d27a,#d9ad52)!important;color:#15120b!important;border:1px solid #f5d27a!important;border-radius:12px!important;font-weight:900!important;box-shadow:0 4px 14px #d9ad5230!important}
+button:active,.btn:active{filter:brightness(1.12)!important;transform:scale(.98)!important}
+button.secondary{background:#191816!important;color:#f5d27a!important;border:1px solid #75613a!important}
+button.danger{background:#8f252c!important;color:#fff!important;border-color:#a83a40!important}
+input,select,textarea{background:#111!important;color:#f7f4ed!important;border:1px solid #514735!important}
+input::placeholder,textarea::placeholder{color:#928a7a!important}
+label,.muted,.stat small,.foot{color:#b7b2a8!important}
+h1,h2,h3,h4,strong,summary{color:#f7f4ed!important}
+th{background:#211d15!important;color:#f5d27a!important}
+td,th{border-bottom-color:#403a2e!important}
+.pill{background:#302716!important;color:#f5d27a!important}
+.alert{background:#302716!important;border-color:#8b6b2f!important;color:#f5d27a!important}
+.stat:nth-child(3n+1),.stat:nth-child(3n+2),.stat:nth-child(3n){border-top:3px solid #d9ad52!important}
+#boot{background:#0b0b0b!important}
+.boot-card{color:#f7f4ed!important}
+.boot-logo{background:#080808!important;color:#f5d27a!important;border-color:#d9ad52!important}
+.boot-track{background:#39342a!important}.boot-track i{background:linear-gradient(90deg,#d9ad52,#f5d27a)!important}
+@media(min-width:900px){.wrap{max-width:1440px!important;padding:24px 32px!important}.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}.panel{padding:22px!important}.nav{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:10px!important;padding:14px 0!important}.nav button{min-height:48px!important;height:auto!important;font-size:14px!important;padding:10px 8px!important}}
 </style>
 </body></html>
