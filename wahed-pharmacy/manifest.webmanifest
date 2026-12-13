@@ -1,14 +1,15 @@
 {
   "name": "Wahed Pharmacy POS",
   "short_name": "Wahed POS",
-  "start_url": "./",
+  "start_url": "/mons-website/wahed-pharmacy/",
+  "scope": "/mons-website/wahed-pharmacy/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111827",
   "description": "Wahed Pharmacy inventory and sales POS",
   "icons": [
     {
-      "src": "./icon.svg?v=47",
+      "src": "/mons-website/wahed-pharmacy/icon.svg?v=48",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
