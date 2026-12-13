@@ -109,7 +109,7 @@ function openAccountProfile(){const m=$("settingsMenu");if(m)m.classList.add("hi
 async function refreshAccountData(){
  const b=$("accountRefreshBtn");if(b){b.disabled=true;b.textContent="Refreshing…"}
  const status=$("accountRefreshStatus");if(status)status.textContent="Cloud account data refresh হচ্ছে…";
- try{if(!user)throw Error("আগে Login করুন।");if(!navigator.onLine)throw Error("Internet সংযোগ নেই।");const {data,error}=await db.auth.getUser();if(error)throw error;user=data.user||user;await load();const st=$("accountRefreshStatus");if(st)st.textContent="✓ Account ও Cloud data refresh সম্পন্ন।";}
+ try{if(!user)throw Error("আগে Login করুন।");if(!navigator.onLine)throw Error("Internet সংযোগ নেই।");const {data,error}=await db.auth.getUser();if(error)throw error;user=data.user||user;await load();if(cloudStatus!=="Cloud synced")throw Error("Cloud data refresh হয়নি।");const st=$("accountRefreshStatus");if(st)st.textContent="✓ Account ও Cloud data refresh সম্পন্ন।";}
  catch(e){const st=$("accountRefreshStatus");if(st)st.textContent="Refresh হয়নি: "+(e.message||"সমস্যা হয়েছে");}
  finally{const btn=$("accountRefreshBtn");if(btn){btn.disabled=false;btn.textContent="↻ Refresh Account"}}
 }
