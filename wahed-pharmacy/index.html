@@ -803,6 +803,30 @@ window.addEventListener("touchcancel",()=>{pullTracking=false;pullStartY=0;pullS
 window.addEventListener("online",()=>{if(user){cloudStatus="Reconnecting…";load()}$("offline").classList.add("hidden");$("net").textContent="Reconnecting…"});window.addEventListener("offline",()=>{$("offline").classList.remove("hidden");$("net").textContent="Offline"});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(console.warn);
 start();
+</script>
+<script id="wahed-login-fallback">
+(function(){
+ const btn=document.getElementById("login");
+ const status=document.getElementById("loginMsg");
+ const show=(message,isError)=>{if(status){status.textContent=message;status.className=isError?"error":"muted"}};
+ if(!btn)return;
+ btn.onclick=async function(){
+  const email=(document.getElementById("email")?.value||"").trim();
+  const password=document.getElementById("password")?.value||"";
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){show("সঠিক Email ঠিকানা লিখুন।",true);return}
+  if(!password){show("Password লিখুন।",true);return}
+  if(!window.supabase?.createClient){show("Login service load হয়নি। Internet চালু করে পেজ Refresh করুন।",true);return}
+  btn.disabled=true;show("Login যাচাই হচ্ছে…",false);
+  try{
+   const client=window.supabase.createClient("https://qgnkitvtfyeyfokggimr.supabase.co","sb_publishable_NSZJjX9Rln4Q6wyR5dkYdg_7qNiOgAS",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+   const {error}=await client.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   show("Login সফল। অ্যাপ খুলছে…",false);
+   window.location.reload();
+  }catch(error){show(error?.message||"Login করা যায়নি। Email ও Password পরীক্ষা করুন।",true)}
+  finally{btn.disabled=false}
+ };
+})();
 </script><style id="wahed-final-theme">
 :root{color-scheme:dark;--g:#d9ad52!important;--g2:#f5d27a!important;--accent:#f5d27a!important;--bg:#0b0b0b!important;--ink:#f7f4ed!important;--muted:#b7b2a8!important;--line:#403a2e!important;--red:#ef6b70!important;--mint:#d9ad52!important}
 html,body{min-height:100%;background:#0b0b0b!important;background-image:radial-gradient(ellipse at 15% 8%,#292116 0,transparent 38%),radial-gradient(ellipse at 88% 34%,#1b1812 0,transparent 42%)!important;color:#f7f4ed!important}
