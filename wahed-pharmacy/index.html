@@ -885,5 +885,44 @@ input[type="email"], input[type="tel"], input[type="password"], input[type="text
   outline:none!important;
 }
 
+
+/* High-contrast content blocks: white surfaces, black text.
+   Keep every existing button style exactly as it is. */
+#app #view .panel,
+#app #view .stat,
+#app #view .alert,
+#app #view details,
+#app #view .tablewrap,
+#app #settingsMenu,
+#app .auth,
+#app #view .pill {
+  background:#fff!important;
+  background-image:none!important;
+  color:#111!important;
+  border-color:#222!important;
+  box-shadow:0 2px 8px #00000012!important;
+}
+#app #view .panel :not(button):not(input):not(select):not(textarea):not(svg),
+#app #view .stat :not(button):not(input):not(select):not(textarea):not(svg),
+#app #view .alert :not(button):not(input):not(select):not(textarea):not(svg),
+#app #view details :not(button):not(input):not(select):not(textarea):not(svg),
+#app #settingsMenu :not(button):not(input):not(select):not(textarea):not(svg) {
+  color:#111!important;
+}
+#app #view table,
+#app #view thead,
+#app #view tbody,
+#app #view tr,
+#app #view th,
+#app #view td {
+  background:#fff!important;
+  color:#111!important;
+  border-color:#222!important;
+}
+#app #view th {background:#eee!important;color:#111!important}
+#app #view .muted,
+#app #view small,
+#app #view label {color:#444!important}
+
 </style>
 </body></html>
