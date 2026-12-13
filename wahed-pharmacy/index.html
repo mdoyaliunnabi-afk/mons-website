@@ -854,5 +854,36 @@ body.theme-light .alert{background:#fff4df!important;border-color:#e2c78e!import
 body.theme-light #pullRefreshHint{background:#fff!important;color:#111!important;border-color:#ccc!important}
 body.theme-light #boot{background:#f5f5f5!important}
 body.theme-light .boot-card{background:#fff!important;color:#111!important}
+
+/* Final override: all editable fields and dropdowns are white in both themes.
+   Action/navigation buttons are deliberately excluded. */
+#app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+#app select,
+#app textarea,
+#app [contenteditable="true"],
+#auth input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+#auth select,
+#auth textarea,
+#auth [contenteditable="true"],
+input[type="search"], input[type="date"], input[type="time"], input[type="number"],
+input[type="email"], input[type="tel"], input[type="password"], input[type="text"] {
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#111!important;
+  border:1.5px solid #222!important;
+  color-scheme:light!important;
+}
+#app input::placeholder,#app textarea::placeholder,
+#auth input::placeholder,#auth textarea::placeholder {
+  color:#777!important;opacity:1!important;
+}
+#app select option,#auth select option {background:#fff!important;color:#111!important}
+#app input:focus,#app select:focus,#app textarea:focus,
+#auth input:focus,#auth select:focus,#auth textarea:focus {
+  border-color:#2563eb!important;
+  box-shadow:0 0 0 3px #2563eb2b!important;
+  outline:none!important;
+}
+
 </style>
 </body></html>
