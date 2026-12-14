@@ -318,8 +318,9 @@ body.theme-light .boot-track i{background:linear-gradient(90deg,#2563eb,#14b8a6)
 window.__wahedBootWatchdog=setTimeout(()=>{
  const boot=document.getElementById("boot"),auth=document.getElementById("auth");
  if(boot)boot.classList.add("hidden");
- if(auth){auth.classList.remove("hidden");const m=document.getElementById("loginMsg");if(m){m.textContent="অ্যাপ লোড হতে দেরি হচ্ছে। Internet সংযোগ পরীক্ষা করে পেজটি Refresh করুন।";m.className="error";}}
-},15000);
+ document.body.classList.add("auth-ready");
+ if(auth){auth.classList.remove("hidden");const login=document.getElementById("loginPanel");if(login)login.classList.remove("hidden");const signup=document.getElementById("signupPanel");if(signup)signup.classList.add("hidden");const m=document.getElementById("loginMsg");if(m){m.textContent="অ্যাপ চালু হতে সমস্যা হচ্ছে। Internet সংযোগ পরীক্ষা করে আবার Login করুন।";m.className="error";}}
+},12000);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
 <script>
