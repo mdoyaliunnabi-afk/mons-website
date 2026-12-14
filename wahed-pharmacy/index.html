@@ -429,7 +429,7 @@ function table(head,rows){return '<div class="tablewrap"><table><thead><tr>'+hea
 function formField(id,label,type="text",placeholder=""){return '<div class="field"><label>'+label+'</label><input id="'+id+'" type="'+type+'" placeholder="'+placeholder+'"></div>'}
 async function add(tableName,obj){if(!navigator.onLine)throw Error("নতুন তথ্য Cloud-এ সংরক্ষণ করতে Internet connection প্রয়োজন");if(!user||!["owner","seller"].includes(userRole))throw Error("অনুমোদিত Owner/Seller login প্রয়োজন");const r=await db.from(tableName).insert({...obj,owner_id:tenantOwnerId});if(r.error)throw r.error;await load()}
 function barcodeField(id,label){return '<div class="field"><label>'+label+'</label><div style="display:flex;gap:6px;align-items:center"><input id="'+id+'" inputmode="numeric" placeholder="Barcode number" style="min-width:0;flex:1"><button type="button" class="secondary" aria-label="Open camera barcode scanner for '+label+'" style="min-width:118px;padding:9px;white-space:nowrap" onclick="cameraScan(\''+id+'\')">📷 Camera Scan</button></div></div>'}
-function productPage(v){v.innerHTML='<h2>Products</h2><div class="panel"><h3>Add medicine / product</h3><div class="row">'+formField("pn","Product name")+formField("pg","Generic name")+formField("pc","Company")+barcodeField("pbar","Box barcode (একটি মাত্র)")+formField("psku","SKU")+'</div><div class="row">'+formField("ppack","এক বক্সে কয় পিস?","number")+formField("ppackunit","Box unit (বক্স/কার্টন)")+formField("ppieceunit","Piece unit (ট্যাবলেট/পিস)") +'</div><div class="panel"><label>Product picture (Gallery / Camera)</label><input id="pimagefile" type="file" accept="image/*" capture="environment" onchange="previewProductImage(this)"><input id="pimageurl" type="hidden"><img id="pimagepreview" alt="Product preview" style="display:none;width:110px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:8px"><small class="muted">Barcode/QR থেকে ছবি পাওয়া গেলে নিজে থেকেই দেখাবে; না পেলে Gallery বা Camera থেকে দিন (সর্বোচ্চ 3 MB)।</small></div><div class="row"><div class="field"><label>Category</label><input id="pct" placeholder="Medicine / OTC / Other"></div><div class="field"><label>Unit</label><input id="pu" placeholder="piece / strip / bottle"></div><div class="field"><label>Low-stock alert at (pieces)</label><input id="pr" type="number" min="0" value="5"></div><button onclick="saveProduct()">Save product</button></div><p id="barcodeLookupStatus" class="muted" aria-live="polite">General Barcode স্ক্যান করলে অনলাইনে পাওয়া গেলে পণ্যের নাম, জেনেরিক, কোম্পানি ও ক্যাটাগরি পূরণ হবে। দাম নিজে লিখবেন।</p><p id="notice"></p></div><div class="panel"><input id="psearch" placeholder="Search name, generic, company or barcode" oninput="filterProducts()"><div id="plist">'+productTable(products.filter(p=>p.is_active!==false))+'</div></div>'+(userRole==="owner"?'<div class="panel"><h3>Archived products</h3><div id="archivedList">'+productTable(products.filter(p=>p.is_active===false))+'</div></div>':'')}
+function productPage(v){v.innerHTML='<h2>Products</h2><div class="panel"><h3>Add medicine / product</h3><div class="row">'+formField("pn","Product name")+formField("pg","Generic name")+formField("pc","Company")+barcodeField("pbar","Box barcode (একটি মাত্র)")+formField("psku","SKU")+'</div><div class="row">'+formField("ppack","এক বক্সে কয় পিস?","number")+formField("ppackunit","Box unit (বক্স/কার্টন)")+formField("ppieceunit","Piece unit (ট্যাবলেট/পিস)") +'</div><div class="panel"><label>Product picture</label><input id="pimagefile" type="file" accept="image/*" capture="environment" style="display:none" onchange="previewProductImage(this)"><button type="button" class="secondary" onclick="$('pimagefile').click()">📷 Camera দিয়ে ছবি তুলুন</button><input id="pimageurl" type="hidden"><img id="pimagepreview" alt="Product preview" style="display:none;width:110px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:8px"><small class="muted">Camera খুলে ওষুধের বক্সের ছবি তুলুন (সর্বোচ্চ 3 MB)। Barcode থেকে ছবি অটো যোগ হবে না।</small></div><div class="row"><div class="field"><label>Category</label><input id="pct" placeholder="Medicine / OTC / Other"></div><div class="field"><label>Unit</label><input id="pu" placeholder="piece / strip / bottle"></div><div class="field"><label>Low-stock alert at (pieces)</label><input id="pr" type="number" min="0" value="5"></div><button onclick="saveProduct()">Save product</button></div><p id="barcodeLookupStatus" class="muted" aria-live="polite">General Barcode স্ক্যান করলে অনলাইনে পাওয়া গেলে পণ্যের নাম, জেনেরিক, কোম্পানি ও ক্যাটাগরি পূরণ হবে। দাম নিজে লিখবেন।</p><p id="notice"></p></div><div class="panel"><input id="psearch" placeholder="Search name, generic, company or barcode" oninput="filterProducts()"><div id="plist">'+productTable(products.filter(p=>p.is_active!==false))+'</div></div>'+(userRole==="owner"?'<div class="panel"><h3>Archived products</h3><div id="archivedList">'+productTable(products.filter(p=>p.is_active===false))+'</div></div>':'')}
 async function previewProductImage(input){
  const file=input?.files?.[0];if(!file)return;
  if(!file.type.startsWith("image/"))return msg("শুধু ছবি নির্বাচন করুন",true);
@@ -450,9 +450,8 @@ async function previewProductImage(input){
 async function lookupBarcode(value,targetId="pbar"){
  const code=String(value||"").replace(/[\\s-]/g,"").trim(),status=$("barcodeLookupStatus");
  if(!code)return;
- if(status)status.textContent="Barcode দিয়ে ওষুধ/পণ্য ও ছবি খোঁজা হচ্ছে…";
+ if(status)status.textContent="Barcode দিয়ে ওষুধের নাম ও কোম্পানির তথ্য খোঁজা হচ্ছে…";
  const set=(id,val)=>{const el=$(id);if(el&&val&&!String(el.value||"").trim())el.value=val};
- const setPhoto=(url)=>{if(!url)return;const imageInput=$("pimageurl"),preview=$("pimagepreview");if(imageInput)imageInput.value=url;if(preview){preview.src=url;preview.style.display="block"}};
  try{
   // General UPC/EAN/GTIN catalogue. Free tier has a daily request limit.
   try{
@@ -460,9 +459,9 @@ async function lookupBarcode(value,targetId="pbar"){
    if(res.ok){
     const data=await res.json(),item=data.items?.[0];
     if(item){
-     set("pn",item.title);set("pc",item.brand||item.manufacturer);set("pct",item.category);set("pg",item.description);
-     setPhoto(item.images?.[0]||item.image);set("psku","WH-"+code);
-     if(status)status.textContent="তথ্য পাওয়া গেছে (UPCitemdb)। নাম/কোম্পানি/ছবি মিলিয়ে নিন; Generic বা দাম না থাকলে হাতে পূরণ করুন।";
+     set("pn",item.title);set("pc",item.brand||item.manufacturer||item.brand_name||item.company);set("pct",item.category);set("pg",item.description);
+     set("psku","WH-"+code);
+     if(status)status.textContent="Barcode থেকে নাম পাওয়া গেছে। ডাটাবেজে কোম্পানির নাম না থাকলে হাতে লিখুন; ছবি Camera দিয়ে তুলুন।";
      return;
     }
    }
@@ -477,7 +476,7 @@ async function lookupBarcode(value,targetId="pbar"){
      set("pg",(p.ingredients_text_en||p.ingredients_text||"").slice(0,180));
      const cats=String(p.categories||"").split(",").map(x=>x.trim()).filter(Boolean);
      set("pct",cats.length?cats[cats.length-1].split(":").pop().trim():"");
-     setPhoto(p.image_front_url||p.image_url);set("psku","WH-"+code);
+     set("psku","WH-"+code);
      if(status)status.textContent="তথ্য পাওয়া গেছে ("+host+")। নাম/কোম্পানি মিলিয়ে নিন; Generic ও দাম না থাকলে হাতে পূরণ করুন।";
      return;
     }
@@ -497,7 +496,7 @@ async function lookupBarcode(value,targetId="pbar"){
    }
   }catch(e){}
   set("psku","WH-"+code);
-  if(status)status.textContent="এই Barcode-এর তথ্য সংযুক্ত ডাটাবেজে পাওয়া যায়নি। Barcode ও SKU রাখা হয়েছে—নাম, Generic, কোম্পানি ও ছবি হাতে দিন।";
+  if(status)status.textContent="এই Barcode-এর তথ্য ডাটাবেজে পাওয়া যায়নি। Barcode ও SKU রাখা হয়েছে—নাম ও কোম্পানি হাতে লিখুন, ছবি Camera দিয়ে তুলুন।";
  }catch(e){if(status)status.textContent="তথ্য খোঁজা যায়নি। Internet সংযোগ পরীক্ষা করে আবার Scan করুন।"}
 }
 function productTable(list){return table(["Picture","Product","Generic / Company","Barcode","Stock","Action"],list.map(p=>[p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:6px">':"—",esc(p.name),esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),batches.filter(b=>b.product_id===p.id).reduce((a,b)=>a+Number(b.quantity),0),(p.is_active===false?'<button class="secondary" onclick="setProductActive(\''+p.id+'\',true)">Restore</button>':'<button class="secondary" onclick="editProduct(\''+p.id+'\')">Edit</button>'+(userRole==="owner"?' <button class="danger" onclick="setProductActive(\''+p.id+'\',false)">Delete</button>':''))]))}
