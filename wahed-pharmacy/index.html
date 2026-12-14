@@ -720,7 +720,7 @@ async function saveCustomerPayment(){
   msg("পেমেন্ট সংরক্ষণ হয়েছে");
  }catch(e){msg(e.message,true)}
 }
-function expensePage(v){v.innerHTML='<h2>Expenses</h2><div class="panel"><div class="row">'+formField("exTitle","Expense name")+formField("exAmount","Amount ৳","number")+formField("exDate","Date","date")+'<button onclick="saveExpense()">Save expense</button></div><p id="notice"></p></div>'+table(["Date","Expense","Amount"],expenses.map(e=>[fmt(e.expense_date),esc(e.title),money(e.amount)]))}
+function expensePage(v){const today=new Date().toISOString().slice(0,10);v.innerHTML='<h2>Expenses</h2><div class="panel"><div class="row">'+formField("exTitle","Expense name")+formField("exAmount","Amount ৳","number")+'<div class="field"><label>Date</label><input id="exDate" type="date" value="'+today+'"></div>'+'<button onclick="saveExpense()">Save expense</button></div><p id="notice"></p></div>'+table(["Date","Expense","Amount"],expenses.map(e=>[fmt(e.expense_date),esc(e.title),money(e.amount)]))}
 async function saveExpense(){try{await add("pharmacy_expenses",{title:$("exTitle").value,amount:Number($("exAmount").value),expense_date:$("exDate").value||new Date().toISOString().slice(0,10)});msg("Expense saved")}catch(e){msg(e.message,true)}}
 let customReportData=null;
 function reportPage(v){
