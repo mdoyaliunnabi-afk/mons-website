@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v72";
+const CACHE="wahed-pos-v73";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
@@ -28,18 +28,13 @@ self.addEventListener("fetch",event=>{
   if(isPage){
     event.respondWith((async()=>{
       const cache=await caches.open(CACHE);
+      /* Prefer the newest app shell; use cache only when offline. */
+      try{
+        const response=await fetch(request,{cache:"no-store"});
+        if(response && response.ok){event.waitUntil(cache.put(request,response.clone()));return response;}
+      }catch(e){}
       const cached=await cache.match(request) || await cache.match("./");
-      const refresh=fetch(request).then(response=>{
-        if(response && response.ok) cache.put(request,response.clone());
-        return response;
-      }).catch(()=>null);
-
-      if(cached){
-        event.waitUntil(refresh);
-        return cached;
-      }
-      const fresh=await refresh;
-      if(fresh)return fresh;
+      if(cached)return cached;
       return new Response("অ্যাপ লোড করা যাচ্ছে না। Internet সংযোগ পরীক্ষা করে Refresh করুন।",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
     })());
     return;
