@@ -335,6 +335,19 @@ body.theme-light .boot-track i{background:linear-gradient(90deg,#2563eb,#14b8a6)
 <main id="app" class="wrap hidden"><div id="offline" class="alert hidden">আপনি Offline আছেন। আগে লোড করা ডাটা দেখা যাবে; নতুন বিক্রয়/ক্রয়/পরিবর্তন করতে Internet প্রয়োজন।</div>
 <div class="nav" id="nav"></div><section id="view"></section><div class="foot">Wahed Pharmacy POS · ৳ · Digital receipt available · <span id="net">Online</span></div></main>
 <script>
+/* Surface startup JavaScript failures instead of leaving a blank app screen. */
+(function(){
+ function showFailure(message){
+  const boot=document.getElementById("boot"),auth=document.getElementById("auth");
+  if(boot)boot.classList.add("hidden");
+  document.body.classList.add("auth-ready");
+  if(auth){auth.classList.remove("hidden");const login=document.getElementById("loginPanel");if(login)login.classList.remove("hidden");const signup=document.getElementById("signupPanel");if(signup)signup.classList.add("hidden");const m=document.getElementById("loginMsg");if(m){m.textContent="অ্যাপের JavaScript চালু হতে সমস্যা হয়েছে: "+String(message||"অজানা সমস্যা")+"। Refresh করুন; সমস্যা থাকলে এই বার্তাটি আমাকে পাঠান।";m.className="error";}}
+ }
+ window.addEventListener("error",e=>showFailure(e.message||"Script error"));
+ window.addEventListener("unhandledrejection",e=>showFailure(e.reason&&e.reason.message||e.reason||"Background startup error"));
+})();
+</script>
+<script>
 /* Prevent an endless splash screen if the external login library is slow. */
 window.__wahedBootWatchdog=setTimeout(()=>{
  const boot=document.getElementById("boot"),auth=document.getElementById("auth");
