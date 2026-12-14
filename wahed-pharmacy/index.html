@@ -652,13 +652,32 @@ function supplierPayAmount(supplierId){return supplierPurchasePaid(supplierId)+s
 function supplierBalance(supplier){return Math.max(0,supplierPurchaseAmount(supplier.id)-supplierPayAmount(supplier.id))}
 function supplierPage(v){
  const today=new Date().toISOString().slice(0,10);
- v.innerHTML='<h2>Suppliers — সরবরাহকারী ও বাকি</h2>'+
- '<div class="panel"><h3>＋ নতুন Supplier যোগ করুন</h3><div class="row">'+formField("personName","Supplier name")+formField("personPhone","Phone")+formField("personAddr","Address")+'<button type="button" onclick="savePerson(\'pharmacy_suppliers\')">Save Supplier</button></div><p id="notice"></p></div>'+
- '<div class="panel"><h3>✍️ Supplier-এর হাতে লেখা হিসাব যোগ করুন</h3><p class="muted">Purchase পেজে মাল এন্ট্রি না করেও এখানে মোট কেনা ও এখন পর্যন্ত পরিশোধের হিসাব লিখতে পারবেন।</p><div class="row"><div class="field"><label>Supplier নির্বাচন</label><select id="supplierManualId"><option value="">Supplier নির্বাচন করুন</option>'+suppliers.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")+'</select></div>'+formField("supplierManualPurchase","মোট কেনা / মাল নেওয়া ৳","number")+formField("supplierManualPaid","এখন পর্যন্ত পরিশোধ ৳","number")+'<div class="field"><label>তারিখ</label><input id="supplierManualDate" type="date" value="'+today+'"></div>'+formField("supplierManualNote","নোট (ঐচ্ছিক)")+'<button type="button" onclick="saveSupplierManualEntry()">হিসাব Save</button></div></div>'+'<div class="panel"><h3>৳ Supplier-কে টাকা পরিশোধ / Payment</h3><div class="row"><div class="field"><label>Supplier নির্বাচন</label><select id="supplierPayId" onchange="showSupplierPayDue()"><option value="">Supplier নির্বাচন করুন</option>'+suppliers.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("")+'</select><p id="supplierPayDue" class="muted">Supplier নির্বাচন করলে বর্তমান বাকি দেখাবে।</p></div>'+formField("supplierPayAmount","পরিশোধের টাকা ৳","number")+'<div class="field"><label>তারিখ</label><input id="supplierPayDate" type="date" value="'+today+'"></div>'+formField("supplierPayNote","নোট (ঐচ্ছিক)")+'<button type="button" onclick="saveSupplierPayment()">Payment Save</button></div><p class="muted">Supplier নির্বাচন করলে তার বর্তমান Due দেখা যাবে।</p></div>'+
- '<div class="panel"><h3>Supplier হিসাব — মোট কেনা, মোট পরিশোধ ও বাকি</h3>'+table(["Supplier","Phone / Call","Purchase Amount (মোট মাল)","Pay Amount (মোট পরিশোধ)","Due (বাকি)"],suppliers.map(x=>[esc(x.name),esc(x.phone||"—")+" "+phoneCallButton(x.phone),money(supplierPurchaseAmount(x.id)),money(supplierPayAmount(x.id)),money(supplierBalance(x))]))+'</div>'+
- '<details class="panel compact-details"><summary>Manual হিসাব History</summary>'+table(["তারিখ","Supplier","মোট কেনা","পরিশোধ","এই এন্ট্রির বাকি","নোট"],supplierManualEntries.slice().sort((a,b)=>new Date(b.entry_date)-new Date(a.entry_date)).map(p=>[fmt(p.entry_date),esc(suppliers.find(x=>x.id===p.supplier_id)?.name||"—"),money(p.purchase_amount),money(p.paid_amount),money(Math.max(0,Number(p.purchase_amount||0)-Number(p.paid_amount||0))),esc(p.note||"—")]))+'</details>'+'<details class="panel compact-details"><summary>Purchase History — কত টাকার মাল নিয়েছেন</summary>'+table(["তারিখ","Supplier","Invoice","মালের মোট দাম","কেনার সময় পরিশোধ","বাকি"],purchases.slice().sort((a,b)=>new Date(b.purchased_at)-new Date(a.purchased_at)).map(p=>[fmt(p.purchased_at),esc(suppliers.find(x=>x.id===p.supplier_id)?.name||"Supplier পাওয়া যায়নি"),esc(p.invoice_no||"—"),money(p.total),money(p.paid),money(Math.max(0,Number(p.total||0)-Number(p.paid||0))]))+'</details>'+
- '<details class="panel compact-details"><summary>Payment History</summary>'+table(["Date","Supplier","Paid","Note"],supplierPayments.slice().sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at)).map(p=>[fmt(p.paid_at),esc(p.supplier_name||suppliers.find(x=>x.id===p.supplier_id)?.name||"—"),money(p.amount),esc(p.note||"—")]))+'</details>'+
- '<details class="panel compact-details"><summary>Supplier Contact List</summary>'+table(["Name","Phone","Call","Address"],suppliers.map(x=>[esc(x.name),esc(x.phone||"—"),phoneCallButton(x.phone),esc(x.address||"—")]))+'</details>';
+ const supplierOptions='<option value="">Supplier নির্বাচন করুন</option>'+suppliers.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+ v.innerHTML=
+ '<h2>Suppliers — সরবরাহকারী ও বাকি</h2>'+
+ '<details class="panel compact-details"><summary>＋ নতুন Supplier যোগ করুন</summary>'+
+ '<div class="row">'+formField("personName","Supplier name")+formField("personPhone","Phone")+formField("personAddr","Address")+
+ '<button type="button" onclick="savePerson(\'pharmacy_suppliers\')">Save Supplier</button></div><p id="notice"></p></details>'+
+ '<details class="panel compact-details"><summary>✍️ হাতে লেখা কেনা হিসাব যোগ করুন</summary>'+
+ '<p class="muted">Purchase পেজে এন্ট্রি না করেও মোট কেনা ও পরিশোধ লিখতে পারবেন।</p>'+
+ '<div class="row"><div class="field"><label>Supplier নির্বাচন</label><select id="supplierManualId">'+supplierOptions+'</select></div>'+
+ formField("supplierManualPurchase","মোট কেনা / মাল নেওয়া ৳","number")+
+ formField("supplierManualPaid","এখন পর্যন্ত পরিশোধ ৳","number")+
+ '<div class="field"><label>তারিখ</label><input id="supplierManualDate" type="date" value="'+today+'"></div>'+
+ formField("supplierManualNote","নোট (ঐচ্ছিক)")+
+ '<button type="button" onclick="saveSupplierManualEntry()">হিসাব Save</button></div></details>'+
+ '<div class="panel"><h3>৳ Supplier-কে টাকা পরিশোধ</h3><div class="row">'+
+ '<div class="field"><label>Supplier নির্বাচন</label><select id="supplierPayId" onchange="showSupplierPayDue()">'+supplierOptions+'</select>'+
+ '<p id="supplierPayDue" class="muted">Supplier নির্বাচন করলে বর্তমান বাকি দেখাবে।</p></div>'+
+ formField("supplierPayAmount","পরিশোধের টাকা ৳","number")+
+ '<div class="field"><label>তারিখ</label><input id="supplierPayDate" type="date" value="'+today+'"></div>'+
+ formField("supplierPayNote","নোট (ঐচ্ছিক)")+
+ '<button type="button" onclick="saveSupplierPayment()">Payment Save</button></div></div>'+
+ '<div class="panel"><h3>Supplier হিসাব</h3>'+
+ table(["Supplier","Phone / Call","Purchase Amount","Pay Amount","Due"],suppliers.map(x=>[
+ esc(x.name),esc(x.phone||"—")+" "+phoneCallButton(x.phone),
+ money(supplierPurchaseAmount(x.id)),money(supplierPayAmount(x.id)),money(supplierBalance(x))
+ ]))+'</div>';
 }
 async function saveSupplierManualEntry(){
  try{
