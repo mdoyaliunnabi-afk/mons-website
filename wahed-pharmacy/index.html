@@ -412,7 +412,7 @@ function dashboard(v){
  const monthExpense=expenses.filter(e=>String(e.expense_date||"").slice(0,7)===monthKey).reduce((a,e)=>a+Number(e.amount||0),0);
  const todayNet=profitFor(todaySales)-todayExpense,monthNet=profitFor(monthSales)-monthExpense,allNet=profitFor(sales)-expenses.reduce((a,e)=>a+Number(e.amount||0),0);
  const day=todaySales.reduce((a,s)=>a+Number(s.total||0),0);
- const due=Math.max(0,sales.reduce((a,s)=>a+Number(s.total||0)-Number(s.paid||0),0)+customers.reduce((a,c)=>a+Number(c.opening_due||0),0)-customerPayments.reduce((a,p)=>a+Number(p.amount||0),0));
+ const due=Math.max(0,sales.reduce((a,s)=>a+Number(s.total||0)-Number(s.paid||0),0)+customers.reduce((a,c)=>a+Number(c.opening_due||0),0)-customerPayments.filter(p=>p.customer_id).reduce((a,p)=>a+Number(p.amount||0),0));
  const expired=batches.filter(b=>b.expiry_date&&new Date(b.expiry_date)<new Date()).length;
  const activeProducts=products.filter(p=>p.is_active!==false);const low=activeProducts.filter(p=>batches.filter(b=>b.product_id===p.id).reduce((a,b)=>a+Number(b.quantity||0),0)<=Number(p.reorder_level||0)).length;
  const todayLabel=fmt(todayISO),monthLabel=now.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
