@@ -749,7 +749,7 @@ if(db)db.auth.onAuthStateChange((event)=>{if(event!=="PASSWORD_RECOVERY")return;
 $("togglePassword").onclick=()=>{const p=$("password"),show=p.type==="password";p.type=show?"text":"password";$("togglePassword").textContent=show?"Hide":"Show"};
 $("toggleSignupPassword").onclick=()=>{const p=$("signupPassword"),show=p.type==="password";p.type=show?"text":"password";$("toggleSignupPassword").textContent=show?"Hide":"Show"};
 async function start(){if(window.__wahedBootWatchdog)clearTimeout(window.__wahedBootWatchdog);if(recoveryMode)return;const boot=$("boot"),auth=$("auth");if(boot)boot.classList.remove("hidden");auth.classList.add("hidden");document.body.classList.remove("auth-ready");try{if(!db)throw Error("Login service লোড হয়নি। Internet চালু করে আবার চেষ্টা করুন।");const sessionResult=await Promise.race([db.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(Error("Login service সাড়া দিচ্ছে না। Internet চালু রেখে আবার চেষ্টা করুন।")),10000))]);const {data,error}=sessionResult;if(error)throw error;user=data.session?.user;if(!user){document.body.classList.add("auth-ready");auth.classList.remove("hidden");showAuthPanel("login");return}const {data:roleData,error:roleError}=await db.rpc("pharmacy_my_role");if(roleError)throw Error("Account role যাচাই হয়নি: "+roleError.message);userRole=roleData||"none";if(userRole==="none"){const {data:req,error:reqError}=await db.rpc("pharmacy_request_seller");if(reqError)throw reqError;userRole=req||"seller_pending"}if(userRole==="seller_pending"){auth.classList.remove("hidden");showAuthPanel("login");authMessage("আপনার Seller account request Owner-এর অনুমোদনের অপেক্ষায় আছে।",true);return}if(userRole==="seller_disabled"){await db.auth.signOut();user=null;auth.classList.remove("hidden");showAuthPanel("login");authMessage("এই Seller account-এর access Owner বন্ধ করেছেন।",true);return}if(userRole==="seller_active")userRole="seller";if(!["owner","seller"].includes(userRole)){auth.classList.remove("hidden");showAuthPanel("login");authMessage("এই account-এর access নেই।",true);return}tenantOwnerId=OWNER_USER_ID;auth.classList.add("hidden");$("app").classList.remove("hidden");cacheLoad();initAppHistory();render();if(boot)boot.classList.add("hidden");if(navigator.onLine)load().catch(err=>console.warn("Background cloud sync failed",err))}catch(err){console.error("Wahed POS session restore failed",err);document.body.classList.add("auth-ready");auth.classList.remove("hidden");showAuthPanel("login");authMessage(err.message||"Saved Login restore হয়নি। আবার চেষ্টা করুন।",true)}finally{if(boot)boot.classList.add("hidden")}}
-// Dashboard pull-to-refresh: visibly move the app screen with the finger, then spring back.
+// App-wide pull-to-refresh: works on every authenticated page.
 let pullStartY=0,pullStartX=0,pullBusy=false,pullTracking=false,pullDistance=0;
 const pullHint=document.createElement("div");
 pullHint.id="pullRefreshHint";
@@ -766,11 +766,11 @@ function movePullScreen(distance,animate=false){
 function resetPullScreen(){movePullScreen(0,true);pullDistance=0;}
 window.addEventListener("touchstart",e=>{
  const app=$("app");
- if(!user||page!=="Dashboard"||!app||!app.contains(e.target)||window.scrollY>2||!e.touches?.length||pullBusy)return;
+ if(!user||!app||!app.contains(e.target)||window.scrollY>2||!e.touches?.length||pullBusy)return;
  pullStartY=e.touches[0].clientY;pullStartX=e.touches[0].clientX;pullTracking=true;
 },{passive:true});
 window.addEventListener("touchmove",e=>{
- if(!pullTracking||!user||page!=="Dashboard"||!e.touches?.length)return;
+ if(!pullTracking||!user||!e.touches?.length)return;
  const dy=e.touches[0].clientY-pullStartY,dx=e.touches[0].clientX-pullStartX;
  if(dy>8&&Math.abs(dy)>Math.abs(dx)&&window.scrollY<=0){
   e.preventDefault();
