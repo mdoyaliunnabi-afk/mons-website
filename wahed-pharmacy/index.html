@@ -641,7 +641,31 @@ function simplePeople(v,type,rows){
  const t=type==="customer"?"pharmacy_customers":"pharmacy_suppliers";
  v.innerHTML='<h2>'+type.charAt(0).toUpperCase()+type.slice(1)+'</h2><div class="panel"><div class="row">'+formField("personName","Name")+formField("personPhone","Phone")+formField("personAddr","Address")+'<button onclick="savePerson(\''+t+'\')">Save</button></div><p id="notice"></p></div>'+table(["Name","Phone","Address"],rows.map(x=>[esc(x.name),esc(x.phone||""),esc(x.address||"")]));
 }
-function supplierPage(v){simplePeople(v,"supplier",suppliers)}
+function supplierPurchaseDue(supplierId){return purchases.filter(p=>p.supplier_id===supplierId).reduce((sum,p)=>sum+Math.max(0,Number(p.total||0)-Number(p.paid||0)),0)}
+function supplierPaid(supplierId){return supplierPayments.filter(p=>p.supplier_id===supplierId).reduce((sum,p)=>sum+Number(p.amount||0),0)}
+function supplierBalance(supplier){return Math.max(0,supplierPurchaseDue(supplier.id)-supplierPaid(supplier.id))}
+function supplierPage(v){
+ const today=new Date().toISOString().slice(0,10);
+ v.innerHTML='<h2>Suppliers — সরবরাহকারী ও বাকি</h2>'+
+ '<div class="panel"><h3>＋ নতুন Supplier যোগ করুন</h3><div class="row">'+formField("personName","Supplier name")+formField("personPhone","Phone")+formField("personAddr","Address")+'<button type="button" onclick="savePerson(\'pharmacy_suppliers\')">Save Supplier</button></div><p id="notice"></p></div>'+
+ '<div class="panel"><h3>৳ Supplier-কে টাকা পরিশোধ / Payment</h3><div class="row"><div class="field"><label>Supplier নির্বাচন</label><select id="supplierPayId"><option value="">Supplier নির্বাচন করুন</option>'+suppliers.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' — বাকি '+money(supplierBalance(x))+'</option>').join("")+'</select></div>'+formField("supplierPayAmount","পরিশোধের টাকা ৳","number")+formField("supplierPayDate","তারিখ","date")+formField("supplierPayNote","নোট (ঐচ্ছিক)")+'<button type="button" onclick="saveSupplierPayment()">Payment Save</button></div><p class="muted">Purchase-এর বাকি থেকে পরিশোধের টাকা বাদ হয়ে বর্তমান Due দেখাবে।</p></div>'+
+ '<div class="panel"><h3>Supplier Due হিসাব</h3>'+table(["Supplier","Phone","Purchase Due","Paid","Current Due"],suppliers.map(x=>[esc(x.name),esc(x.phone||"—"),money(supplierPurchaseDue(x.id)),money(supplierPaid(x.id)),money(supplierBalance(x))]))+'</div>'+
+ '<div class="panel"><h3>Payment History</h3>'+table(["Date","Supplier","Paid","Note"],supplierPayments.slice().sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at)).map(p=>[fmt(p.paid_at),esc(p.supplier_name||suppliers.find(x=>x.id===p.supplier_id)?.name||"—"),money(p.amount),esc(p.note||"—")]))+'</div>'+
+ '<div class="panel"><h3>Supplier Contact List</h3>'+table(["Name","Phone","Address"],suppliers.map(x=>[esc(x.name),esc(x.phone||"—"),esc(x.address||"—")]))+'</div>';
+}
+async function saveSupplierPayment(){
+ try{
+  if(!navigator.onLine)throw Error("Payment সংরক্ষণ করতে Internet প্রয়োজন");
+  const supplier=suppliers.find(x=>x.id===$("supplierPayId").value),amount=Number($("supplierPayAmount").value||0),date=$("supplierPayDate").value;
+  if(!supplier)throw Error("Supplier নির্বাচন করুন");
+  if(!Number.isFinite(amount)||amount<=0)throw Error("পরিশোধের টাকার পরিমাণ সঠিকভাবে লিখুন");
+  const due=supplierBalance(supplier);
+  if(amount>due+0.001)throw Error("Payment বর্তমান বাকি "+money(due)+"-এর বেশি হতে পারবে না");
+  if(!date)throw Error("Payment-এর তারিখ নির্বাচন করুন");
+  await add("pharmacy_supplier_payments",{supplier_id:supplier.id,supplier_name:supplier.name,amount:Number(amount.toFixed(2)),paid_at:new Date(date+"T12:00:00").toISOString(),note:$("supplierPayNote").value.trim()});
+  msg("Supplier payment সংরক্ষণ হয়েছে");
+ }catch(e){msg(e.message,true)}
+}
 async function savePerson(t){
  try{
   const name=$("personName").value.trim();
