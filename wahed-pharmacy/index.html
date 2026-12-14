@@ -448,50 +448,57 @@ async function previewProductImage(input){
  }catch(e){$("pimageurl").value="";if(status)status.textContent="ছবি আপলোড হয়নি: "+(e.message||e);msg("ছবি আপলোড হয়নি: "+(e.message||e),true)}
 }
 async function lookupBarcode(value,targetId="pbar"){
- const code=String(value||"").trim(),status=$("barcodeLookupStatus");
+ const code=String(value||"").replace(/[\\s-]/g,"").trim(),status=$("barcodeLookupStatus");
  if(!code)return;
- if(status)status.textContent="Barcode ডাটাবেজে খোঁজা হচ্ছে…";
+ if(status)status.textContent="Barcode দিয়ে ওষুধ/পণ্য ও ছবি খোঁজা হচ্ছে…";
  const set=(id,val)=>{const el=$(id);if(el&&val&&!String(el.value||"").trim())el.value=val};
+ const setPhoto=(url)=>{if(!url)return;const imageInput=$("pimageurl"),preview=$("pimagepreview");if(imageInput)imageInput.value=url;if(preview){preview.src=url;preview.style.display="block"}};
  try{
-  let p=null,source="";
-  for(const host of ["world.openfoodfacts.org","world.openbeautyfacts.org","world.openproductsfacts.org"]){
+  // General UPC/EAN/GTIN catalogue. Free tier has a daily request limit.
+  try{
+   const res=await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc="+encodeURIComponent(code),{headers:{Accept:"application/json"}});
+   if(res.ok){
+    const data=await res.json(),item=data.items?.[0];
+    if(item){
+     set("pn",item.title);set("pc",item.brand||item.manufacturer);set("pct",item.category);set("pg",item.description);
+     setPhoto(item.images?.[0]||item.image);set("psku","WH-"+code);
+     if(status)status.textContent="তথ্য পাওয়া গেছে (UPCitemdb)। নাম/কোম্পানি/ছবি মিলিয়ে নিন; Generic বা দাম না থাকলে হাতে পূরণ করুন।";
+     return;
+    }
+   }
+  }catch(e){}
+  for(const host of ["world.openproductsfacts.org","world.openfoodfacts.org","world.openbeautyfacts.org"]){
    try{
     const res=await fetch("https://"+host+"/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,categories,quantity,ingredients_text,ingredients_text_en,product_type,image_url,image_front_url");
     if(!res.ok)continue;
-    const data=await res.json();
-    if(data.status===1&&data.product?.product_name){p=data.product;source=host;break}
+    const data=await res.json(),p=data.product;
+    if(data.status===1&&p?.product_name){
+     set("pn",p.product_name);set("pc",String(p.brands||"").split(",")[0].trim());
+     set("pg",(p.ingredients_text_en||p.ingredients_text||"").slice(0,180));
+     const cats=String(p.categories||"").split(",").map(x=>x.trim()).filter(Boolean);
+     set("pct",cats.length?cats[cats.length-1].split(":").pop().trim():"");
+     setPhoto(p.image_front_url||p.image_url);set("psku","WH-"+code);
+     if(status)status.textContent="তথ্য পাওয়া গেছে ("+host+")। নাম/কোম্পানি মিলিয়ে নিন; Generic ও দাম না থাকলে হাতে পূরণ করুন।";
+     return;
+    }
    }catch(e){}
   }
-  if(p){
-   set("pn",p.product_name);
-    const photo=p.image_front_url||p.image_url||"";if(photo){const imageInput=$("pimageurl"),preview=$("pimagepreview");if(imageInput)imageInput.value=photo;if(preview){preview.src=photo;preview.style.display="block"}}
-   set("pc",String(p.brands||"").split(",")[0].trim());
-   const ingredients=p.ingredients_text_en||p.ingredients_text||"";
-   set("pg",ingredients?ingredients.slice(0,180):"");
-   const cats=String(p.categories||"").split(",").map(x=>x.trim()).filter(Boolean);
-   set("pct",cats.length?cats[cats.length-1].split(":").pop().trim():"");
-   if(status)status.textContent="পণ্যের তথ্য পাওয়া গেছে ("+source+")। দাম ও বিক্রয়মূল্য নিজে লিখুন।";
-   return;
-  }
+  // Supplementary US FDA medicine registry lookup.
   try{
    const res=await fetch("https://api.fda.gov/drug/ndc.json?search=packaging.package_ndc:"+encodeURIComponent(code)+"&limit=1");
    if(res.ok){
     const data=await res.json(),d=data.results?.[0];
     if(d){
-     set("pn",d.brand_name||d.generic_name||"");
-     set("pg",(d.active_ingredients||[]).map(x=>x.name).filter(Boolean).join(", "));
-     set("pc",d.labeler_name||"");
-     set("pct",d.dosage_form||"");
-     set("pu",d.dosage_form||"");
-     if(status)status.textContent="ওষুধের তথ্য FDA ডাটাবেজ থেকে পাওয়া গেছে। দাম নিজে লিখুন।";
+     set("pn",d.brand_name||d.generic_name);set("pg",(d.active_ingredients||[]).map(x=>x.name).filter(Boolean).join(", "));
+     set("pc",d.labeler_name);set("pct",d.dosage_form);set("pu",d.dosage_form);set("psku","WH-"+code);
+     if(status)status.textContent="ওষুধের তথ্য FDA ডাটাবেজে পাওয়া গেছে। এটি US registry; বাংলাদেশি পণ্যের তথ্য নাও থাকতে পারে।";
      return;
     }
    }
   }catch(e){}
-  if(status)status.textContent="এই Barcode-এর তথ্য অনলাইন ডাটাবেজে পাওয়া যায়নি। Barcode সংরক্ষিত আছে—নাম, জেনেরিক ও কোম্পানি হাতে লিখুন।";
- }catch(e){
-  if(status)status.textContent="তথ্য খোঁজা যায়নি। Internet সংযোগ পরীক্ষা করে আবার Scan করুন।";
- }
+  set("psku","WH-"+code);
+  if(status)status.textContent="এই Barcode-এর তথ্য সংযুক্ত ডাটাবেজে পাওয়া যায়নি। Barcode ও SKU রাখা হয়েছে—নাম, Generic, কোম্পানি ও ছবি হাতে দিন।";
+ }catch(e){if(status)status.textContent="তথ্য খোঁজা যায়নি। Internet সংযোগ পরীক্ষা করে আবার Scan করুন।"}
 }
 function productTable(list){return table(["Picture","Product","Generic / Company","Barcode","Stock","Action"],list.map(p=>[p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:6px">':"—",esc(p.name),esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),batches.filter(b=>b.product_id===p.id).reduce((a,b)=>a+Number(b.quantity),0),(p.is_active===false?'<button class="secondary" onclick="setProductActive(\''+p.id+'\',true)">Restore</button>':'<button class="secondary" onclick="editProduct(\''+p.id+'\')">Edit</button>'+(userRole==="owner"?' <button class="danger" onclick="setProductActive(\''+p.id+'\',false)">Delete</button>':''))]))}
 async function saveProduct(){try{const pack=Number($("ppack").value||1);if(!Number.isInteger(pack)||pack<1)throw Error("বক্সে পিসের সংখ্যা ১ বা তার বেশি পূর্ণসংখ্যা দিন");await add("pharmacy_products",{name:$("pn").value.trim(),generic_name:$("pg").value,company:$("pc").value,barcode:$("pbar").value||null,sku:$("psku").value||null,category:$("pct").value,unit:$("pu").value||$("ppieceunit").value,pack_size:pack,pack_unit:$("ppackunit").value||"বক্স",piece_unit:$("ppieceunit").value||"পিস",pack_barcode:$("ppackbar").value||null,unit_barcode:$("ppiecebar").value||null,reorder_level:Number($("pr").value||0),image_url:$("pimageurl")?.value||null});msg("Product saved")}catch(e){msg(e.message,true)}}
