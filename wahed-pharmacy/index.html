@@ -237,8 +237,8 @@ input::placeholder,textarea::placeholder,[contenteditable="true"]:empty:before {
   color:#777!important;opacity:1;
 }
 
-/* Never block startup with a splash/loading screen. */
-#boot{display:none!important;z-index:99999!important}
+/* Keep a visible startup fallback until an authenticated dashboard is ready. */
+#boot{z-index:99999!important}
 #auth{display:none!important}
 body.auth-ready #auth:not(.hidden){display:block!important}
 
