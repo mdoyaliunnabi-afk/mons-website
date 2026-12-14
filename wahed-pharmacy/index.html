@@ -895,5 +895,32 @@ input[type="email"], input[type="tel"], input[type="password"], input[type="text
 #app #view small,
 #app #view label {color:#444!important}
 
+
+/* White mode: make every button clearly visible in a consistent grey style. */
+body.theme-light button,
+body.theme-light .btn,
+body.theme-light .nav button,
+body.theme-light .nav button.active,
+body.theme-light button.secondary,
+body.theme-light button.danger {
+  background:#e0e0e0!important;
+  background-image:none!important;
+  color:#171717!important;
+  border:1.5px solid #9e9e9e!important;
+  box-shadow:0 2px 5px #00000018!important;
+  font-weight:800!important;
+}
+body.theme-light button:hover,
+body.theme-light .btn:hover,
+body.theme-light .nav button:hover {
+  background:#cfcfcf!important;
+  color:#111!important;
+}
+body.theme-light button:active,
+body.theme-light .btn:active {
+  background:#bdbdbd!important;
+  color:#111!important;
+}
+
 </style>
 </body></html>
