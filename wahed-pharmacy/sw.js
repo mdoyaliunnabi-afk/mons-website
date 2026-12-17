@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v113-dashboard-quick-links";
+const CACHE="wahed-pos-v114-fixed-bottom-tools";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
