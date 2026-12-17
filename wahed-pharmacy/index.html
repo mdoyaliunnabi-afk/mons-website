@@ -968,7 +968,7 @@ function supplierPage(v){
  table(["Supplier","Phone / Call","Purchase Amount","Pay Amount","Due"],suppliers.map(x=>[
  esc(x.name),esc(x.phone||"—")+" "+phoneCallButton(x.phone),
  money(supplierPurchaseAmount(x.id)),money(supplierPayAmount(x.id)),money(supplierBalance(x))
- ]))+'</div>';
+ ]))+'</div>'+'<div class="panel"><h3>Supplier Payment History</h3>'+table(["Date","Supplier","Amount","Delete"],supplierPayments.map(x=>[fmt(x.paid_at),esc(suppliers.find(z=>z.id===x.supplier_id)?.name||"—"),money(x.amount),recordDeleteButton("supplier_payment",x.id)]))+'</div>'+'<div class="panel"><h3>Manual Supplier Entries</h3>'+table(["Date","Supplier","Purchase","Paid","Delete"],supplierManualEntries.map(x=>[fmt(x.entry_date),esc(suppliers.find(z=>z.id===x.supplier_id)?.name||"—"),money(x.purchase_amount),money(x.paid_amount),recordDeleteButton("supplier_manual",x.id)]))+'</div>';
 }
 async function saveSupplierManualEntry(){
  try{
