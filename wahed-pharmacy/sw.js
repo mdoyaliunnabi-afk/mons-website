@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v128-frameless-theme-nav";
+const CACHE="wahed-pos-v129-dashboard-sales-list";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
