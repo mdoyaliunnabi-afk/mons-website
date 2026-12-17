@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v155-persist-sales-cart-cart-icons-single-cart-outside-menu-sales-delete-scroll";
+const CACHE="wahed-pos-v156-persist-sales-cart-cart-icons-single-cart-outside-menu-sales-delete-scroll";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
