@@ -1072,6 +1072,10 @@ async function refreshDeleteAudit(){
  if(error){el.textContent="Activity লোড হয়নি: "+error.message;return}
  el.innerHTML=table(["সময়","কে Delete করেছে","Role","Record","বিবরণ"],(data||[]).map(x=>[fmt(x.deleted_at),esc(x.actor_email||"—"),esc(x.actor_role),esc(x.record_type),esc(x.record_label||"—")]));
 }
+function recordDeleteButton(type,id){return '<button type="button" class="danger" onclick="deleteSavedRecord(&quot;'+type+'&quot;,&quot;'+id+'&quot;)">Delete</button>'}
+async function deleteSavedRecord(type,id){if(!["owner","seller"].includes(userRole)||!user||!navigator.onLine){msg("Login ও Internet প্রয়োজন।",true);return}const r=await db.rpc("pharmacy_delete_record",{p_record_type:type,p_record_id:id});if(r.error){msg("Delete হয়নি: "+r.error.message,true);return}await load();msg("Delete হয়েছে; Owner Activity-তে রেকর্ড থাকবে।")}
+async function submitSellerRequest(){if(userRole!=="seller"||!user||!navigator.onLine)return;const input=$("sellerRequestText"),value=(input?.value||"").trim();if(value.length<3){msg("কমপক্ষে ৩ অক্ষরের Request লিখুন।",true);return}const r=await db.from("pharmacy_staff_requests").insert({owner_id:tenantOwnerId,seller_id:user.id,seller_email:user.email,request_text:value});if(r.error){msg(r.error.message,true);return}input.value="";msg("Request Owner-এর কাছে পাঠানো হয়েছে।")}
+async function refreshStaffRequests(){const el=$("staffRequests");if(!el||userRole!=="owner")return;const r=await db.from("pharmacy_staff_requests").select("id,seller_email,request_text,status,created_at").order("created_at",{ascending:false}).limit(100);if(r.error){el.textContent=r.error.message;return}el.innerHTML=table(["সময়","Seller","Request","Status"],(r.data||[]).map(x=>[fmt(x.created_at),esc(x.seller_email||"Seller"),esc(x.request_text),esc(x.status)]))}
 async function deleteTestAccounts(){
  if(userRole!=="owner"){msg("শুধু Owner এই কাজ করতে পারবেন।",true);return}
  if(!user||!navigator.onLine){msg("Delete করার জন্য Owner Login ও Internet প্রয়োজন।",true);return}
