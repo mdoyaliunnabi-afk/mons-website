@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v116-sales-expiry-stock-fix";
+const CACHE="wahed-pos-v117-product-expiry-entry";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
