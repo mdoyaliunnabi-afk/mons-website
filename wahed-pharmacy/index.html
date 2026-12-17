@@ -652,7 +652,7 @@ function recentSalesPage(v){
  });
 }
 
-async function deleteSavedSale(saleId){
+async async function deleteSavedSale(saleId){
  if(userRole!=="owner"&&userRole!=="seller"){alert("শুধু Owner বা অনুমোদিত Seller বিক্রি Delete করতে পারবেন।");return}
  if(!user||!navigator.onLine){alert("বিক্রি Delete করতে Owner Login ও Internet প্রয়োজন।");return}
  const sale=sales.find(x=>String(x.id)===String(saleId));
