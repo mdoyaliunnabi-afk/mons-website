@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v105-settings-delete-test-records";
+const CACHE="wahed-pos-v106-sales-cart-shortcut";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
