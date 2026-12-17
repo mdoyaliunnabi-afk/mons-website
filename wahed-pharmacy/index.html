@@ -742,7 +742,22 @@ function showSaleReceipt(r){
  $("receiptClose").onclick=()=>overlay.remove();
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'</body></html>');
+  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'
+<style id="wahed-dashboard-dark-black-white-v1">
+body.theme-dark #view .dash-mini,
+body.theme-dark #view .dash-mini span,
+body.theme-dark #view .dash-mini b,
+body.theme-dark #view .dash-mini small{
+  color:#000000!important;
+}
+body.theme-dark #view .dash-mini{
+  background:#ffffff!important;
+  border:1px solid #d1d5db!important;
+  box-shadow:0 3px 12px #00000030!important;
+}
+body.theme-dark #view .dash-mini:active{background:#e5e7eb!important}
+</style>
+</body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
  };
  $("receiptShare").onclick=async()=>{
