@@ -751,6 +751,27 @@ body.theme-light #view .dashboard-today-frame .dashboard-date-label b{
 }
 </style>
 
+
+<style id="wahed-dashboard-card-readable-text-v1">
+/* Dashboard cards: increase text while keeping content inside each border */
+#view .dashboard-today-frame{padding:14px!important}
+#view .dashboard-today-frame h3{font-size:19px!important;line-height:1.3!important;font-weight:850!important}
+#view .dashboard-today-frame .dashboard-date-label{font-size:14px!important;line-height:1.5!important;font-weight:650!important}
+#view .dashboard-today-grid .stat{padding:12px!important;min-width:0;overflow-wrap:anywhere}
+#view .dashboard-today-grid .stat small{font-size:12px!important;line-height:1.4!important;font-weight:650!important}
+#view .dashboard-today-grid .stat b{font-size:20px!important;line-height:1.3!important;font-weight:850!important}
+#view .dash-mini-grid .dash-mini{padding:12px!important;gap:5px!important;min-height:88px}
+#view .dash-mini-grid .dash-mini span{font-size:14px!important;line-height:1.35!important;font-weight:750!important}
+#view .dash-mini-grid .dash-mini b{font-size:20px!important;line-height:1.3!important;font-weight:900!important}
+#view .dash-mini-grid .dash-mini small{font-size:12px!important;line-height:1.35!important;font-weight:650!important}
+@media(max-width:380px){
+ #view .dashboard-today-grid .stat{padding:10px!important}
+ #view .dashboard-today-grid .stat b{font-size:18px!important}
+ #view .dash-mini-grid .dash-mini span{font-size:13px!important}
+ #view .dash-mini-grid .dash-mini b{font-size:18px!important}
+}
+</style>
+
 </body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
  };
