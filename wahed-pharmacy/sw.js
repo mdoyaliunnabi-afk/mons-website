@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v120-faster-product-list";
+const CACHE="wahed-pos-v108-js-syntax-repair";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
