@@ -529,7 +529,8 @@ function dashboard(v){
  const activeProducts=products.filter(p=>p.is_active!==false);const low=activeProducts.filter(p=>batches.filter(b=>b.product_id===p.id).reduce((a,b)=>a+Number(b.quantity||0),0)<=Number(p.reorder_level||0)).length;
  const todayLabel=fmt(todayISO),monthLabel=now.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
  const stat=(label,value,kind="",dateLabel="")=>'<div class="stat"><small>'+label+'</small><b class="'+kind+'">'+money(value)+'</b>'+(dateLabel?'<small class="muted" style="display:block;margin-top:5px">'+dateLabel+'</small>':'')+'</div>';
- v.innerHTML=`<h2>Dashboard</h2><div class="panel"><b>Cloud Sync:</b> ${esc(cloudStatus)}<br><small>Role: ${esc(userRole)} · Products: ${products.filter(p=>p.is_active!==false).length} · Batches: ${batches.length} · Customers: ${customers.length} · Sales: ${sales.length}</small><div class="actions" style="margin-top:8px"><button class="secondary" id="syncNowBtn">↻ Sync Now</button></div></div><div class="home-stock-quick"><span class="home-stock-search-icon" aria-hidden="true">⌕</span><input id="homeStockSearch" aria-label="পণ্য খুঁজুন" placeholder="পণ্যের নাম বা Barcode..." oninput="searchHomeStock()"><button type="button" class="home-stock-scan" aria-label="QR / Barcode Scan" title="QR / Barcode Scan" onclick="cameraScan('homeStockSearch')">▦</button></div><div id="homeStockResult" class="home-stock-result"></div><h3>আজকের হিসাব</h3><p class="muted dashboard-date-label" style="margin:0 0 8px;color:#fff!important">হিসাবের তারিখ: <b style="color:#fff!important">${todayLabel}</b></p><div class="grid">${stat('Today Sales',day,'',todayLabel)}${stat('Today Profit',Math.max(todayNet,0),'',todayLabel)}${stat('Today Loss',Math.max(-todayNet,0),'error',todayLabel)}${stat('Today Expenses',todayExpense,'',todayLabel)}${stat('Customer Due',due,'','আজ পর্যন্ত · '+todayLabel)}${'<div class="stat"><small>Stock Units</small><b>'+stock+'</b><small class="muted" style="display:block;margin-top:5px">স্টক অবস্থা · '+todayLabel+'</small></div>'}</div>
+ v.innerHTML=`<h2>Dashboard</h2><div class="panel"><b>Cloud Sync:</b> ${esc(cloudStatus)}<br><small>Role: ${esc(userRole)} · Products: ${products.filter(p=>p.is_active!==false).length} · Batches: ${batches.length} · Customers: ${customers.length} · Sales: ${sales.length}</small><div class="actions" style="margin-top:8px"><button class="secondary" id="syncNowBtn">↻ Sync Now</button></div></div><div class="home-stock-quick"><span class="home-stock-search-icon" aria-hidden="true">⌕</span><input id="homeStockSearch" aria-label="পণ্য খুঁজুন" placeholder="পণ্যের নাম বা Barcode..." oninput="searchHomeStock()"><button type="button" class="home-stock-scan" aria-label="QR / Barcode Scan" title="QR / Barcode Scan" onclick="cameraScan('homeStockSearch')">▦</button></div><div id="homeStockResult" class="home-stock-result"></div><section class="dashboard-today-frame"><h3>আজকের হিসাব</h3><p class="muted dashboard-date-label" style="margin:0 0 10px;color:#fff!important">হিসাবের তারিখ: <b style="color:#fff!important">${todayLabel}</b></p><div class="grid dashboard-today-grid">${stat('Today Sales',day,'',todayLabel)}${stat('Today Profit',Math.max(todayNet,0),'',todayLabel)}${stat('Today Loss',Math.max(-todayNet,0),'error',todayLabel)}${stat('Today Expenses',todayExpense,'',todayLabel)}${stat('Customer Due',due,'','আজ পর্যন্ত · '+todayLabel)}${'<div class="stat"><small>Stock Units</small><b>'+stock+'</b><small class="muted" style="display:block;margin-top:5px">স্টক অবস্থা · '+todayLabel+'</small></div>'}</div></section>
+
 <div class="dash-mini-grid">
 <button type="button" class="dash-mini" onclick="go('Reports')"><span>এই মাসের Profit & Loss</span><b>${money(monthNet)}</b><small>${monthLabel}</small></button>
 <button type="button" class="dash-mini" onclick="go('Reports')"><span>সর্বমোট Net Profit / Loss</span><b>${money(allNet)}</b><small>সব সংরক্ষিত হিসাব</small></button>
@@ -742,7 +743,19 @@ function showSaleReceipt(r){
  $("receiptClose").onclick=()=>overlay.remove();
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'</body></html>');
+  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'
+<style id="wahed-dashboard-today-frame-v1">
+#view .dashboard-today-frame{display:block;padding:12px;border:1px solid #b8c5d6;border-radius:16px;background:#f8fafc;margin:0 0 14px;box-shadow:0 3px 12px #0f172a12}
+#view .dashboard-today-frame h3{margin:0 0 8px}
+#view .dashboard-today-grid{gap:9px}
+#view .dashboard-today-grid .stat{border:1px solid #aebdce!important;border-radius:12px!important;box-shadow:0 2px 7px #0f172a0d!important;background:#fff!important}
+#view .dashboard-today-grid .stat small{color:#475569!important}
+#view .dashboard-today-grid .stat b{color:#111827!important}
+body:not(.theme-light) #view .dashboard-today-frame{background:#222831!important;border-color:#596575!important}
+body:not(.theme-light) #view .dashboard-today-frame h3{color:#fff!important}
+body:not(.theme-light) #view .dashboard-today-frame .dashboard-date-label,body:not(.theme-light) #view .dashboard-today-frame .dashboard-date-label b{color:#fff!important}
+</style>
+</body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
  };
  $("receiptShare").onclick=async()=>{
