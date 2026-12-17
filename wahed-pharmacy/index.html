@@ -927,7 +927,7 @@ function customerPage(v){
  '<div class="field"><label for="custPayNote">নোট (ঐচ্ছিক)</label><input id="custPayNote" placeholder="যেমন: নগদ / বিকাশ"></div>'+
  '<button type="button" onclick="saveCustomerPayment()">পেমেন্ট সংরক্ষণ</button></div><p class="muted">জমা টাকা বর্তমান বাকি থেকে স্বয়ংক্রিয়ভাবে বাদ যাবে।</p></div>'+
  '<div class="panel"><h3>কাস্টমারের বাকি হিসাব</h3>'+table(["নাম","মোবাইল","Call","আগের বাকি","বিক্রির বাকি","জমা","বর্তমান বাকি"],customers.map(c=>[esc(c.name),esc(c.phone||"—"),phoneCallButton(c.phone),money(c.opening_due),money(customerSalesDue(c.id)),money(customerReceived(c.id)),money(customerBalance(c))]))+'</div>'+
- '<div class="panel"><h3>পেমেন্টের ইতিহাস</h3>'+table(["তারিখ","কাস্টমার","জমা টাকা","নোট"],customerPayments.slice().sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at)).map(p=>[fmt(p.paid_at),esc(p.customer_name||customers.find(c=>c.id===p.customer_id)?.name||"—"),money(p.amount),esc(p.note||"—")]))+'</div>';
+ '<div class="panel"><h3>পেমেন্টের ইতিহাস</h3>'+table(["তারিখ","কাস্টমার","জমা টাকা","নোট","Delete"],customerPayments.slice().sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at)).map(p=>[fmt(p.paid_at),esc(p.customer_name||customers.find(c=>c.id===p.customer_id)?.name||"—"),money(p.amount),esc(p.note||"—"),recordDeleteButton("customer_payment",p.id)]))+'</div>';
 }
 function simplePeople(v,type,rows){
  const t=type==="customer"?"pharmacy_customers":"pharmacy_suppliers";
@@ -1030,7 +1030,7 @@ async function saveCustomerPayment(){
   msg("পেমেন্ট সংরক্ষণ হয়েছে");
  }catch(e){msg(e.message,true)}
 }
-function expensePage(v){const today=new Date().toISOString().slice(0,10);v.innerHTML='<h2>Expenses</h2><div class="panel"><div class="row">'+formField("exTitle","Expense name")+formField("exAmount","Amount ৳","number")+'<div class="field"><label>Date</label><input id="exDate" type="date" value="'+today+'"></div>'+'<button onclick="saveExpense()">Save expense</button></div><p id="notice"></p></div>'+table(["Date","Expense","Amount"],expenses.map(e=>[fmt(e.expense_date),esc(e.title),money(e.amount)]))}
+function expensePage(v){const today=new Date().toISOString().slice(0,10);v.innerHTML='<h2>Expenses</h2><div class="panel"><div class="row">'+formField("exTitle","Expense name")+formField("exAmount","Amount ৳","number")+'<div class="field"><label>Date</label><input id="exDate" type="date" value="'+today+'"></div>'+'<button onclick="saveExpense()">Save expense</button></div><p id="notice"></p></div>'+table(["Date","Expense","Amount","Delete"],expenses.map(e=>[fmt(e.expense_date),esc(e.title),money(e.amount),recordDeleteButton("expense",e.id)]))}
 async function saveExpense(){try{await add("pharmacy_expenses",{title:$("exTitle").value,amount:Number($("exAmount").value),expense_date:$("exDate").value||new Date().toISOString().slice(0,10)});msg("Expense saved")}catch(e){msg(e.message,true)}}
 let customReportData=null;
 function reportPage(v){
