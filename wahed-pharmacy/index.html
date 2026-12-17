@@ -1079,15 +1079,16 @@ async function refreshStaffRequests(){const el=$("staffRequests");if(!el||userRo
 async function deleteTestAccounts(){
  if(userRole!=="owner"){msg("শুধু Owner এই কাজ করতে পারবেন।",true);return}
  if(!user||!navigator.onLine){msg("Delete করার জন্য Owner Login ও Internet প্রয়োজন।",true);return}
- if(!confirm("Sales, Purchase, Expenses এবং Customer/Supplier Payment-এর সব রেকর্ড স্থায়ীভাবে মুছে যাবে। Products, Stock, Customers ও Suppliers থাকবে। চালিয়ে যাবেন?"))return;
+ if(!confirm("সব Sales, Purchase, Expenses ও Customer/Supplier Payment history স্থায়ীভাবে মুছে যাবে। Products, Stock, Customers ও Suppliers থাকবে। চালিয়ে যাবেন?"))return;
  if(prompt("নিশ্চিত করতে DELETE লিখুন:")!=="DELETE"){msg("Delete বাতিল করা হয়েছে।",true);return}
  const btn=$("deleteTestRecordsBtn");if(btn){btn.disabled=true;btn.textContent="Deleting…"}
  try{
-  const tables=["pharmacy_sale_items","pharmacy_sales","pharmacy_purchase_items","pharmacy_purchases","pharmacy_expenses","pharmacy_customer_payments","pharmacy_supplier_payments","pharmacy_supplier_manual_entries"];
-  for(const table of tables){const {error}=await db.from(table).delete().eq("owner_id",tenantOwnerId);if(error)throw new Error(table+": "+error.message)}
-  await load();if(cloudStatus!=="Cloud synced")throw Error("রেকর্ড মুছেছে, কিন্তু নতুন হিসাব Sync হয়নি। Internet দেখে Refresh করুন।");
-  msg("পরীক্ষামূলক Sales, Purchase, Expenses ও Payment হিসাব মুছে ফেলা হয়েছে। Products ও Stock রাখা হয়েছে।");
- }catch(e){msg("সব হিসাব মুছতে সমস্যা হয়েছে: "+(e.message||"Unknown error")+"। আংশিক রেকর্ড মুছে থাকতে পারে; Owner হিসেবে আবার Sync করে পরীক্ষা করুন।",true)}
+  for(const sale of [...sales]){const r=await db.rpc("pharmacy_delete_sale",{p_sale_id:sale.id});if(r.error)throw r.error}
+  const groups=[["purchase",purchases],["expense",expenses],["customer_payment",customerPayments],["supplier_payment",supplierPayments],["supplier_manual",supplierManualEntries]];
+  for(const [type,rows] of groups){for(const row of [...rows]){const r=await db.rpc("pharmacy_delete_record",{p_record_type:type,p_record_id:row.id});if(r.error)throw new Error(type+": "+r.error.message)}}
+  await load();if(cloudStatus!=="Cloud synced")throw Error("Delete হয়েছে, কিন্তু Sync হয়নি। Refresh করুন।");
+  msg("পরীক্ষামূলক হিসাব Delete হয়েছে। Stock ও Products অক্ষত আছে; Delete Activity সংরক্ষিত হয়েছে।");
+ }catch(e){msg("সব হিসাব মুছতে সমস্যা হয়েছে: "+(e.message||"Unknown error")+"। কিছু রেকর্ড মুছে থাকতে পারে; Sync করে পরীক্ষা করুন।",true)}
  finally{const b=$("deleteTestRecordsBtn");if(b){b.disabled=false;b.textContent="Delete"}}
 }
 function settingsPage(v){v.innerHTML='<h2>⚙️ Settings</h2><div class="panel"><h3>☰ Account menu</h3><p class="muted">Account সেটিংস ও নিরাপদে অ্যাপ থেকে বের হওয়ার অপশন।</p><button type="button" class="danger" onclick="logoutApp()">↪ Log out</button></div>'+
