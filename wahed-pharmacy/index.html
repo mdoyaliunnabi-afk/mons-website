@@ -539,7 +539,9 @@ function dashboard(v){
 <button type="button" class="dash-mini" onclick="go('Sales')"><span>Recent Sales</span><b>${sales.length}</b><small>বিক্রির বিস্তারিত</small></button>
 <button type="button" class="dash-mini" onclick="go('Purchase')"><span>Recent Purchases</span><b>${purchases.length}</b><small>ক্রয়ের বিস্তারিত</small></button>
 <button type="button" class="dash-mini" onclick="go('Expenses')"><span>Recent Expenses</span><b>${expenses.length}</b><small>খরচের বিস্তারিত</small></button>
-</div>`;
+<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">সাম্প্রতিক বিক্রির তালিকা</h3><button type="button" class="secondary" onclick="go(\'Sales\')">সব বিক্রি দেখুন</button></div>
+${table(["তারিখ","Customer","Total","Paid","Due"],sales.slice().sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at)).slice(0,5).map(x=>[fmt(x.sold_at),esc(x.customer_name||"Walk-in"),money(x.total),money(x.paid),money(Math.max(0,Number(x.total||0)-Number(x.paid||0)))]))}
+</div></div>`;
  const syncButton=$("syncNowBtn");if(syncButton)syncButton.onclick=()=>syncNow();
 }
 function openSavedSaleReceipt(saleId){
