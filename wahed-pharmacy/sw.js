@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v122-monochrome-icons";
+const CACHE="wahed-pos-v123-bottom-nav-text-only";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
