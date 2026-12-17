@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v115-eight-bottom-icons";
+const CACHE="wahed-pos-v121-main-nav-icons-eight-bottom-icons";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
