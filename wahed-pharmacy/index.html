@@ -638,11 +638,28 @@ function dashboard(v){
  const syncButton=$("syncNowBtn");if(syncButton)syncButton.onclick=()=>syncNow();
 }
 function recentSalesPage(v){
- const rows=sales.slice().sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at)).map(x=>[fmt(x.sold_at),esc(x.customer_name||"Walk-in"),money(x.total),money(x.paid),money(Math.max(0,Number(x.total||0)-Number(x.paid||0))),'<button type="button" data-receipt="'+esc(x.id)+'" aria-label="রসিদ দেখুন" title="রসিদ দেখুন" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>']);
- v.innerHTML='<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">সাম্প্রতিক বিক্রির তালিকা</h2><button type="button" class="secondary" data-sales-nav>সব বিক্রি দেখুন</button></div>'+table(["তারিখ","Customer","Total","Paid","Due","Receipt"],rows)+'</div>';
+ const rows=sales.slice().sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at)).map(x=>[fmt(x.sold_at),esc(x.customer_name||"Walk-in"),money(x.total),money(x.paid),money(Math.max(0,Number(x.total||0)-Number(x.paid||0))),'<button type="button" data-receipt="'+esc(x.id)+'" aria-label="রসিদ দেখুন" title="রসিদ দেখুন" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>','<button type="button" data-delete-sale="'+esc(x.id)+'" aria-label="বিক্রি মুছুন" title="বিক্রি মুছুন" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger,#d33);cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>']);
+ v.innerHTML='<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">সাম্প্রতিক বিক্রির তালিকা</h2><button type="button" class="secondary" data-sales-nav>সব বিক্রি দেখুন</button></div>'+table(["তারিখ","Customer","Total","Paid","Due","Receipt","Delete"],rows)+'</div>';
  const salesNav=v.querySelector("[data-sales-nav]");if(salesNav)salesNav.addEventListener("click",()=>go("Sales"));
  v.querySelectorAll("[data-receipt]").forEach(b=>b.addEventListener("click",()=>openSavedSaleReceipt(b.dataset.receipt)));
+ v.querySelectorAll("[data-delete-sale]").forEach(b=>b.addEventListener("click",()=>deleteSavedSale(b.dataset.deleteSale)));
 }
+
+async function deleteSavedSale(saleId){
+ if(userRole!=="owner"){msg("শুধু Owner বিক্রি Delete করতে পারবেন।",true);return}
+ if(!user||!navigator.onLine){msg("বিক্রি Delete করতে Owner Login ও Internet প্রয়োজন।",true);return}
+ const sale=sales.find(x=>String(x.id)===String(saleId));if(!sale){msg("বিক্রির তথ্য পাওয়া যায়নি। Sync করে আবার চেষ্টা করুন।",true);return}
+ const ref=sale.sale_no||sale.invoice_no||String(sale.id).slice(0,8);
+ if(!confirm("সতর্কতা: বিক্রি "+ref+" স্থায়ীভাবে Delete হবে। বিক্রির পণ্যগুলো আগের Batch-এর Stock-এ ফেরত যাবে। এই কাজ Undo করা যাবে না। চালিয়ে যাবেন?"))return;
+ try{
+  const {error}=await db.rpc("pharmacy_delete_sale",{p_sale_id:sale.id});
+  if(error)throw error;
+  await load();
+  if(cloudStatus!=="Cloud synced")throw Error("বিক্রি Delete হয়েছে, কিন্তু Sync নিশ্চিত হয়নি। আবার Sync করুন।");
+  msg("বিক্রি Delete হয়েছে এবং পণ্যগুলো Stock-এ ফেরত গেছে।");
+ }catch(e){msg("বিক্রি Delete করা যায়নি: "+(e.message||"সমস্যা হয়েছে"),true)}
+}
+
 function openSavedSaleReceipt(saleId){
  const sale=sales.find(x=>String(x.id)===String(saleId));if(!sale)return msg("এই বিক্রির তথ্য পাওয়া যায়নি। Sync করে আবার চেষ্টা করুন।",true);
  const lines=saleItems.filter(x=>String(x.sale_id)===String(sale.id));if(!lines.length)return msg("এই বিক্রির পণ্যের বিস্তারিত পাওয়া যায়নি।",true);
