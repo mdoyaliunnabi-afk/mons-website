@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v147-sales-delete-scroll";
+const CACHE="wahed-pos-v148-sales-delete-scroll";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
