@@ -3,7 +3,7 @@
 <link rel="dns-prefetch" href="//qgnkitvtfyeyfokggimr.supabase.co">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-17-main-menu-bottom-four-v127">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-17-frameless-theme-nav-v128">
 <meta name="description" content="Wahed Pharmacy Bogura – Wahed Pharmacy POS, a mobile-friendly pharmacy management app for medicine sales, purchases, stock, barcode scanning, batch and expiry tracking in Kutubpur, Shariakandi, Bogura, Bangladesh.">
 <meta name="keywords" content="Wahed Pharmacy Bogura, Wahed Pharmacy POS, Wahed Pharmacy Kutubpur, Wahed Pharmacy Shariakandi, Kutubpur Shariakandi Bogura Bangladesh, pharmacy POS Bangladesh, medicine shop management, pharmacy billing software, medicine stock management, barcode pharmacy POS">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -332,6 +332,33 @@ body.theme-light .boot-track i{background:linear-gradient(90deg,#2563eb,#14b8a6)
 .bottom-tools button.active{background:linear-gradient(110deg,#2563eb,#0f8b83)!important;color:#fff!important;border-color:#2563eb!important;box-shadow:0 3px 10px #2563eb55!important}
 #app{padding-bottom:90px!important}
 @media(min-width:900px){.bottom-tools{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(560px,calc(100% - 32px))!important;border:1px solid #34445c!important;border-radius:16px 16px 0 0!important}.bottom-tools button{height:60px!important}}
+
+/* Minimal frameless bottom navigation: monochrome in light mode, gold in dark mode. */
+.bottom-tools button,
+.bottom-tools button.active{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  outline:0!important;
+}
+.bottom-tools button{color:#111827!important}
+.bottom-tools button.active{color:#111827!important}
+.bottom-tools button .bottom-nav-icon svg{stroke:currentColor!important}
+body.theme-light .bottom-tools{
+  background:#f8fafc!important;
+  border-top:1px solid #dbe3ed!important;
+  box-shadow:0 -3px 12px #0f172a0a!important;
+}
+body.theme-light .bottom-tools button,
+body.theme-light .bottom-tools button.active{color:#111827!important}
+body.theme-dark .bottom-tools{
+  background:#101827!important;
+  border-top:1px solid #34445c!important;
+}
+body.theme-dark .bottom-tools button,
+body.theme-dark .bottom-tools button.active{color:#d6ad45!important}
+body.theme-dark .bottom-tools button .bottom-nav-icon svg{stroke:#d6ad45!important}
 
 </style></head><body>
 <header><div style="display:flex;align-items:center;gap:11px"><div aria-label="Wahed Pharmacy logo" role="img" style="width:46px;height:46px;border-radius:13px;overflow:hidden;box-shadow:0 3px 12px #11182735;flex:0 0 46px"><img src="./icon.svg?v=48" alt="Wahed Pharmacy" style="display:block;width:100%;height:100%;object-fit:cover"></div><div><strong>Wahed Pharmacy</strong><div style="font-size:12px;opacity:.9;font-weight:600">POS · Bogura</div></div></div><div style="display:flex;align-items:center;gap:9px"><button type="button" id="themeToggleBtn" class="secondary" aria-label="Switch to light theme" title="Switch theme" onclick="toggleAppTheme()" style="min-width:42px;width:42px;height:42px;padding:0;border-radius:12px;font-size:21px">☀️</button><div style="position:relative"><button type="button" id="settingsMenuBtn" class="secondary" aria-label="Settings menu" title="Settings" onclick="toggleSettingsMenu()" style="min-width:42px;width:42px;height:42px;padding:0;border-radius:12px;font-size:23px">☰</button><div id="settingsMenu" class="panel hidden" style="position:absolute;right:0;top:48px;width:210px;margin:0;padding:5px;z-index:100;box-shadow:0 8px 28px #21143b30"><div style="display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:0"><button type="button" class="secondary menu-small" onclick="openMenuPage('Stock &amp; Expiry')">Stock &amp; Expiry</button><button type="button" class="secondary menu-small" onclick="openMenuPage('Suppliers')">Suppliers</button><button type="button" class="secondary menu-small" onclick="openMenuPage('Expenses')">Expenses</button><button type="button" class="secondary menu-small" onclick="openMenuPage('Reports')">Reports</button><button type="button" class="secondary menu-small" onclick="openAccountProfile()">👤 Account / Profile</button><button type="button" class="secondary menu-small" onclick="openMenuPage(&quot;Edit Account&quot;)">✏️ Edit Account</button><button type="button" class="secondary menu-small" onclick="openSettingsMenu()">⚙️ Settings</button><button type="button" class="secondary menu-small" onclick="openMenuPage('Guideline')">📘 User Guide</button><button type="button" class="danger menu-small" onclick="logoutApp()">↪ Log out</button></div></div></div></div></header>
