@@ -642,24 +642,40 @@ function recentSalesPage(v){
  v.innerHTML='<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">সাম্প্রতিক বিক্রির তালিকা</h2><button type="button" class="secondary" data-sales-nav>সব বিক্রি দেখুন</button></div>'+table(["তারিখ","Customer","Total","Paid","Due","Receipt","Delete"],rows)+'</div>';
  const salesNav=v.querySelector("[data-sales-nav]");if(salesNav)salesNav.addEventListener("click",()=>go("Sales"));
  v.querySelectorAll("[data-receipt]").forEach(b=>b.addEventListener("click",()=>openSavedSaleReceipt(b.dataset.receipt)));
- v.querySelectorAll("[data-delete-sale]").forEach(b=>b.addEventListener("click",()=>deleteSavedSale(b.dataset.deleteSale)));
+ v.querySelectorAll("[data-delete-sale]").forEach(btn=>{
+  btn.addEventListener("click",async ev=>{
+   ev.preventDefault();ev.stopPropagation();
+   if(btn.disabled)return;
+   btn.disabled=true;
+   try{await deleteSavedSale(btn.dataset.deleteSale)}finally{btn.disabled=false}
+  });
+ });
 }
 
 async function deleteSavedSale(saleId){
- if(userRole!=="owner"){msg("শুধু Owner বিক্রি Delete করতে পারবেন।",true);return}
- if(!user||!navigator.onLine){msg("বিক্রি Delete করতে Owner Login ও Internet প্রয়োজন।",true);return}
- const sale=sales.find(x=>String(x.id)===String(saleId));if(!sale){msg("বিক্রির তথ্য পাওয়া যায়নি। Sync করে আবার চেষ্টা করুন।",true);return}
+ if(userRole!=="owner"){alert("শুধু Owner বিক্রি Delete করতে পারবেন।");return}
+ if(!user||!navigator.onLine){alert("বিক্রি Delete করতে Owner Login ও Internet প্রয়োজন।");return}
+ const sale=sales.find(x=>String(x.id)===String(saleId));
+ if(!sale){alert("বিক্রির তথ্য পাওয়া যায়নি। আগে Sync Now চাপুন।");return}
  const ref=sale.sale_no||sale.invoice_no||String(sale.id).slice(0,8);
- if(!confirm("সতর্কতা: বিক্রি "+ref+" স্থায়ীভাবে Delete হবে। বিক্রির পণ্যগুলো আগের Batch-এর Stock-এ ফেরত যাবে। এই কাজ Undo করা যাবে না। চালিয়ে যাবেন?"))return;
+ if(!window.confirm("সতর্কতা: বিক্রি "+ref+" স্থায়ীভাবে Delete হবে। বিক্রির পণ্যগুলো আগের Batch-এর Stock-এ ফেরত যাবে। এই কাজ Undo করা যাবে না। চালিয়ে যাবেন?"))return;
  try{
-  const {error}=await db.rpc("pharmacy_delete_sale",{p_sale_id:sale.id});
-  if(error)throw error;
+  const result=await db.rpc("pharmacy_delete_sale",{p_sale_id:sale.id});
+  if(result.error)throw result.error;
+  sales=sales.filter(x=>String(x.id)!==String(sale.id));
+  saleItems=saleItems.filter(x=>String(x.sale_id)!==String(sale.id));
+  try{
+   const raw=JSON.parse(localStorage.getItem("wahed_cache")||"{}");
+   raw.sales=sales;raw.saleItems=saleItems;raw.batches=batches;raw.cloud_synced_at=new Date().toISOString();
+   localStorage.setItem("wahed_cache",JSON.stringify(raw));
+  }catch(cacheError){console.warn("Could not refresh local cache after sale deletion",cacheError)}
   await load();
-  if(cloudStatus!=="Cloud synced")throw Error("বিক্রি Delete হয়েছে, কিন্তু Sync নিশ্চিত হয়নি। আবার Sync করুন।");
-  msg("বিক্রি Delete হয়েছে এবং পণ্যগুলো Stock-এ ফেরত গেছে।");
- }catch(e){msg("বিক্রি Delete করা যায়নি: "+(e.message||"সমস্যা হয়েছে"),true)}
+  alert("বিক্রি Delete হয়েছে। বিক্রির পণ্যগুলো Stock-এ ফেরত গেছে।");
+ }catch(e){
+  console.error("Wahed sale delete failed",e);
+  alert("বিক্রি Delete হয়নি: "+(e.message||e.details||"অজানা সমস্যা"));
+ }
 }
-
 function openSavedSaleReceipt(saleId){
  const sale=sales.find(x=>String(x.id)===String(saleId));if(!sale)return msg("এই বিক্রির তথ্য পাওয়া যায়নি। Sync করে আবার চেষ্টা করুন।",true);
  const lines=saleItems.filter(x=>String(x.sale_id)===String(sale.id));if(!lines.length)return msg("এই বিক্রির পণ্যের বিস্তারিত পাওয়া যায়নি।",true);
