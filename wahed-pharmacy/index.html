@@ -772,7 +772,12 @@ function showSaleReceipt(r){
  $("receiptClose").onclick=()=>overlay.remove();
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'</body></html>');
+  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style><style id="wahed-universal-button-icons-v1">
+button .wahed-btn-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1.15em;width:1.15em;height:1.15em;margin-right:7px;font-size:1.12em;line-height:1;vertical-align:middle;opacity:.96}
+button .wahed-btn-icon svg{width:100%;height:100%;display:block}
+button.dash-mini .wahed-btn-icon{float:left;margin:1px 7px 0 0}
+button:has(.wahed-btn-icon){align-items:center}
+</style></head><body>'+receiptMarkup(r)+'</body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
  };
  $("receiptShare").onclick=async()=>{
@@ -1480,4 +1485,30 @@ body:not(.theme-light) #view .dashboard-today-frame{background:#252b34!important
 body:not(.theme-light) #view .dashboard-today-frame h3,
 body:not(.theme-light) #view .dashboard-today-frame .dashboard-date-label{color:#fff!important}
 </style>
-</body></html>
+<script id="wahed-universal-button-icons-script-v1">
+(function(){
+ const iconRules=[
+  [/logout|log out|sign out/i,"↪"],[/login|sign in|back to login/i,"→"],[/signup|create account|register/i,"＋"],[/forgot|reset password/i,"？"],[/password|show|hide/i,"◉"],[/verify|otp|resend/i,"✓"],
+  [/dashboard|home/i,"⌂"],[/sales|sell|বিক্রি/i,"▤"],[/product|পণ্য/i,"▣"],[/customer|গ্রাহক/i,"♙"],[/purchase|ক্রয়/i,"🧾"],[/stock|expiry|মেয়াদ|স্টক/i,"▦"],[/supplier|সরবরাহ/i,"♧"],[/expense|খরচ/i,"৳"],[/report|profit|loss|হিসাব/i,"▥"],[/account|profile/i,"♙"],[/setting|settings/i,"⚙"],[/guide|নির্দেশিকা/i,"▤"],[/dark|light|theme|mode/i,"◐"],[/sync|refresh|retry|try again|আবার চেষ্টা/i,"↻"],[/scan|camera|barcode|qr/i,"▦"],[/search|খুঁজ|সার্চ/i,"⌕"],[/add|new|যোগ|তৈরি/i,"＋"],[/edit|update|পরিবর্তন/i,"✎"],[/delete|remove|মুছ/i,"⌫"],[/restore|ফিরিয়ে/i,"↶"],[/save|সংরক্ষণ/i,"✓"],[/print|প্রিন্ট/i,"▤"],[/download|export|ডাউনলোড/i,"⇩"],[/upload|import/i,"⇧"],[/close|cancel|বন্ধ|বাতিল/i,"×"],[/back|ফিরে/i,"←"],[/next|continue|পরবর্তী/i,"→"],[/pay|payment|পেমেন্ট/i,"৳"],[/menu/i,"☰"]
+ ];
+ function decorate(root){
+  const list=[];
+  if(root.nodeType===1&&root.matches("button"))list.push(root);
+  if(root.querySelectorAll)list.push(...root.querySelectorAll("button"));
+  list.forEach(btn=>{
+   if(btn.dataset.wahedIconDone==="1")return;
+   const raw=[btn.id,btn.getAttribute("aria-label"),btn.title,btn.innerText||btn.textContent||""].join(" ");
+   let glyph="•";
+   for(const [re,g] of iconRules){if(re.test(raw)){glyph=g;break}}
+   const first=btn.firstChild;
+   if(first&&first.nodeType===3)first.textContent=first.textContent.replace(/^\s*(?:[\p{Extended_Pictographic}\p{So}\p{Sk}]+\s*)+/u,"");
+   const icon=document.createElement("span");
+   icon.className="wahed-btn-icon";icon.setAttribute("aria-hidden","true");icon.textContent=glyph;
+   btn.insertBefore(icon,btn.firstChild);
+   btn.dataset.wahedIconDone="1";
+  });
+ }
+ function start(){decorate(document.body);new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)decorate(n)}))).observe(document.body,{childList:true,subtree:true})}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script></body></html>
