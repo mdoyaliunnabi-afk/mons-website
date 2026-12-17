@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v157-single-dashboard-scanner-icon";
+const CACHE="wahed-pos-v158-single-scanner-icons";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
