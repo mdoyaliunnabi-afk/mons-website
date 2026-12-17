@@ -742,31 +742,7 @@ function showSaleReceipt(r){
  $("receiptClose").onclick=()=>overlay.remove();
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'
-<style id="wahed-dashboard-date-dark-white-v1">
-body:not(.theme-light) #view p.muted,
-body:not(.theme-light) #view p.muted b,
-body:not(.theme-light) #view p.muted strong{
-  color:#ffffff!important;
-}
-</style>
-
-<style id="wahed-dashboard-dark-mini-white-black-v2">
-body:not(.theme-light) #view .dash-mini,
-body:not(.theme-light) #view .dash-mini span,
-body:not(.theme-light) #view .dash-mini b,
-body:not(.theme-light) #view .dash-mini small{
-  color:#000000!important;
-}
-body:not(.theme-light) #view .dash-mini{
-  background:#ffffff!important;
-  background-image:none!important;
-  border:1px solid #d1d5db!important;
-  box-shadow:0 3px 12px #00000030!important;
-}
-body:not(.theme-light) #view .dash-mini:active{background:#e5e7eb!important}
-</style>
-</body></html>');
+  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'</body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
  };
  $("receiptShare").onclick=async()=>{
@@ -1360,5 +1336,22 @@ body:not(.theme-light) #view select,
 body:not(.theme-light) #view textarea{
  background:#fff!important;color:#111827!important;border-color:#cbd5e1!important;
 }
+</style>
+
+<style id="wahed-dashboard-date-dark-white-v1">
+body:not(.theme-light) #view p.muted,
+body:not(.theme-light) #view p.muted b,
+body:not(.theme-light) #view p.muted strong{color:#ffffff!important}
+</style>
+<style id="wahed-dashboard-dark-mini-white-black-v2">
+body:not(.theme-light) #view .dash-mini,
+body:not(.theme-light) #view .dash-mini span,
+body:not(.theme-light) #view .dash-mini b,
+body:not(.theme-light) #view .dash-mini small{color:#000000!important}
+body:not(.theme-light) #view .dash-mini{
+ background:#ffffff!important;background-image:none!important;
+ border:1px solid #d1d5db!important;box-shadow:0 3px 12px #00000030!important
+}
+body:not(.theme-light) #view .dash-mini:active{background:#e5e7eb!important}
 </style>
 </body></html>
