@@ -562,8 +562,8 @@ function productTable(list){
  return table(["Picture","Product","Generic / Company","Barcode","Stock","Action"],list.map(p=>{
   const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:6px">':"—";
   const stock=stockByProduct.get(String(p.id))||0;
-  let action=p.is_active===false?'<button class="secondary" onclick="setProductActive(\\''+p.id+'\\',true)">Restore</button>':'<button class="secondary" onclick="editProduct(\\''+p.id+'\\')">Edit</button>';
-  if(userRole==="owner"){action+=p.is_active===false?"":' <button class="danger" onclick="setProductActive(\\''+p.id+'\\',false)">Delete</button>';action+=' <button class="danger" onclick="permanentlyDeleteProduct(\\''+p.id+'\\')">Permanent Delete</button>'}
+  let action=p.is_active===false?'<button class="secondary" onclick="setProductActive(\''+p.id+'\',true)">Restore</button>':'<button class="secondary" onclick="editProduct(\''+p.id+'\')">Edit</button>';
+  if(userRole==="owner"){action+=p.is_active===false?"":' <button class="danger" onclick="setProductActive(\''+p.id+'\',false)">Delete</button>';action+=' <button class="danger" onclick="permanentlyDeleteProduct(\''+p.id+'\')">Permanent Delete</button>'}
   return [image,esc(p.name),esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
  }))
 }
