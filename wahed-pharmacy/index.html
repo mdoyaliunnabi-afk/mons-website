@@ -421,7 +421,33 @@ button .wahed-btn-icon svg{width:17px!important;height:17px!important;display:bl
 body.theme-light #view .tablewrap button{color:#555!important}
 body:not(.theme-light) #view .tablewrap button{color:#e0e0e0!important}
 @media(max-width:480px){#view .tablewrap button{font-size:9.5px!important;padding:5px 6px!important} }
-</style></head><body>
+</style>
+<style id="wahed-native-action-icons-v4">
+/* Clean native-style action glyphs: no icon tile, border or background */
+button .wahed-btn-icon{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:17px!important;height:17px!important;flex:0 0 17px!important;
+ margin:0 5px 0 0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;opacity:.58!important;color:#000!important;
+}
+button .wahed-btn-icon svg{
+ display:block!important;width:100%!important;height:100%!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+body.theme-light button .wahed-btn-icon{color:#000!important;opacity:.52!important}
+body:not(.theme-light) button .wahed-btn-icon{color:#fff!important;opacity:.68!important}
+body.theme-light #view .tablewrap button,
+body.theme-light #view .tablewrap button *{color:#000!important}
+body:not(.theme-light) #view .tablewrap button,
+body:not(.theme-light) #view .tablewrap button *{color:#fff!important}
+#view .tablewrap button{border:0!important;box-shadow:none!important}
+@media(max-width:480px){
+ button .wahed-btn-icon{width:16px!important;height:16px!important;flex-basis:16px!important}
+}
+</style>
+</head><body>
 <header><div style="display:flex;align-items:center;gap:10px;min-width:0"><div aria-label="Wahed Pharmacy logo" role="img" style="width:42px;height:42px;border-radius:12px;overflow:hidden;flex:0 0 42px"><img src="./icon.svg?v=48" alt="Wahed Pharmacy" style="display:block;width:100%;height:100%;object-fit:cover"></div><strong>Wahed Pharmacy</strong></div><div style="position:relative;flex:0 0 auto"><button type="button" id="menuToggle" class="secondary" aria-expanded="false" aria-label="Open menu" title="Menu" onclick="toggleSettingsMenu()" style="min-height:42px;height:42px;padding:0 13px;border-radius:12px;font-size:15px;white-space:nowrap">☰ Menu</button><div id="appMenu" class="panel hidden" style="position:absolute;right:0;top:49px;width:min(290px,calc(100vw - 24px));max-height:75vh;overflow:auto;margin:0;padding:9px;z-index:100;box-shadow:0 8px 28px #0005"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button type="button" class="secondary menu-small" data-menu="Dashboard">⌂ Dashboard</button><button type="button" class="secondary menu-small" data-menu="Sales">🛒 Sales</button><button type="button" class="secondary menu-small" data-menu="Products">▣ Products</button><button type="button" class="secondary menu-small" data-menu="Customers">♙ Customers</button><button type="button" class="secondary menu-small" data-menu="Purchase">🧾 Purchase</button><button type="button" class="secondary menu-small" data-menu="Stock &amp; Expiry">📦 Stock &amp; Expiry</button><button type="button" class="secondary menu-small" data-menu="Suppliers">🚚 Suppliers</button><button type="button" class="secondary menu-small" data-menu="Expenses">💳 Expenses</button><button type="button" class="secondary menu-small" data-menu="Reports">📊 Reports</button><button type="button" class="secondary menu-small" data-menu="Account">👤 Account</button><button type="button" class="secondary menu-small" data-menu="Edit Account">✏️ Edit Account</button><button type="button" class="secondary menu-small" data-menu="Settings">⚙️ Settings</button><button type="button" class="secondary menu-small" data-menu="Guideline">📘 User Guide</button><button type="button" class="secondary menu-small" id="menuThemeToggleBtn" onclick="toggleAppTheme();event.stopPropagation()">🌙 Dark Mode</button><button type="button" class="danger menu-small" data-menu="Logout">↪ Log out</button></div></div></div></header>
 <div id="boot" role="status" aria-live="polite"><div class="boot-card"><div class="boot-logo">W<span>✚</span></div><strong>Wahed Pharmacy</strong><span>আপনার Dashboard প্রস্তুত হচ্ছে…</span><div class="boot-track"><i></i></div><small>একটু অপেক্ষা করুন</small></div></div><div id="auth" class="auth hidden"><section id="loginPanel"><h2>Login</h2><p class="muted">আপনার Owner অথবা অনুমোদিত Seller account দিয়ে প্রবেশ করুন।</p><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="your@email.com"></div><div class="field"><label>Password</label><div style="display:flex;gap:7px"><input id="password" type="password" autocomplete="current-password" placeholder="আপনার Password"><button class="secondary" type="button" id="togglePassword" style="min-width:92px">Show</button></div></div><div class="actions"><button id="login">Login</button></div><div class="actions"><button class="secondary" id="forgot">Forgot password?</button><button class="secondary" type="button" id="showSignup">Create account</button></div><p id="loginMsg" class="muted" aria-live="polite"></p></section><section id="signupPanel" class="hidden"><h2>Create Seller Account</h2><p class="muted">নতুন Seller account খুলুন। নাম ও Email দিন, Email OTP verify করার পর Owner-এর approval লাগবে।</p><div class="field"><label>আপনার নাম</label><input id="signupName" type="text" autocomplete="name" maxlength="80" placeholder="সম্পূর্ণ নাম"></div><div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="your@email.com"></div><div class="field"><label>Create Password</label><div style="display:flex;gap:7px"><input id="signupPassword" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর"><button class="secondary" type="button" id="toggleSignupPassword" style="min-width:92px">Show</button></div></div><div class="field"><label>Confirm Password</label><input id="signupConfirmPassword" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড আবার লিখুন"></div><div class="actions"><button id="signup">Create account</button></div><section id="signupOtpPanel" class="hidden"><div class="field"><label>Email OTP (ইমেইলে পাওয়া কোড)</label><input id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="ইমেইলের verification code"></div><div class="actions"><button type="button" id="verifySignupOtp">Verify Email OTP</button><button type="button" class="secondary" id="resendSignupOtp">Resend OTP</button></div></section><div class="actions"><button class="secondary" type="button" id="showLogin">Back to Login</button></div><p id="signupMsg" class="muted" aria-live="polite"></p></section></div>
 
@@ -1543,8 +1569,8 @@ body:not(.theme-light) #view .dashboard-today-frame .dashboard-date-label{color:
  [/search/i,"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16 M17 17l4 4"],
  [/add|new|যোগ|তৈরি/i,"M12 5v14 M5 12h14"],
  [/edit|update|পরিবর্তন/i,"M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"],
- [/permanent delete/i,"M3 6h18 M8 6V4h8v2 M6 6l1 15h10l1-15 M10 11v6 M14 11v6"],
- [/delete|remove|মুছ/i,"M4 7h16 M10 11v6 M14 11v6 M6 7l1 14h10l1-14 M9 7V4h6v3"],
+ [/permanent delete/i,"M3 6h18 M8 6V4h8v2 M5 6l1 15h12l1-15 M10 11v6 M14 11v6"],
+ [/delete|remove|মুছ/i,"M3 6h18 M8 6V4h8v2 M5 6l1 15h12l1-15 M10 11v6 M14 11v6"],
  [/restore/i,"M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5"],
  [/save|সংরক্ষণ/i,"M5 3h12l4 4v14H3V3z M7 3v6h10V3 M7 21v-8h10v8"],
  [/print/i,"M6 9V3h12v6 M6 18H4V9h16v9h-2 M7 14h10v7H7z"],
