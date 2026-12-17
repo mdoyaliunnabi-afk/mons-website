@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v111-all-dashboard-sale-receipts";
+const CACHE="wahed-pos-v112-receipt-syntax-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
