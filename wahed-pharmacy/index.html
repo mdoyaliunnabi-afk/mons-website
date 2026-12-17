@@ -742,7 +742,15 @@ function showSaleReceipt(r){
  $("receiptClose").onclick=()=>overlay.remove();
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'</body></html>');
+  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'
+<style id="wahed-dashboard-date-dark-white-v1">
+body:not(.theme-light) #view p.muted,
+body:not(.theme-light) #view p.muted b,
+body:not(.theme-light) #view p.muted strong{
+  color:#ffffff!important;
+}
+</style>
+</body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
  };
  $("receiptShare").onclick=async()=>{
