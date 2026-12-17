@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v93-sales-clean-loginfix-autoadd";
+const CACHE="wahed-pos-v93-sales-clean-loginfix-autoadd-cleaninstructions";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
