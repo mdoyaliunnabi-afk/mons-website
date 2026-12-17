@@ -1106,7 +1106,7 @@ async function processSellerDeleteRequest(id,approve){
   try{
    let result;
    if(x.record_type==="sale")result=await db.rpc("pharmacy_delete_sale",{p_sale_id:x.record_id});
-   else if(x.record_type==="product")result=await db.rpc("pharmacy_owner_permanent_delete_product",{p_product_id:x.record_id});
+   else if(x.record_type==="product")result=await db.rpc("pharmacy_owner_permanent_delete_product",{p_product_id:x.record_id});else if(x.record_type==="stock_batch")result=await db.rpc("pharmacy_owner_delete_stock_batch",{p_batch_id:x.record_id});
    else result=await db.rpc("pharmacy_delete_record",{p_record_type:x.record_type,p_record_id:x.record_id});
    if(result.error)throw result.error;
   }catch(e){msg("Delete হয়নি: "+(e.message||"Unknown error"),true);return}
