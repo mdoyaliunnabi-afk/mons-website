@@ -884,7 +884,7 @@ function stockPage(v){
  v.innerHTML='<h2>Stock & Batch / Expiry</h2>'+table(["Product","Batch","Expiry","Qty","Cost","Sale","Status","Delete"],batches.map(b=>{
   const p=products.find(p=>p.id===b.product_id)||{};const ex=b.expiry_date?new Date(b.expiry_date):null;
   const status=ex&&ex<now?'<span class="error">Expired</span>':ex&&ex<soon?'<span class="pill">Expiring soon</span>':'OK';
-  const action=userRole==="owner"?'<button class="danger" onclick="deleteStockBatch(\\''+b.id+'\\')">Delete Stock</button>':'—';
+  const action=userRole==="owner"?'<button class="danger" onclick="deleteStockBatch(\''+b.id+'\')">Delete Stock</button>':'—';
   return [esc(p.name||"—"),esc(b.batch_no),fmt(b.expiry_date),b.quantity,money(b.cost_price),money(b.sale_price),status,action]
  }));
 }
