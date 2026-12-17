@@ -26,12 +26,12 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('wahed-pharmacy/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let checked = 0;
           for (let i = 0; i < scripts.length; i++) {
             const attrs = scripts[i][1] || '';
             const code = scripts[i][2] || '';
-            if (/type=["']application\\/ld\\+json["']/i.test(attrs)) continue;
+            if (/type=["']application\/ld\+json["']/i.test(attrs)) continue;
             if (!code.trim()) continue;
             try {
               new Function(code);
