@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v103-sales-two-step";
+const CACHE="wahed-pos-v104-receipt-owner-contact";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
