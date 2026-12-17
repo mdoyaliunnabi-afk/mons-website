@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v102-sales-cart-no-rerender";
+const CACHE="wahed-pos-v103-sales-two-step";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
