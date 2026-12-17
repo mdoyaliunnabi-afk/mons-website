@@ -818,7 +818,7 @@ function productTable(list){
   let action=p.is_active===false?'<button class="secondary" onclick="setProductActive(\''+p.id+'\',true)">Restore</button>':'<button class="secondary" onclick="editProduct(\''+p.id+'\')">Edit</button>';
   if(userRole==="owner"){action+=p.is_active===false?"":' <button class="danger" onclick="setProductActive(\''+p.id+'\',false)">Delete</button>';action+=' <button class="danger" onclick="permanentlyDeleteProduct(\''+p.id+'\')">Permanent Delete</button>'}
   if(userRole==="seller"&&p.is_active!==false){action+=' <button class="danger" onclick="requestProductDelete(&quot;'+p.id+'&quot;)">Request Delete</button>'}
-  return ['<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails(\''+p.id+\'\')">\'+image+\'</button>','<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails(\''+p.id+\'\')">\'+esc(p.name)+\'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
+  return ['<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails(\\''+p.id+'\\')">'+image+'</button>','<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails(\\''+p.id+'\\')">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
  }))
 }
 async function requestProductDelete(id){
