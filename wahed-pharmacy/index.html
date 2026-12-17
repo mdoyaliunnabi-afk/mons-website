@@ -638,18 +638,10 @@ function dashboard(v){
  const syncButton=$("syncNowBtn");if(syncButton)syncButton.onclick=()=>syncNow();
 }
 function recentSalesPage(v){
- const rows=sales.slice().sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at)).map(x=>[fmt(x.sold_at),esc(x.customer_name||"Walk-in"),money(x.total),money(x.paid),money(Math.max(0,Number(x.total||0)-Number(x.paid||0))),'<button type="button" data-receipt="'+esc(x.id)+'" aria-label="রসিদ দেখুন" title="রসিদ দেখুন" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>','<button type="button" data-delete-sale="'+esc(x.id)+'" aria-label="বিক্রি মুছুন" title="বিক্রি মুছুন" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger,#d33);cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>']);
+ const rows=sales.slice().sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at)).map(x=>[fmt(x.sold_at),esc(x.customer_name||"Walk-in"),money(x.total),money(x.paid),money(Math.max(0,Number(x.total||0)-Number(x.paid||0))),'<button type="button" data-receipt="'+esc(x.id)+'" aria-label="রসিদ দেখুন" title="রসিদ দেখুন" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>','<button type="button" onclick="deleteSavedSale(&quot;'+esc(x.id)+'&quot;)" aria-label="বিক্রি মুছুন" title="বিক্রি মুছুন" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger,#d33);cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>']);
  v.innerHTML='<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">সাম্প্রতিক বিক্রির তালিকা</h2><button type="button" class="secondary" data-sales-nav>সব বিক্রি দেখুন</button></div>'+table(["তারিখ","Customer","Total","Paid","Due","Receipt","Delete"],rows)+'</div>';
  const salesNav=v.querySelector("[data-sales-nav]");if(salesNav)salesNav.addEventListener("click",()=>go("Sales"));
  v.querySelectorAll("[data-receipt]").forEach(b=>b.addEventListener("click",()=>openSavedSaleReceipt(b.dataset.receipt)));
- v.querySelectorAll("[data-delete-sale]").forEach(btn=>{
-  btn.addEventListener("click",async ev=>{
-   ev.preventDefault();ev.stopPropagation();
-   if(btn.disabled)return;
-   btn.disabled=true;
-   try{await deleteSavedSale(btn.dataset.deleteSale)}finally{btn.disabled=false}
-  });
- });
 }
 
 async function deleteSavedSale(saleId){
