@@ -653,28 +653,18 @@ function recentSalesPage(v){
 }
 
 async function deleteSavedSale(saleId){
- if(userRole!=="owner"&&userRole!=="seller"){alert("শুধু Owner বা অনুমোদিত Seller বিক্রি Delete করতে পারবেন।");return}
- if(!user||!navigator.onLine){alert("বিক্রি Delete করতে Owner Login ও Internet প্রয়োজন।");return}
- const sale=sales.find(x=>String(x.id)===String(saleId));
- if(!sale){alert("বিক্রির তথ্য পাওয়া যায়নি। আগে Sync Now চাপুন।");return}
+ if(!["owner","seller"].includes(userRole)||!user||!navigator.onLine){alert("Login ও Internet প্রয়োজন।");return}
+ const sale=sales.find(x=>String(x.id)===String(saleId));if(!sale){alert("বিক্রির তথ্য পাওয়া যায়নি। Sync Now চাপুন।");return}
  const ref=sale.sale_no||sale.invoice_no||String(sale.id).slice(0,8);
- if(!window.confirm("সতর্কতা: বিক্রি "+ref+" স্থায়ীভাবে Delete হবে। বিক্রির পণ্যগুলো আগের Batch-এর Stock-এ ফেরত যাবে। এই কাজ Undo করা যাবে না। চালিয়ে যাবেন?"))return;
- try{
-  const result=await db.rpc("pharmacy_delete_sale",{p_sale_id:sale.id});
-  if(result.error)throw result.error;
-  sales=sales.filter(x=>String(x.id)!==String(sale.id));
-  saleItems=saleItems.filter(x=>String(x.sale_id)!==String(sale.id));
-  try{
-   const raw=JSON.parse(localStorage.getItem("wahed_cache")||"{}");
-   raw.sales=sales;raw.saleItems=saleItems;raw.batches=batches;raw.cloud_synced_at=new Date().toISOString();
-   localStorage.setItem("wahed_cache",JSON.stringify(raw));
-  }catch(cacheError){console.warn("Could not refresh local cache after sale deletion",cacheError)}
-  await load();
-  alert("বিক্রি Delete হয়েছে। বিক্রির পণ্যগুলো Stock-এ ফেরত গেছে।");
- }catch(e){
-  console.error("Wahed sale delete failed",e);
-  alert("বিক্রি Delete হয়নি: "+(e.message||e.details||"অজানা সমস্যা"));
+ if(userRole==="seller"){
+  if(!confirm("বিক্রি "+ref+" Delete করার Request Owner-এর কাছে পাঠাবেন? Owner Approve করলে তবেই Delete হবে।"))return;
+  const req=await db.from("pharmacy_staff_requests").insert({owner_id:tenantOwnerId,seller_id:user.id,seller_email:user.email,request_text:"Sale Delete করার অনুমতি চাই",record_type:"sale",record_id:sale.id,record_label:ref});
+  if(req.error){alert("Request পাঠানো যায়নি: "+req.error.message);return}
+  alert("Delete Request Owner-এর কাছে পাঠানো হয়েছে। Approve না হওয়া পর্যন্ত Sale থাকবে।");return;
  }
+ if(!confirm("বিক্রি "+ref+" স্থায়ীভাবে Delete হবে এবং পণ্য Stock-এ ফেরত যাবে। চালিয়ে যাবেন?"))return;
+ try{const r=await db.rpc("pharmacy_delete_sale",{p_sale_id:sale.id});if(r.error)throw r.error;await load();alert("বিক্রি Delete হয়েছে; Stock ফেরত গেছে।")}
+ catch(e){alert("বিক্রি Delete হয়নি: "+(e.message||e.details||"অজানা সমস্যা"))}
 }
 function openSavedSaleReceipt(saleId){
  const sale=sales.find(x=>String(x.id)===String(saleId));if(!sale)return msg("এই বিক্রির তথ্য পাওয়া যায়নি। Sync করে আবার চেষ্টা করুন।",true);
@@ -778,32 +768,10 @@ function productTable(list){
 async function permanentlyDeleteProduct(id){
  if(userRole!=="owner"){msg("শুধু Owner স্থায়ীভাবে মুছতে পারবেন।",true);return}
  const p=products.find(x=>x.id===id);if(!p)return msg("পণ্যটি পাওয়া যায়নি।",true);
- if(!confirm('সতর্কতা: "'+p.name+'" স্থায়ীভাবে মুছে যাবে। এই কাজ Undo করা যাবে না। চালিয়ে যাবেন?'))return;
- try{
-  if(!navigator.onLine)throw Error("Permanent Delete করতে Internet connection প্রয়োজন।");
-  for(const t of ["pharmacy_purchase_items","pharmacy_sale_items"]){
-   const q=await db.from(t).select("id").eq("product_id",id).limit(1);
-   if(q.error)throw q.error;
-   if(q.data?.length)throw Error("এই পণ্যের Purchase/Sales history আছে। হিসাব অক্ষত রাখতে Permanent Delete বন্ধ রাখা হয়েছে; Archive অবস্থায় রাখুন।");
-  }
-  const b=await db.from("pharmacy_batches").select("id,batch_no").eq("product_id",id);
-  if(b.error)throw b.error;
-  const batches=b.data||[];
-  if(batches.some(x=>String(x.batch_no||"").trim().toUpperCase()!=="OPENING"))throw Error("এই পণ্যের ক্রয়ের Batch history আছে। হিসাব অক্ষত রাখতে Permanent Delete বন্ধ রাখা হয়েছে; Archive অবস্থায় রাখুন।");
-  if(batches.length){
-   const batchIds=batches.map(x=>x.id);
-   const a=await db.from("pharmacy_stock_adjustments").select("id").in("batch_id",batchIds).limit(1);
-   if(a.error)throw a.error;
-   if(a.data?.length)throw Error("এই পণ্যের Stock Adjustment history আছে। হিসাব অক্ষত রাখতে Permanent Delete বন্ধ রাখা হয়েছে; Archive অবস্থায় রাখুন।");
-   const removed=await db.from("pharmacy_batches").delete().eq("product_id",id).eq("batch_no","OPENING").select("id");
-   if(removed.error)throw removed.error;
-   if(removed.data?.length!==batches.length)throw Error("Opening Batch পুরোপুরি মুছতে পারেনি। আবার চেষ্টা করার আগে পেজ Refresh করুন।");
-  }
-  const r=await db.from("pharmacy_products").delete().eq("id",id).eq("owner_id",tenantOwnerId).select("id");
-  if(r.error)throw r.error;
-  if(!r.data?.length)throw Error("পণ্য মুছতে অনুমতি পাওয়া যায়নি। Owner login ও database permission পরীক্ষা করুন।");
-  await load();msg("পণ্য ও তার খালি Opening Batch স্থায়ীভাবে মুছে ফেলা হয়েছে।");
- }catch(e){msg(e.message||"Permanent Delete করা যায়নি",true)}
+ if(!navigator.onLine)return msg("Permanent Delete করতে Internet প্রয়োজন।",true);
+ if(!confirm('সতর্কতা: "'+p.name+'" এবং এর Stock/Batch, সংশ্লিষ্ট Purchase ও Sales history স্থায়ীভাবে Delete হবে। Sales-এর অন্য পণ্যগুলোর Stock ফিরিয়ে দেওয়া হবে। এই কাজ Undo করা যাবে না। চালিয়ে যাবেন?'))return;
+ try{const r=await db.rpc("pharmacy_owner_permanent_delete_product",{p_product_id:id});if(r.error)throw r.error;await load();msg("Product, সংশ্লিষ্ট Stock/Batch এবং Purchase/Sales history স্থায়ীভাবে Delete হয়েছে। Activity সংরক্ষিত আছে।")}
+ catch(e){msg("Permanent Delete হয়নি: "+(e.message||"Unknown error"),true)}
 }
 async function saveProduct(){try{const name=$("pn").value.trim(),pack=Number($("ppack").value),buyBox=Number($("ppricebuy").value),sellBox=Number($("ppricesell").value),buy=buyBox/pack,sell=sellBox/pack,boxes=Number($("pstockbox").value||0);if(!name)throw Error("Product name লিখুন");if(!Number.isInteger(pack)||pack<1)throw Error("এক বক্সে পিসের সংখ্যা ১ বা তার বেশি পূর্ণসংখ্যা দিন");if(!Number.isFinite(buyBox)||buyBox<0||!Number.isFinite(sellBox)||sellBox<0)throw Error("প্রতি বক্সের Buy Price ও Sell Price সঠিকভাবে লিখুন");if(!Number.isInteger(boxes)||boxes<0)throw Error("কত বক্স স্টকে আছে সঠিকভাবে লিখুন");if(!navigator.onLine)throw Error("নতুন তথ্য Cloud-এ সংরক্ষণ করতে Internet connection প্রয়োজন");if(!user||!["owner","seller"].includes(userRole))throw Error("অনুমোদিত Owner/Seller login প্রয়োজন");const product={name,generic_name:$("pg").value.trim()||null,company:$("pc").value.trim()||null,barcode:$("pbar").value.trim()||null,category:$("pct").value.trim()||null,unit:"পিস",pack_size:pack,pack_unit:"বক্স",piece_unit:"পিস",pack_barcode:$("pbar").value.trim()||null,unit_barcode:null,image_url:$("pimageurl")?.value||null};const created=await db.from("pharmacy_products").insert({...product,owner_id:tenantOwnerId}).select("id").single();if(created.error)throw created.error;const qty=boxes*pack;const batch=await db.from("pharmacy_batches").insert({product_id:created.data.id,batch_no:"OPENING",expiry_date:$("pexpiry").value||null,cost_price:buy,sale_price:sell,quantity:qty,owner_id:tenantOwnerId});if(batch.error){msg("Product তৈরি হয়েছে, কিন্তু Initial Stock/দাম সংরক্ষণ হয়নি: "+batch.error.message,true);await load();return}sessionStorage.removeItem("wahedProductDraft");await load();msg("Product ও Initial Stock সংরক্ষণ হয়েছে। প্রতি পিস ক্রয়মূল্য ৳"+buy.toFixed(2)+" এবং বিক্রয়মূল্য ৳"+sell.toFixed(2)+"; মোট স্টক "+qty+" পিস।")}catch(e){msg(e.message||"Product save করা যায়নি",true)}}
 function filterProducts(){const q=$("psearch").value.toLowerCase();$("plist").innerHTML=productTable(products.filter(p=>p.is_active!==false&&[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode].join(" ").toLowerCase().includes(q)))}
@@ -1073,9 +1041,49 @@ async function refreshDeleteAudit(){
  el.innerHTML=table(["সময়","কে Delete করেছে","Role","Record","বিবরণ"],(data||[]).map(x=>[fmt(x.deleted_at),esc(x.actor_email||"—"),esc(x.actor_role),esc(x.record_type),esc(x.record_label||"—")]));
 }
 function recordDeleteButton(type,id){return '<button type="button" class="danger" onclick="deleteSavedRecord(&quot;'+type+'&quot;,&quot;'+id+'&quot;)">Delete</button>'}
-async function deleteSavedRecord(type,id){if(!["owner","seller"].includes(userRole)||!user||!navigator.onLine){msg("Login ও Internet প্রয়োজন।",true);return}const r=await db.rpc("pharmacy_delete_record",{p_record_type:type,p_record_id:id});if(r.error){msg("Delete হয়নি: "+r.error.message,true);return}await load();msg("Delete হয়েছে; Owner Activity-তে রেকর্ড থাকবে।")}
+async function deleteSavedRecord(type,id){
+ if(!["owner","seller"].includes(userRole)||!user||!navigator.onLine){msg("Login ও Internet প্রয়োজন।",true);return}
+ const labels={purchase:"Purchase",expense:"Expense",customer_payment:"Customer Payment",supplier_payment:"Supplier Payment",supplier_manual:"Supplier Entry"};
+ const rows={purchase:purchases,expense:expenses,customer_payment:customerPayments,supplier_payment:supplierPayments,supplier_manual:supplierManualEntries};
+ const row=(rows[type]||[]).find(x=>String(x.id)===String(id));if(!row)return msg("রেকর্ড পাওয়া যায়নি; Sync করুন।",true);
+ const label=labels[type]||type;
+ if(userRole==="seller"){
+  const req=await db.from("pharmacy_staff_requests").insert({owner_id:tenantOwnerId,seller_id:user.id,seller_email:user.email,request_text:label+" Delete করার অনুমতি চাই",record_type:type,record_id:id,record_label:label});
+  if(req.error){msg("Request পাঠানো যায়নি: "+req.error.message,true);return}
+  msg("Delete Request Owner-এর কাছে পাঠানো হয়েছে। Approve না হওয়া পর্যন্ত রেকর্ড থাকবে।");return;
+ }
+ if(!confirm(label+" স্থায়ীভাবে Delete করবেন? এই কাজ Undo করা যাবে না।"))return;
+ const r=await db.rpc("pharmacy_delete_record",{p_record_type:type,p_record_id:id});if(r.error){msg("Delete হয়নি: "+r.error.message,true);return}await load();msg(label+" Delete হয়েছে; Activity সংরক্ষিত আছে।");
+}
 async function submitSellerRequest(){if(userRole!=="seller"||!user||!navigator.onLine)return;const input=$("sellerRequestText"),value=(input?.value||"").trim();if(value.length<3){msg("কমপক্ষে ৩ অক্ষরের Request লিখুন।",true);return}const r=await db.from("pharmacy_staff_requests").insert({owner_id:tenantOwnerId,seller_id:user.id,seller_email:user.email,request_text:value});if(r.error){msg(r.error.message,true);return}input.value="";msg("Request Owner-এর কাছে পাঠানো হয়েছে।")}
-async function refreshStaffRequests(){const el=$("staffRequests");if(!el||userRole!=="owner")return;const r=await db.from("pharmacy_staff_requests").select("id,seller_email,request_text,status,created_at").order("created_at",{ascending:false}).limit(100);if(r.error){el.textContent=r.error.message;return}el.innerHTML=table(["সময়","Seller","Request","Status"],(r.data||[]).map(x=>[fmt(x.created_at),esc(x.seller_email||"Seller"),esc(x.request_text),esc(x.status)]))}
+async function refreshStaffRequests(){
+ const el=$("staffRequests");if(!el||userRole!=="owner")return;
+ const r=await db.from("pharmacy_staff_requests").select("id,seller_email,request_text,status,record_type,record_id,record_label,created_at").order("created_at",{ascending:false}).limit(100);
+ if(r.error){el.textContent="Request লোড হয়নি: "+r.error.message;return}
+ el.innerHTML=table(["সময়","Seller","Request","Status","Action"],(r.data||[]).map(x=>[fmt(x.created_at),esc(x.seller_email||"Seller"),esc(x.request_text)+(x.record_label?" · "+esc(x.record_label):""),esc(x.status),x.status==="open"?(x.record_type&&x.record_id?'<button type="button" onclick="processSellerDeleteRequest(&quot;'+x.id+'&quot;,true)">Approve Delete</button>':'<button type="button" onclick="processSellerDeleteRequest(&quot;'+x.id+'&quot;,false)">Mark Reviewed</button> <button type="button" class="danger" onclick="rejectSellerRequest(&quot;'+x.id+'&quot;)">Reject</button>'):"—"])]));
+}
+async function processSellerDeleteRequest(id,approve){
+ if(userRole!=="owner")return;
+ const r=await db.from("pharmacy_staff_requests").select("*").eq("id",id).eq("owner_id",tenantOwnerId).single();if(r.error){msg(r.error.message,true);return}
+ const x=r.data;
+ if(approve){
+  try{
+   let result;
+   if(x.record_type==="sale")result=await db.rpc("pharmacy_delete_sale",{p_sale_id:x.record_id});
+   else if(x.record_type==="product")result=await db.rpc("pharmacy_owner_permanent_delete_product",{p_product_id:x.record_id});
+   else result=await db.rpc("pharmacy_delete_record",{p_record_type:x.record_type,p_record_id:x.record_id});
+   if(result.error)throw result.error;
+  }catch(e){msg("Delete হয়নি: "+(e.message||"Unknown error"),true);return}
+ }
+ const u=await db.from("pharmacy_staff_requests").update({status:approve?"approved":"reviewed",updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",tenantOwnerId);
+ if(u.error){msg("Request status update হয়নি: "+u.error.message,true);return}
+ await load();await refreshStaffRequests();msg(approve?"Seller-এর Delete Request Approve করে রেকর্ড Delete হয়েছে।":"Request Reviewed হয়েছে।");
+}
+async function rejectSellerRequest(id){
+ if(userRole!=="owner")return;
+ const r=await db.from("pharmacy_staff_requests").update({status:"rejected",updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",tenantOwnerId);
+ if(r.error){msg(r.error.message,true);return}await refreshStaffRequests();msg("Seller Request Reject করা হয়েছে।");
+}
 async function deleteTestAccounts(){
  if(userRole!=="owner"){msg("শুধু Owner এই কাজ করতে পারবেন।",true);return}
  if(!user||!navigator.onLine){msg("Delete করার জন্য Owner Login ও Internet প্রয়োজন।",true);return}
