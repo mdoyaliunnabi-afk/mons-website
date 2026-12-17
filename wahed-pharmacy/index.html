@@ -742,58 +742,7 @@ function showSaleReceipt(r){
  $("receiptClose").onclick=()=>overlay.remove();
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'
-<style id="wahed-dashboard-dark-black-white-v1">
-body.theme-dark #view .dash-mini,
-body.theme-dark #view .dash-mini span,
-body.theme-dark #view .dash-mini b,
-body.theme-dark #view .dash-mini small{
-  color:#000000!important;
-}
-body.theme-dark #view .dash-mini{
-  background:#ffffff!important;
-  border:1px solid #d1d5db!important;
-  box-shadow:0 3px 12px #00000030!important;
-}
-body.theme-dark #view .dash-mini:active{background:#e5e7eb!important}
-</style>
-
-<style id="wahed-dark-soft-charcoal-v1">
-html:has(body:not(.theme-light)){background:#20242b!important}
-body:not(.theme-light){
- background:#20242b!important;
- background-image:none!important;
- color:#f3f4f6!important;
-}
-body:not(.theme-light) #app{color:#f3f4f6!important}
-body:not(.theme-light) #view .panel,
-body:not(.theme-light) #view .stat,
-body:not(.theme-light) #view details.panel,
-body:not(.theme-light) #settingsMenu{
- background:#2b3038!important;
- color:#f3f4f6!important;
- border-color:#454c56!important;
- box-shadow:0 3px 14px #00000024!important;
-}
-body:not(.theme-light) #view h2,
-body:not(.theme-light) #view h3,
-body:not(.theme-light) #view p,
-body:not(.theme-light) #view label,
-body:not(.theme-light) #view .stat b,
-body:not(.theme-light) #view .stat strong{color:#f3f4f6}
-body:not(.theme-light) #view .muted,
-body:not(.theme-light) #view small{color:#c2c8d0}
-body:not(.theme-light) #view th{
- background:#353c46!important;color:#e5e7eb!important;border-color:#505864!important;
-}
-body:not(.theme-light) #view td{color:#f3f4f6;border-color:#454c56!important}
-body:not(.theme-light) #view input,
-body:not(.theme-light) #view select,
-body:not(.theme-light) #view textarea{
- background:#fff!important;color:#111827!important;border-color:#cbd5e1!important;
-}
-</style>
-</body></html>');
+  w.document.write('<!doctype html><html><head><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}</style></head><body>'+receiptMarkup(r)+'</body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
  };
  $("receiptShare").onclick=async()=>{
@@ -1338,4 +1287,54 @@ body.theme-light #view .dash-mini{
 }
 </style>
 
+<style id="wahed-dashboard-dark-black-white-v1">
+body.theme-dark #view .dash-mini,
+body.theme-dark #view .dash-mini span,
+body.theme-dark #view .dash-mini b,
+body.theme-dark #view .dash-mini small{
+  color:#000000!important;
+}
+body.theme-dark #view .dash-mini{
+  background:#ffffff!important;
+  border:1px solid #d1d5db!important;
+  box-shadow:0 3px 12px #00000030!important;
+}
+body.theme-dark #view .dash-mini:active{background:#e5e7eb!important}
+</style>
+
+<style id="wahed-dark-soft-charcoal-v1">
+html:has(body:not(.theme-light)){background:#20242b!important}
+body:not(.theme-light){
+ background:#20242b!important;
+ background-image:none!important;
+ color:#f3f4f6!important;
+}
+body:not(.theme-light) #app{color:#f3f4f6!important}
+body:not(.theme-light) #view .panel,
+body:not(.theme-light) #view .stat,
+body:not(.theme-light) #view details.panel,
+body:not(.theme-light) #settingsMenu{
+ background:#2b3038!important;
+ color:#f3f4f6!important;
+ border-color:#454c56!important;
+ box-shadow:0 3px 14px #00000024!important;
+}
+body:not(.theme-light) #view h2,
+body:not(.theme-light) #view h3,
+body:not(.theme-light) #view p,
+body:not(.theme-light) #view label,
+body:not(.theme-light) #view .stat b,
+body:not(.theme-light) #view .stat strong{color:#f3f4f6}
+body:not(.theme-light) #view .muted,
+body:not(.theme-light) #view small{color:#c2c8d0}
+body:not(.theme-light) #view th{
+ background:#353c46!important;color:#e5e7eb!important;border-color:#505864!important;
+}
+body:not(.theme-light) #view td{color:#f3f4f6;border-color:#454c56!important}
+body:not(.theme-light) #view input,
+body:not(.theme-light) #view select,
+body:not(.theme-light) #view textarea{
+ background:#fff!important;color:#111827!important;border-color:#cbd5e1!important;
+}
+</style>
 </body></html>
