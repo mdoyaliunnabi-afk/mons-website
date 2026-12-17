@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v118-receipt-name";
+const CACHE="wahed-pos-v119-receipt-fit";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
