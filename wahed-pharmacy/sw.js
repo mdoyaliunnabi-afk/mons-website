@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v124-four-primary-menu";
+const CACHE="wahed-pos-v125-four-primary-tabs";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
