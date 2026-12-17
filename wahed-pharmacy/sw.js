@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v117-product-expiry-entry";
+const CACHE="wahed-pos-v118-receipt-name";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
