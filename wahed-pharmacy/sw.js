@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v140-dashboard-sales-list";
+const CACHE="wahed-pos-v141-sales-delete-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
