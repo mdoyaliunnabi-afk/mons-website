@@ -1029,7 +1029,11 @@ function customerPage(v){
 }
 function simplePeople(v,type,rows){
  const t=type==="customer"?"pharmacy_customers":"pharmacy_suppliers";
- v.innerHTML='<h2>'+type.charAt(0).toUpperCase()+type.slice(1)+'</h2><div class="panel"><div class="row">'+formField("personName","Name")+formField("personPhone","Phone")+formField("personAddr","Address")+'<button onclick="savePerson(\''+t+'\')">Save</button></div><p id="notice"></p></div>'+table(["Name","Phone","Address"],rows.map(x=>[esc(x.name),esc(x.phone||""),esc(x.address||"")]));
+ const isCustomer=type==="customer";
+ const headers=isCustomer?["Name","Phone","Address","Delete"]:["Name","Phone","Address"];
+ const data=rows.map(x=>isCustomer?[esc(x.name),esc(x.phone||""),esc(x.address||""),customerDeleteButton(x.id)]:[esc(x.name),esc(x.phone||""),esc(x.address||"")]);
+ v.innerHTML='<h2>'+type.charAt(0).toUpperCase()+type.slice(1)+'</h2><div class="panel"><div class="row">'+formField("personName","Name")+formField("personPhone","Phone")+formField("personAddr","Address")+'<button onclick="savePerson(\''+t+'\')">Save</button></div><p id="notice"></p></div>'+table(headers,data);
+ if(isCustomer)v.querySelectorAll("[data-delete-customer]").forEach(btn=>{btn.addEventListener("click",async()=>{if(btn.disabled)return;btn.disabled=true;try{await deleteCustomerRecord(btn.dataset.deleteCustomer)}catch(e){alert("Delete হয়নি: "+(e.message||String(e)))}finally{btn.disabled=false}})});
 }
 function supplierManualPurchaseAmount(supplierId){return supplierManualEntries.filter(p=>p.supplier_id===supplierId).reduce((sum,p)=>sum+Number(p.purchase_amount||0),0)}
 function supplierManualPaidAmount(supplierId){return supplierManualEntries.filter(p=>p.supplier_id===supplierId).reduce((sum,p)=>sum+Number(p.paid_amount||0),0)}
