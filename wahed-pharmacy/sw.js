@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v161-delegated-bin-clicks";
+const CACHE="wahed-pos-v162-product-bin-id-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
