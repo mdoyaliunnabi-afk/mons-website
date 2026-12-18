@@ -849,15 +849,16 @@ function productTable(list){
  const stockByProduct=new Map();
  for(const b of batches){const id=String(b.product_id);stockByProduct.set(id,(stockByProduct.get(id)||0)+Number(b.quantity||0))}
  return table(["SL","Picture","Product","Generic / Company","Barcode","Stock",""],list.map((p,index)=>{
-  const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:6px">' :"—";
+  const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:6px">':'<svg viewBox="0 0 24 24" aria-hidden="true" style="width:28px;height:28px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>';
   const stock=stockByProduct.get(String(p.id))||0;
-  const pid=JSON.stringify(String(p.id)),pidAttr=esc(String(p.id));
+  const pidAttr=esc(String(p.id));
   const bin='<button type="button" class="danger product-list-bin" data-product-bin="owner" data-product-id="'+pidAttr+'" title="Delete / Archive" aria-label="Delete / Archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>';
   const sellerBin='<button type="button" class="danger product-list-bin" data-product-bin="seller" data-product-id="'+pidAttr+'" title="Request Delete" aria-label="Request Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>';
   const restore='<button type="button" class="secondary product-list-restore" data-product-bin="restore" data-product-id="'+pidAttr+'" title="Restore" aria-label="Restore">↶</button>';
   const permanentBin='<button type="button" class="danger product-list-bin" data-product-bin="permanent" data-product-id="'+pidAttr+'" title="Permanent Delete" aria-label="Permanent Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>';
   const action=p.is_active===false?(userRole==="owner"?restore+" "+permanentBin:""):(userRole==="owner"?bin:(userRole==="seller"?sellerBin:""));
-  return [String(index+1),'<button type="button" class="secondary product-detail-link" data-product-open="'+pidAttr+'" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800">'+image+'</button>','<button type="button" class="secondary product-detail-link" data-product-open="'+pidAttr+'" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
+  const detailStyle='border:0!important;background:transparent!important;box-shadow:none!important;padding:2px 4px!important;margin:0!important;text-align:left;font-weight:800;color:var(--text);';
+  return [String(index+1),'<button type="button" class="product-detail-link" data-product-open="'+pidAttr+'" aria-label="Open '+esc(p.name)+' details" style="'+detailStyle+'display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:42px">'+image+'</button>','<button type="button" class="product-detail-link" data-product-open="'+pidAttr+'" style="'+detailStyle+'">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
  }))
 }
 async function requestProductDelete(id){
