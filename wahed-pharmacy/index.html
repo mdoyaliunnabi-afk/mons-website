@@ -741,7 +741,26 @@ function productPage(v){
  v.innerHTML='<div class="wahed-products-heading"><h2>Products</h2><button type="button" class="wahed-add-product-btn" onclick="go(&quot;Add Product&quot;)">＋ Add Product</button></div><div class="panel"><input id="psearch" placeholder="Search name, generic, company or barcode" oninput="filterProducts()"><div id="plist">'+productTable(products.filter(p=>p.is_active!==false))+'</div></div>'+(userRole==="owner"?'<div class="panel"><h3>Archived products</h3><div id="archivedList">'+productTable(products.filter(p=>p.is_active===false))+'</div></div>':'');
 }
 function addProductPage(v){
- v.innerHTML='<div class="wahed-products-heading"><h2>Add Product</h2><button type="button" class="secondary" onclick="go(&quot;Products&quot;)">← Products</button></div><div class="panel"><h3>Add medicine / product</h3><div class="row">'+formField("pn","Product name")+formField("pg","Generic name")+formField("pc","Company")+barcodeField("pbar","Box barcode (একটি মাত্র)")+'</div><div class="row">'+formField("ppricebuy","প্রতি বক্সের Buy Price (৳)","number")+formField("ppricesell","প্রতি বক্সের Sell Price (৳)","number")+"</div><div class=\"row\">"+formField("ppack","এক বক্সে কয় পিস?","number")+"</div><h4>Initial Stock</h4><div class=\"row\">"+formField("pstockbox","কত বক্স?","number")+formField("pexpiry","মেয়াদ শেষের তারিখ (Expiry Date)","date")+"</div><p class=\"muted\">প্রতি পিসের ক্রয় ও বিক্রয়মূল্য এবং মোট পিস অ্যাপ নিজে হিসাব করবে। মেয়াদ না থাকলে তারিখ খালি রাখুন।</p><div class=\"panel\"><label>Product picture (ঐচ্ছিক)</label><input id=\"pimagefile\" type=\"file\" accept=\"image/*\" capture=\"environment\" style=\"display:none\" onchange=\"previewProductImage(this)\"><button type=\"button\" class=\"secondary\" onclick=\"document.getElementById(&quot;pimagefile&quot;).click()\">📷 Camera দিয়ে ছবি তুলুন</button><input id=\"pimageurl\" type=\"hidden\"><img id=\"pimagepreview\" alt=\"Product preview\" style=\"display:none;width:110px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:8px\"></div><div class=\"row\"><div class=\"field\"><label>Category</label><input id=\"pct\" placeholder=\"Medicine / OTC / Other\"></div><button type=\"button\" class=\"save-product-btn\" onclick=\"saveProduct()\">Save product</button></div><p id=\"barcodeLookupStatus\" class=\"muted\" aria-live=\"polite\"></p><p id=\"notice\"></p></div>';
+ v.innerHTML=`
+<div class="wahed-products-heading"><h2>Add Product</h2><button type="button" class="secondary" onclick="go('Products')">← Products</button></div>
+<div class="panel">
+ <h3>Add medicine / product</h3>
+ <div class="row">${formField("pn","Product name")}${formField("pg","Generic name")}${formField("pc","Company")}${barcodeField("pbar","Box barcode (একটি মাত্র)")}</div>
+ <div class="row">${formField("ppricebuy","প্রতি বক্সের Buy Price (৳)","number")}${formField("ppricesell","প্রতি বক্সের Sell Price (৳)","number")}</div>
+ <div class="row">${formField("ppack","এক বক্সে কয় পিস?","number")}</div>
+ <h4>Initial Stock</h4>
+ <div class="row">${formField("pstockbox","কত বক্স?","number")}${formField("pexpiry","মেয়াদ শেষের তারিখ (Expiry Date)","date")}</div>
+ <p class="muted">প্রতি পিসের ক্রয় ও বিক্রয়মূল্য এবং মোট পিস অ্যাপ নিজে হিসাব করবে। মেয়াদ না থাকলে তারিখ খালি রাখুন।</p>
+ <div class="panel">
+  <label>Product picture (ঐচ্ছিক)</label>
+  <input id="pimagefile" type="file" accept="image/*" capture="environment" style="display:none" onchange="previewProductImage(this)">
+  <button type="button" class="secondary" onclick="document.getElementById('pimagefile').click()">📷 Camera দিয়ে ছবি তুলুন</button>
+  <input id="pimageurl" type="hidden">
+  <img id="pimagepreview" alt="Product preview" style="display:none;width:110px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:8px">
+ </div>
+ <div class="row"><div class="field"><label>Category</label><input id="pct" placeholder="Medicine / OTC / Other"></div><button type="button" class="save-product-btn" onclick="saveProduct()">Save product</button></div>
+ <p id="barcodeLookupStatus" class="muted" aria-live="polite"></p><p id="notice"></p>
+</div>`;
  restoreProductDraft();
 }
 function saveProductDraft(){try{const ids=["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
