@@ -2005,3 +2005,28 @@ body.theme-light #view .tablewrap td .product-detail-link{
  opacity:1!important;
 }
 </style>
+
+
+<style id="wahed-product-name-contrast-fix-v166">
+/* Keep the Product column readable in dark mode: black label on a white cell. */
+html body:not(.theme-light) #view .tablewrap tbody tr td:nth-child(3),
+html body:not(.theme-light) #view .tablewrap tbody tr td:nth-child(3) button.product-detail-link {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+html body.theme-light #view .tablewrap tbody tr td:nth-child(3) button.product-detail-link {
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+#view .tablewrap tbody tr td:nth-child(3) button.product-detail-link {
+  font-weight:800!important;
+  text-align:left!important;
+  border:0!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+</style>
