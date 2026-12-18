@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v158-single-scanner-icons";
+const CACHE="wahed-pos-v159-login-syntax-cache-refresh";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
