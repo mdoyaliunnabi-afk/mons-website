@@ -984,17 +984,23 @@ function customerSalesDue(customerId){return sales.filter(s=>s.customer_id===cus
 function customerReceived(customerId){return customerPayments.filter(p=>p.customer_id===customerId).reduce((sum,p)=>sum+Number(p.amount||0),0)}
 function customerBalance(customer){return Math.max(0,Number(customer.opening_due||0)+customerSalesDue(customer.id)-customerReceived(customer.id))}
 function customerDeleteButton(id){
- if(userRole!=="owner")return '<span class="muted">—</span>';
+ if(!["owner","seller"].includes(userRole))return '<span class="muted">—</span>';
  return '<button type="button" data-delete-customer="'+esc(id)+'" aria-label="কাস্টমার Delete" title="কাস্টমার Delete" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:#dc2626;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>';
 }
 async function deleteCustomerRecord(customerId){
- if(userRole!=="owner")throw Error("শুধু Owner কাস্টমার Delete করতে পারবেন।");
- if(!user||!navigator.onLine)throw Error("Delete করতে Internet প্রয়োজন।");
+ if(!["owner","seller"].includes(userRole)||!user)throw Error("অনুমোদিত Owner/Seller login প্রয়োজন।");
+ if(!navigator.onLine)throw Error("Delete করতে Internet প্রয়োজন।");
  const customer=customers.find(x=>String(x.id)===String(customerId));
  if(!customer)throw Error("কাস্টমার পাওয়া যায়নি। Sync Now চাপুন।");
  const hasSales=sales.some(x=>String(x.customer_id)===String(customerId));
  const hasPayments=customerPayments.some(x=>String(x.customer_id)===String(customerId));
  if(hasSales||hasPayments||Number(customer.opening_due||0)>0)throw Error("এই কাস্টমারের বিক্রি, পেমেন্ট বা বাকি হিসাব আছে। হিসাবের ইতিহাস ঠিক রাখতে কাস্টমার Delete করা যাবে না।");
+ if(userRole==="seller"){
+  if(!confirm("“"+customer.name+"” Delete করার Request Owner-এর কাছে পাঠাবেন? Owner Approve না করা পর্যন্ত তথ্য থাকবে।"))return;
+  const req=await db.from("pharmacy_staff_requests").insert({owner_id:tenantOwnerId,seller_id:user.id,seller_email:user.email,request_text:"Customer Delete করার অনুমতি চাই",record_type:"customer",record_id:customer.id,record_label:customer.name});
+  if(req.error)throw req.error;
+  msg("Delete Request Owner-এর কাছে পাঠানো হয়েছে। Approve না হওয়া পর্যন্ত কাস্টমার থাকবে।");return;
+ }
  if(!confirm("“"+customer.name+"” কাস্টমারটি Delete করবেন?"))return;
  const {error}=await db.from("pharmacy_customers").delete().eq("id",customerId).eq("owner_id",tenantOwnerId);
  if(error)throw error;
@@ -1190,6 +1196,12 @@ async function processSellerDeleteRequest(id,approve){
    let result;
    if(x.record_type==="sale")result=await db.rpc("pharmacy_delete_sale",{p_sale_id:x.record_id});
    else if(x.record_type==="product")result=await db.rpc("pharmacy_owner_permanent_delete_product",{p_product_id:x.record_id});else if(x.record_type==="stock_batch")result=await db.rpc("pharmacy_owner_delete_stock_batch",{p_batch_id:x.record_id});
+   else if(x.record_type==="customer"){
+    const customer=customers.find(v=>String(v.id)===String(x.record_id));
+    if(!customer)throw Error("কাস্টমার পাওয়া যায়নি; Sync করে আবার চেষ্টা করুন।");
+    if(sales.some(v=>String(v.customer_id)===String(x.record_id))||customerPayments.some(v=>String(v.customer_id)===String(x.record_id))||Number(customer.opening_due||0)>0)throw Error("কাস্টমারের বিক্রি/পেমেন্ট/বাকি হিসাব আছে; Delete করা যাবে না।");
+    result=await db.from("pharmacy_customers").delete().eq("id",x.record_id).eq("owner_id",tenantOwnerId);
+   }
    else result=await db.rpc("pharmacy_delete_record",{p_record_type:x.record_type,p_record_id:x.record_id});
    if(result.error)throw result.error;
   }catch(e){msg("Delete হয়নি: "+(e.message||"Unknown error"),true);return}
