@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v183-profit-loss-pdf";
+const CACHE="wahed-pos-v184-phone-four-shortcuts";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
