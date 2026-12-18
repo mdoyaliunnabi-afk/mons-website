@@ -2656,3 +2656,39 @@ html body:not(.theme-light) #view .tablewrap tbody tr td:nth-child(3) .product-d
   html body #bottomTools button:nth-child(n+5){display:flex!important}
 }
 </style>
+
+
+<style id="wahed-laptop-watermark-borderless-v190">
+@media screen and (min-width:768px){
+  html body #bottomTools{
+    display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:8px!important;
+    background:transparent!important;border:0!important;border-radius:0!important;
+    box-shadow:none!important;padding:6px 0!important;
+  }
+  html body #bottomTools button,
+  html body #bottomTools button:hover,
+  html body #bottomTools button:focus{
+    flex:1 1 0!important;min-width:0!important;min-height:54px!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:4px!important;padding:5px 3px!important;
+    background:transparent!important;border:0!important;border-radius:0!important;
+    outline-offset:2px!important;box-shadow:none!important;color:var(--muted,#64748b)!important;
+  }
+  html body #bottomTools button .wahed-nav-icon{
+    width:25px!important;height:25px!important;flex:0 0 25px!important;
+    fill:none!important;stroke:currentColor!important;stroke-width:1.65!important;
+    opacity:.30!important;filter:none!important;
+  }
+  html body #bottomTools button small{
+    font-size:11px!important;line-height:1.2!important;white-space:nowrap!important;
+    color:inherit!important;opacity:.72!important;
+  }
+  html body #bottomTools button.active{
+    background:transparent!important;border:0!important;box-shadow:none!important;
+    color:var(--ink,#334155)!important;
+  }
+  html body #bottomTools button.active .wahed-nav-icon{opacity:.72!important}
+  html body #bottomTools button.active small{opacity:1!important}
+}
+</style>
