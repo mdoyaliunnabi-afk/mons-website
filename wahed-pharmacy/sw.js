@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v169-login-report-script-fix";
+const CACHE="wahed-pos-v170-remove-sales-pdf-help-text";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
