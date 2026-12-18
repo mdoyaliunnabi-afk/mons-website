@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v187-search-input-fix";
+const CACHE="wahed-pos-v188-search-direct-entry";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
