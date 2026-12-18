@@ -525,7 +525,7 @@ header #headerCartButton{background:transparent!important;background-color:trans
 
 <main id="app" class="wrap hidden"><div id="offline" class="alert hidden">আপনি Offline আছেন। আগে লোড করা ডাটা দেখা যাবে; নতুন বিক্রয়/ক্রয়/পরিবর্তন করতে Internet প্রয়োজন।</div>
 
-<div class="nav" id="nav"></div><section id="view"></section><div class="foot">Wahed Pharmacy POS · ৳ · Digital receipt available · <span id="net">Online</span></div><div class="bottom-tools" id="bottomTools"><button type="button" data-bottom="Dashboard"><small>Dashboard</small></button><button type="button" data-bottom="Sales"><small>Sales</small></button><button type="button" data-bottom="Customers"><small>Customers</small></button><button type="button" data-bottom="Products"><small>Products</small></button></div></main>
+<div class="nav" id="nav"></div><section id="view"></section><div class="foot">Wahed Pharmacy POS · ৳ · Digital receipt available · <span id="net">Online</span></div><div class="bottom-tools" id="bottomTools"><button type="button" data-bottom="Dashboard"><svg class="wahed-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3zM9 21v-7h6v7"/></svg><small>Dashboard</small></button><button type="button" data-bottom="Sales"><svg class="wahed-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg><small>Sales</small></button><button type="button" data-bottom="Customers"><svg class="wahed-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M17 11h6"/></svg><small>Customers</small></button><button type="button" data-bottom="Products"><svg class="wahed-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4zM4 7v10l8 4 8-4V7M12 11v10"/></svg><small>Products</small></button></div></main>
 <script>
 /* PWA install support for owners and sellers. */
 (function(){
@@ -2345,4 +2345,11 @@ html body:not(.theme-light) #view .tablewrap tbody tr td:nth-child(3) .product-d
     margin-left: 220px !important;
   }
 }
+</style>
+
+<style id="wahed-desktop-nav-icons-direct-v174">
+#bottomTools button .wahed-nav-icon{display:block!important;flex:0 0 26px!important;width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;overflow:visible!important}
+#bottomTools button small{display:block!important;color:inherit!important;font-size:13px!important;font-weight:800!important;line-height:1.2!important}
+@media(min-width:900px){#bottomTools{display:grid!important;visibility:visible!important;opacity:1!important;grid-template-columns:1fr!important}#bottomTools button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:76px!important;text-align:center!important;padding:10px 6px!important;white-space:normal!important;overflow:visible!important}#bottomTools button .wahed-nav-icon{flex-basis:28px!important;width:28px!important;height:28px!important;max-width:28px!important;max-height:28px!important}}
+@media(max-width:899px){#bottomTools button .wahed-nav-icon{width:20px!important;height:20px!important;flex-basis:20px!important}}
 </style>
