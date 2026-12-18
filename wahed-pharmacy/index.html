@@ -841,13 +841,10 @@ async function addStockToExistingProduct(){
 function productTable(list){
  const stockByProduct=new Map();
  for(const b of batches){const id=String(b.product_id);stockByProduct.set(id,(stockByProduct.get(id)||0)+Number(b.quantity||0))}
- return table(["Picture","Product","Generic / Company","Barcode","Stock","Action"],list.map(p=>{
+ return table(["Picture","Product","Generic / Company","Barcode","Stock"],list.map(p=>{
   const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:6px">':"—";
   const stock=stockByProduct.get(String(p.id))||0;
-  let action=p.is_active===false?'<button class="secondary" onclick="setProductActive(\''+p.id+'\',true)">Restore</button>':'<button class="secondary" onclick="editProduct(\''+p.id+'\')">Edit</button>';
-  if(userRole==="owner"){action+=p.is_active===false?"":' <button class="danger" onclick="setProductActive(\''+p.id+'\',false)">Delete</button>';action+=' <button class="danger" onclick="permanentlyDeleteProduct(\''+p.id+'\')">Permanent Delete</button>'}
-  if(userRole==="seller"&&p.is_active!==false){action+=' <button class="danger" onclick="requestProductDelete(&quot;'+p.id+'&quot;)">Request Delete</button>'}
-  return ['<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails(\''+p.id+'\')">'+image+'</button>','<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails(\''+p.id+'\')">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
+  return ['<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails(\''+p.id+'\')">'+image+'</button>','<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails(\''+p.id+'\')">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock]
  }))
 }
 async function requestProductDelete(id){
