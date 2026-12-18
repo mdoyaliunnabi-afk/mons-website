@@ -983,6 +983,24 @@ async function deleteStockBatch(id){
 function customerSalesDue(customerId){return sales.filter(s=>s.customer_id===customerId).reduce((sum,s)=>sum+Math.max(0,Number(s.total||0)-Number(s.paid||0)),0)}
 function customerReceived(customerId){return customerPayments.filter(p=>p.customer_id===customerId).reduce((sum,p)=>sum+Number(p.amount||0),0)}
 function customerBalance(customer){return Math.max(0,Number(customer.opening_due||0)+customerSalesDue(customer.id)-customerReceived(customer.id))}
+function customerDeleteButton(id){
+ if(userRole!=="owner")return '<span class="muted">—</span>';
+ return '<button type="button" data-delete-customer="'+esc(id)+'" aria-label="কাস্টমার Delete" title="কাস্টমার Delete" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:#dc2626;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>';
+}
+async function deleteCustomerRecord(customerId){
+ if(userRole!=="owner")throw Error("শুধু Owner কাস্টমার Delete করতে পারবেন।");
+ if(!user||!navigator.onLine)throw Error("Delete করতে Internet প্রয়োজন।");
+ const customer=customers.find(x=>String(x.id)===String(customerId));
+ if(!customer)throw Error("কাস্টমার পাওয়া যায়নি। Sync Now চাপুন।");
+ const hasSales=sales.some(x=>String(x.customer_id)===String(customerId));
+ const hasPayments=customerPayments.some(x=>String(x.customer_id)===String(customerId));
+ if(hasSales||hasPayments||Number(customer.opening_due||0)>0)throw Error("এই কাস্টমারের বিক্রি, পেমেন্ট বা বাকি হিসাব আছে। হিসাবের ইতিহাস ঠিক রাখতে কাস্টমার Delete করা যাবে না।");
+ if(!confirm("“"+customer.name+"” কাস্টমারটি Delete করবেন?"))return;
+ const {error}=await db.from("pharmacy_customers").delete().eq("id",customerId).eq("owner_id",tenantOwnerId);
+ if(error)throw error;
+ await load();
+ msg("কাস্টমার Delete হয়েছে।");
+}
 function customerPage(v){
  const today=new Date().toISOString().slice(0,10);
  v.innerHTML='<h2>Customers — কাস্টমার ও বাকি</h2>'+
@@ -994,8 +1012,9 @@ function customerPage(v){
  '<div class="field"><label for="custPayDate">টাকা জমার তারিখ</label><input id="custPayDate" type="date" value="'+today+'"></div>'+
  '<div class="field"><label for="custPayNote">নোট (ঐচ্ছিক)</label><input id="custPayNote" placeholder="যেমন: নগদ / বিকাশ"></div>'+
  '<button type="button" onclick="saveCustomerPayment()">পেমেন্ট সংরক্ষণ</button></div><p class="muted">জমা টাকা বর্তমান বাকি থেকে স্বয়ংক্রিয়ভাবে বাদ যাবে।</p></div>'+
- '<div class="panel"><h3>কাস্টমারের বাকি হিসাব</h3>'+table(["নাম","মোবাইল","Call","আগের বাকি","বিক্রির বাকি","জমা","বর্তমান বাকি"],customers.map(c=>[esc(c.name),esc(c.phone||"—"),phoneCallButton(c.phone),money(c.opening_due),money(customerSalesDue(c.id)),money(customerReceived(c.id)),money(customerBalance(c))]))+'</div>'+
+ '<div class="panel"><h3>কাস্টমারের বাকি হিসাব</h3>'+table(["নাম","মোবাইল","Call","আগের বাকি","বিক্রির বাকি","জমা","বর্তমান বাকি","Delete"],customers.map(c=>[esc(c.name),esc(c.phone||"—"),phoneCallButton(c.phone),money(c.opening_due),money(customerSalesDue(c.id)),money(customerReceived(c.id)),money(customerBalance(c)),customerDeleteButton(c.id)]))+'</div>'+
  '<div class="panel"><h3>পেমেন্টের ইতিহাস</h3>'+table(["তারিখ","কাস্টমার","জমা টাকা","নোট","Delete"],customerPayments.slice().sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at)).map(p=>[fmt(p.paid_at),esc(p.customer_name||customers.find(c=>c.id===p.customer_id)?.name||"—"),money(p.amount),esc(p.note||"—"),recordDeleteButton("customer_payment",p.id)]))+'</div>';
+ v.querySelectorAll("[data-delete-customer]").forEach(btn=>{btn.addEventListener("click",async()=>{if(btn.disabled)return;btn.disabled=true;try{await deleteCustomerRecord(btn.dataset.deleteCustomer)}catch(e){alert("Delete হয়নি: "+(e.message||String(e)))}finally{btn.disabled=false}})});
 }
 function simplePeople(v,type,rows){
  const t=type==="customer"?"pharmacy_customers":"pharmacy_suppliers";
