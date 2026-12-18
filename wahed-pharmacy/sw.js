@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v184-phone-four-shortcuts";
+const CACHE="wahed-pos-v185-remove-old-report-note";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
