@@ -857,7 +857,7 @@ function productTable(list){
   const restore='<button type="button" class="secondary product-list-restore" data-product-bin="restore" data-product-id="'+pidAttr+'" title="Restore" aria-label="Restore">↶</button>';
   const permanentBin='<button type="button" class="danger product-list-bin" data-product-bin="permanent" data-product-id="'+pidAttr+'" title="Permanent Delete" aria-label="Permanent Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>';
   const action=p.is_active===false?(userRole==="owner"?restore+" "+permanentBin:""):(userRole==="owner"?bin:(userRole==="seller"?sellerBin:""));
-  return ['<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails('+pid+')">'+image+'</button>','<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails('+pid+')">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
+  return ['<button type="button" class="secondary product-detail-link" data-product-open="'+pidAttr+'" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails('+pid+')">'+image+'</button>','<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails('+pid+')">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
  }))
 }
 async function requestProductDelete(id){
@@ -1393,6 +1393,11 @@ window.addEventListener("touchcancel",()=>{pullTracking=false;pullStartY=0;pullS
 // Auth is initialized once by start(); avoid calling getSession() from inside the auth callback.
 window.addEventListener("online",()=>{if(user){cloudStatus="Reconnecting…";load()}$("offline").classList.add("hidden");$("net").textContent="Reconnecting…"});window.addEventListener("offline",()=>{$("offline").classList.remove("hidden");$("net").textContent="Offline"});
 /* Product bin actions use delegated clicks after table re-renders. */
+document.addEventListener("click",function(event){
+ const link=event.target&&event.target.closest?event.target.closest("button[data-product-open]"):null;
+ if(!link||!document.getElementById("view")?.contains(link))return;
+ event.preventDefault();event.stopPropagation();openProductDetails(link.getAttribute("data-product-open"));
+},true);
 document.addEventListener("click",function(event){
  const button=event.target&&event.target.closest?event.target.closest("button[data-product-bin]"):null;
  if(!button||!document.getElementById("view")?.contains(button))return;
