@@ -2219,3 +2219,61 @@ html body:not(.theme-light) #view .tablewrap tbody tr td:nth-child(3) .product-d
   #bottomTools button { min-height: 48px !important; padding: 8px !important; }
 }
 </style>
+
+
+<style id="wahed-laptop-overflow-fix-v172">
+/* Keep every desktop layout box inside the actual laptop viewport. */
+@media (min-width: 900px) {
+  *, *::before, *::after { box-sizing: border-box !important; }
+  html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    overflow-x: clip !important;
+  }
+  #app.wrap {
+    box-sizing: border-box !important;
+    width: calc(100vw - 196px) !important;
+    max-width: calc(100vw - 196px) !important;
+    min-width: 0 !important;
+    margin-left: 196px !important;
+    margin-right: 0 !important;
+    padding-left: clamp(12px, 2vw, 30px) !important;
+    padding-right: clamp(12px, 2vw, 30px) !important;
+    overflow-x: clip !important;
+  }
+  #view, #view > *, #view .panel, #view .card, #view .section,
+  #view .grid, #view .row, #view .tablewrap {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  #view .row { flex-wrap: wrap !important; }
+  #view .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)) !important;
+  }
+  #view input, #view select, #view textarea, #view button {
+    max-width: 100% !important;
+  }
+  #view .tablewrap {
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+  }
+  #view table { max-width: 100% !important; }
+  #bottomTools {
+    box-sizing: border-box !important;
+    width: 160px !important;
+    max-width: 160px !important;
+    overflow: hidden !important;
+  }
+}
+@media (min-width: 1400px) {
+  #app.wrap {
+    width: calc(100vw - 220px) !important;
+    max-width: calc(100vw - 220px) !important;
+    margin-left: 220px !important;
+  }
+  #bottomTools { width: 180px !important; max-width: 180px !important; }
+}
+</style>
