@@ -848,7 +848,7 @@ async function addStockToExistingProduct(){
 function productTable(list){
  const stockByProduct=new Map();
  for(const b of batches){const id=String(b.product_id);stockByProduct.set(id,(stockByProduct.get(id)||0)+Number(b.quantity||0))}
- return table(["Picture","Product","Generic / Company","Barcode","Stock",""],list.map(p=>{
+ return table(["SL","Picture","Product","Generic / Company","Barcode","Stock",""],list.map((p,index)=>{
   const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:6px">' :"—";
   const stock=stockByProduct.get(String(p.id))||0;
   const pid=JSON.stringify(String(p.id)),pidAttr=esc(String(p.id));
@@ -857,7 +857,7 @@ function productTable(list){
   const restore='<button type="button" class="secondary product-list-restore" data-product-bin="restore" data-product-id="'+pidAttr+'" title="Restore" aria-label="Restore">↶</button>';
   const permanentBin='<button type="button" class="danger product-list-bin" data-product-bin="permanent" data-product-id="'+pidAttr+'" title="Permanent Delete" aria-label="Permanent Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>';
   const action=p.is_active===false?(userRole==="owner"?restore+" "+permanentBin:""):(userRole==="owner"?bin:(userRole==="seller"?sellerBin:""));
-  return ['<button type="button" class="secondary product-detail-link" data-product-open="'+pidAttr+'" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails('+pid+')">'+image+'</button>','<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails('+pid+')">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
+  return [String(index+1),'<button type="button" class="secondary product-detail-link" data-product-open="'+pidAttr+'" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800">'+image+'</button>','<button type="button" class="secondary product-detail-link" data-product-open="'+pidAttr+'" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
  }))
 }
 async function requestProductDelete(id){
