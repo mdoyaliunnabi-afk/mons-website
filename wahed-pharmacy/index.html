@@ -854,7 +854,8 @@ function productTable(list){
   const pid=JSON.stringify(String(p.id)),pidAttr=esc(String(p.id));
   const bin='<button type="button" class="danger product-list-bin" data-product-bin="owner" data-product-id="'+pidAttr+'" title="Delete / Archive" aria-label="Delete / Archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>';
   const sellerBin='<button type="button" class="danger product-list-bin" data-product-bin="seller" data-product-id="'+pidAttr+'" title="Request Delete" aria-label="Request Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>';
-  const action=p.is_active===false?"":(userRole==="owner"?bin:(userRole==="seller"?sellerBin:""));
+  const restore='<button type="button" class="secondary product-list-restore" data-product-bin="restore" data-product-id="'+pidAttr+'" title="Restore" aria-label="Restore">↶</button>';
+  const action=p.is_active===false?(userRole==="owner"?restore:""):(userRole==="owner"?bin:(userRole==="seller"?sellerBin:""));
   return ['<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails('+pid+')">'+image+'</button>','<button type="button" class="secondary product-detail-link" style="border:0;background:transparent;padding:2px 4px;text-align:left;font-weight:800" onclick="openProductDetails('+pid+')">'+esc(p.name)+'</button>',esc((p.generic_name||"")+" / "+(p.company||"")),esc(p.barcode||"—"),stock,action]
  }))
 }
@@ -1397,9 +1398,9 @@ document.addEventListener("click",function(event){
  event.preventDefault();event.stopPropagation();
  const id=button.getAttribute("data-product-id"),kind=button.getAttribute("data-product-bin");
  if(!id){msg("Product ID পাওয়া যায়নি।",true);return}
- if(kind==="owner"){
-  if(typeof window.setProductActive!=="function"){msg("Delete function লোড হয়নি। পেজ Refresh করুন।",true);return}
-  window.setProductActive(id,false);
+ if(kind==="owner"||kind==="restore"){
+  if(typeof window.setProductActive!=="function"){msg("Product function লোড হয়নি। পেজ Refresh করুন।",true);return}
+  window.setProductActive(id,kind==="restore");
  }else if(kind==="seller"){
   if(typeof window.requestProductDelete!=="function"){msg("Delete Request function লোড হয়নি। পেজ Refresh করুন।",true);return}
   window.requestProductDelete(id);
