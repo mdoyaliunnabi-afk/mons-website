@@ -988,11 +988,11 @@ function customerDeleteButton(id){
  return '<button type="button" data-delete-customer="'+esc(id)+'" aria-label="কাস্টমার Delete" title="কাস্টমার Delete" style="border:0;background:transparent;padding:6px;display:inline-flex;align-items:center;justify-content:center;color:#dc2626;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>';
 }
 async function permanentlyDeleteCustomerDetails(customerId){
- // Both history tables have ON DELETE SET NULL foreign keys. Let PostgreSQL detach history automatically;
- // do not UPDATE sales/payment tables here because their RLS policies are owner-restricted.
- const deleted=await db.from("pharmacy_customers").delete().eq("id",customerId).eq("owner_id",tenantOwnerId).select("id").maybeSingle();
+ // Controlled database RPC sets the transaction-local approval flag required by the protection trigger.
+ // Foreign keys detach sales/payment history automatically; accounting rows remain intact.
+ const deleted=await db.rpc("pharmacy_delete_customer_controlled",{p_customer_id:customerId});
  if(deleted.error)throw deleted.error;
- if(!deleted.data)throw Error("Customer delete হয়নি: Owner permission বা customer record match করেনি।");
+ if(deleted.data!==true)throw Error("Customer delete নিশ্চিত করা যায়নি।");
 }
 async function deleteCustomerRecord(customerId){
  if(!["owner","seller"].includes(userRole)||!user)throw Error("অনুমোদিত Owner/Seller login প্রয়োজন।");
