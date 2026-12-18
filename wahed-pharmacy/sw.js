@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v185-remove-old-report-note";
+const CACHE="wahed-pos-v186-dashboard-search-focus";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
