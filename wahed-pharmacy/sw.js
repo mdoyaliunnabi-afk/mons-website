@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v182-laptop-nine-nav";
+const CACHE="wahed-pos-v183-profit-loss-pdf";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
