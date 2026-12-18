@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v163-archived-restore-button";
+const CACHE="wahed-pos-v164-archived-permanent-bin";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
