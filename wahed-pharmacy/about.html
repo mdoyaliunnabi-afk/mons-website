@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wahed Pharmacy POS | Pharmacy Management App in Bogura, Bangladesh</title>
-<meta name="description" content="Wahed Pharmacy POS is a mobile-friendly pharmacy management web app for medicine sales, purchases, stock, batches, expiry tracking and business reports in Bogura, Bangladesh.">
+<title>Wahed Pharmacy, Kutubpur, Bogura | Wahed Pharmacy POS</title>
+<meta name="description" content="Wahed Pharmacy in Kutubpur, Shariakandi, Bogura, Bangladesh. Wahed Pharmacy POS supports medicine sales, purchases, stock, batch and expiry tracking, and pharmacy reports.">
 <meta name="keywords" content="Wahed Pharmacy, Wahed Pharmacy POS, Wahed Pharmacy Bogura, pharmacy management app Bangladesh, medicine shop POS, pharmacy stock management, Kutubpur Shariakandi Bogura">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/about.html">
@@ -17,15 +17,33 @@
 <script type="application/ld+json">
 {
  "@context":"https://schema.org",
- "@type":"SoftwareApplication",
- "name":"Wahed Pharmacy POS",
- "applicationCategory":"BusinessApplication",
- "operatingSystem":"Web browser, Android, Windows, macOS",
- "inLanguage":"bn",
- "description":"A mobile-friendly pharmacy management web application for medicine sales, purchases, inventory, batches, expiry tracking, customers and reports.",
- "url":"https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/",
- "areaServed":{"@type":"Place","name":"Kutubpur, Shariakandi, Bogura, Bangladesh"},
- "offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"}
+ "@graph":[
+  {
+   "@type":"Pharmacy",
+   "@id":"https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/about.html#pharmacy",
+   "name":"Wahed Pharmacy",
+   "url":"https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/about.html",
+   "address":{
+    "@type":"PostalAddress",
+    "streetAddress":"Kutubpur Bazar",
+    "addressLocality":"Kutubpur, Shariakandi",
+    "addressRegion":"Bogura",
+    "addressCountry":"BD"
+   }
+  },
+  {
+   "@type":"SoftwareApplication",
+   "@id":"https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/#app",
+   "name":"Wahed Pharmacy POS",
+   "applicationCategory":"BusinessApplication",
+   "operatingSystem":"Web browser, Android, Windows, macOS",
+   "inLanguage":"bn",
+   "description":"A mobile-friendly pharmacy management web application for medicine sales, purchases, inventory, batches, expiry tracking, customers and reports.",
+   "url":"https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/",
+   "areaServed":{"@type":"Place","name":"Kutubpur, Shariakandi, Bogura, Bangladesh"},
+   "offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"}
+  }
+ ]
 }
 </script>
 <style>
