@@ -49,6 +49,7 @@ function reportsPage(){let sales=rows.mons_sales||[],expense=rows.mons_expenses|
 function settingsPage(){$("content").innerHTML='<section class="panel"><h3>অ্যাকাউন্ট</h3><p>'+esc(user.email)+'</p><p>নাম: '+esc(profile.full_name||"—")+'</p><p>মোবাইল: '+esc(profile.phone||"—")+'</p><p>Role: <b>'+profile.role.toUpperCase()+'</b></p><p class="muted">Seller স্বাভাবিক কাজ করতে পারবে; Delete কেবল Owner-এর জন্য। Owner role নিরাপদভাবে চালু করতে প্রথম লগইনের পরে প্রশাসনিকভাবে অনুমোদন করতে হবে।</p></section><section class="panel" style="margin-top:14px"><h3>ডেটা ও ব্যাকআপ</h3><p class="muted">সব ব্যবসার তথ্য MONS-এর আলাদা Supabase প্রজেক্টে সংরক্ষিত হয়।</p><button class="secondary" onclick="loadAll().then(()=>alert(\'Sync complete\'))">এখন Sync করুন</button></section>'}
 $("themeBtn").onclick=()=>{dark=!dark;setTheme()};$("syncBtn").onclick=async()=>{await loadAll();go(page);alert("Cloud sync সম্পন্ন")};$("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
 sb.auth.getSession().then(async({data})=>{if(data.session)await startApp(data.session.user)});
+sb.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){setTimeout(async()=>{const password=prompt("নতুন পাসওয়ার্ড দিন (কমপক্ষে 6 অক্ষর)");if(!password)return;if(password.length<6){alert("পাসওয়ার্ড কমপক্ষে 6 অক্ষরের হতে হবে");return}const r=await sb.auth.updateUser({password});if(r.error)alert(r.error.message);else alert("পাসওয়ার্ড পরিবর্তন হয়েছে")},300)}});
 window.addEventListener("online",()=>loadAll().then(()=>go(page)));
 
 async function paymentsPage(){
