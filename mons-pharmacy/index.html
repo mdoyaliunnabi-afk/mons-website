@@ -13,6 +13,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
 /* Mobile drawer: keep it above the fixed bottom navigation and make it dismissible */
 @media(max-width:800px){
  body.mobile-menu-open:after{display:none}
+ .drawer-actions{display:grid;gap:10px;padding:18px 8px 8px;border-top:1px solid var(--line);margin-top:14px}.drawer-actions button{width:100%;text-align:left;padding:13px 14px}
  #sideNav{top:0;bottom:calc(76px + env(safe-area-inset-bottom));height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 12px 28px}
  #drawerBackdrop{position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom)) 0;background:#06132388;z-index:19}
  body.mobile-menu-open #drawerBackdrop{display:block}
@@ -26,7 +27,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
 <script>
 const SB_URL="https://duespcttsurjyuchpdxh.supabase.co";
 const SB_KEY="sb_publishable_iWyjPFm96ROTsjp-dFxXRw_sa64DkgZ";
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"mons-pharmacy-auth-v1"}});
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"mons-pharmacy-auth-v2"}});
 const $=id=>document.getElementById(id), money=n=>"৳ "+Number(n||0).toFixed(2), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user=null,profile=null,ownerId=null,page="Dashboard",rows={},authMode="login",dark=localStorage.getItem("mons-pharmacy-theme-v1")==="dark";
 const iconSvg={Dashboard:'<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',Sales:'<svg viewBox="0 0 24 24"><path d="M3 3h2l2.2 12.2a2 2 0 0 0 2 1.8h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>',Customers:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8m1 3a6 6 0 0 1 4 6"/></svg>',Products:'<svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9M8 5.2l8 4.5"/></svg>',Purchase:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',"Stock & Expiry":'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',Suppliers:'<svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13M7 21v-7h10v7M8 9h.01M12 9h.01M16 9h.01"/></svg>',Expenses:'<svg viewBox="0 0 24 24"><path d="M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>',Reports:'<svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-7"/></svg>',Payments:'<svg viewBox="0 0 24 24"><path d="M4 7h16M7 4 4 7l3 3M20 17H4m13-3 3 3-3 3"/></svg>',Settings:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19 15 2 1-2 3-2-1-2 1v2h-4v-2l-2-1-2 1-2-3 2-1v-2l-2-1 2-3 2 1 2-1V7h4v2l2 1 2-1 2 3-2 1z"/></svg>'};
