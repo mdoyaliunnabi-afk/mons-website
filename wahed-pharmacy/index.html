@@ -1077,28 +1077,6 @@ function showSaleReceipt(r){
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
   w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:58mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:0!important}.receipt-print-paper{width:54mm!important;max-width:54mm!important;margin:0 auto!important;padding:2mm!important;font-size:10px!important;line-height:1.25!important;overflow:visible!important;box-sizing:border-box!important}.receipt-print-paper h2{font-size:16px!important}.receipt-print-paper h3{font-size:12px!important}.receipt-print-paper table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:9px!important}.receipt-print-paper th,.receipt-print-paper td{padding:3px 1px!important;overflow-wrap:anywhere!important;word-break:break-word!important;vertical-align:top!important}.receipt-print-paper th{font-size:8px!important}.receipt-print-paper tr{break-inside:avoid;page-break-inside:avoid}.receipt-print-paper p{margin:4px 0!important} @page{size:58mm auto;margin:0} @media print{html,body{width:58mm!important;margin:0!important;padding:0!important}.receipt-print-paper{margin:0 auto!important}}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper" style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">')
 +'
-<style id="wahed-fixed-global-header-v192">
-/* Keep the global app header pinned while the page content scrolls. */
-html body>header,
-html body header:first-of-type{
-  position:fixed!important;
-  top:0!important;left:0!important;right:0!important;
-  width:100%!important;max-width:100%!important;
-  z-index:120!important;
-  box-sizing:border-box!important;
-}
-/* Reserve the header's space so content never slides underneath it. */
-html body #app.wrap{
-  margin-top:calc(62px + env(safe-area-inset-top))!important;
-}
-/* Keep the page itself as the vertical scrolling surface. */
-html,body{
-  min-height:100%!important;
-  overflow-y:auto!important;
-  overscroll-behavior-y:contain;
-}
-</style>
-
 </body></html>');
   w.document.close();w.focus();setTimeout(()=>{try{const paper=w.document.querySelector(".receipt-print-paper");const h=Math.max(80,Math.ceil((paper?paper.scrollHeight:w.document.body.scrollHeight)*25.4/96)+12);let ps=w.document.getElementById("wahedThermalPageSize");if(!ps){ps=w.document.createElement("style");ps.id="wahedThermalPageSize";w.document.head.appendChild(ps)}ps.textContent="@page{size:58mm "+h+"mm;margin:0}html,body{width:58mm!important;min-width:58mm!important;max-width:58mm!important}.receipt-print-paper{width:54mm!important;max-width:54mm!important}";}catch(e){}w.print();},900);
  };
@@ -2113,6 +2091,28 @@ body:not(.theme-light) header #headerCartButton.wahed-header-cart{color:#d9ad52!
 #view .wahed-sale-qty-control button .wahed-btn-icon,#view button[aria-label="Remove item"] .wahed-btn-icon{display:none!important}
 #view .wahed-sale-qty-control button{gap:0!important}
 #view button[aria-label="Remove item"]{gap:0!important}
+</style>
+
+<style id="wahed-fixed-global-header-v192">
+/* Keep the global app header pinned while the page content scrolls. */
+html body>header,
+html body header:first-of-type{
+  position:fixed!important;
+  top:0!important;left:0!important;right:0!important;
+  width:100%!important;max-width:100%!important;
+  z-index:120!important;
+  box-sizing:border-box!important;
+}
+/* Reserve the header's space so content never slides underneath it. */
+html body #app.wrap{
+  margin-top:calc(62px + env(safe-area-inset-top))!important;
+}
+/* Keep the page itself as the vertical scrolling surface. */
+html,body{
+  min-height:100%!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+}
 </style>
 </body></html>
 <style id="wahed-product-action-icons-v159">
