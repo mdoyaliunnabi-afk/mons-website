@@ -1,0 +1,16 @@
+name: MONS Pharmacy validation
+on:
+  push:
+    branches: [mons-pharmacy-development]
+    paths: ['mons-pharmacy/**']
+  pull_request:
+    paths: ['mons-pharmacy/**']
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node mons-pharmacy/validate.js
