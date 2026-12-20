@@ -2856,3 +2856,12 @@ html body:not(.theme-light) #view .tablewrap tbody tr td:nth-child(3) .product-d
  #view .dash-mini-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 </style>
+
+<style id="wahed-global-scroll-repair-v1">
+/* Restore native vertical scrolling on every POS screen and installed PWA. */
+html{height:auto!important;min-height:100%!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important}
+body{display:block!important;position:relative!important;height:auto!important;min-height:100dvh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
+body #app,body #app.wrap{position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
+body #view{position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
+body #view>*{max-height:none!important}
+</style>
