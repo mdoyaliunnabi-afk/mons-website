@@ -1074,34 +1074,7 @@ function showSaleReceipt(r){
  $("receiptClose").onclick=()=>{if(appHistoryReady&&history.state?.wahedApp&&history.state.kind==="receipt")history.back();else overlay.remove();};
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:58mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:0!important}.receipt-print-paper{width:54mm!important;max-width:54mm!important;margin:0 auto!important;padding:2mm!important;font-size:10px!important;line-height:1.25!important;overflow:visible!important;box-sizing:border-box!important}.receipt-print-paper h2{font-size:16px!important}.receipt-print-paper h3{font-size:12px!important}.receipt-print-paper table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:9px!important}.receipt-print-paper th,.receipt-print-paper td{padding:3px 1px!important;overflow-wrap:anywhere!important;word-break:break-word!important;vertical-align:top!important}.receipt-print-paper th{font-size:8px!important}.receipt-print-paper tr{break-inside:avoid;page-break-inside:avoid}.receipt-print-paper p{margin:4px 0!important} @page{size:58mm auto;margin:0} @media print{html,body{width:58mm!important;margin:0!important;padding:0!important}.receipt-print-paper{margin:0 auto!important}}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper" style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">')+'
-<style id="wahed-dashboard-mobile-fit-v2">
-/* Keep the pharmacy dashboard inside the phone viewport while allowing vertical scrolling. */
-@media screen and (max-width:767px){
- html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
- html body #app.wrap{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:10px 12px 108px!important;box-sizing:border-box!important;overflow-x:hidden!important}
- html body #view{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
- html body #view>*{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
- #view .wahed-dashboard-heading{width:100%!important;min-width:0!important;gap:8px!important;align-items:center!important}
- #view .wahed-dashboard-heading h2{font-size:clamp(20px,6vw,25px)!important;line-height:1.2!important;white-space:nowrap!important}
- #view .wahed-dashboard-profile{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex-basis:42px!important}
- #view .wahed-dashboard-profile img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
- #view .wahed-cloud-compact{max-width:145px!important;min-width:0!important;font-size:10px!important}
- #view .home-stock-quick,#view .dashboard-today-frame,#view .dash-mini-grid{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
- #view .dashboard-today-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
- #view .dashboard-today-grid .stat{min-width:0!important;padding:11px 10px!important;min-height:82px!important;border-radius:12px!important}
- #view .dashboard-today-grid .stat small{font-size:11px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
- #view .dashboard-today-grid .stat b{font-size:clamp(15px,4.5vw,19px)!important;line-height:1.25!important;overflow-wrap:anywhere!important}
- #view .dash-mini-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
- #view .dash-mini{min-width:0!important;padding:10px!important;overflow-wrap:anywhere!important}
- #view .dash-mini span{font-size:11px!important;line-height:1.25!important}
- #view .dash-mini b{font-size:16px!important;overflow-wrap:anywhere!important}
-}
-@media screen and (min-width:560px) and (max-width:767px){
- #view .dashboard-today-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
- #view .dash-mini-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-}
-</style>
+  w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:58mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:0!important}.receipt-print-paper{width:54mm!important;max-width:54mm!important;margin:0 auto!important;padding:2mm!important;font-size:10px!important;line-height:1.25!important;overflow:visible!important;box-sizing:border-box!important}.receipt-print-paper h2{font-size:16px!important}.receipt-print-paper h3{font-size:12px!important}.receipt-print-paper table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:9px!important}.receipt-print-paper th,.receipt-print-paper td{padding:3px 1px!important;overflow-wrap:anywhere!important;word-break:break-word!important;vertical-align:top!important}.receipt-print-paper th{font-size:8px!important}.receipt-print-paper tr{break-inside:avoid;page-break-inside:avoid}.receipt-print-paper p{margin:4px 0!important} @page{size:58mm auto;margin:0} @media print{html,body{width:58mm!important;margin:0!important;padding:0!important}.receipt-print-paper{margin:0 auto!important}}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper" style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">')
 </body></html>');
   w.document.close();w.focus();setTimeout(()=>{try{const paper=w.document.querySelector(".receipt-print-paper");const h=Math.max(80,Math.ceil((paper?paper.scrollHeight:w.document.body.scrollHeight)*25.4/96)+12);let ps=w.document.getElementById("wahedThermalPageSize");if(!ps){ps=w.document.createElement("style");ps.id="wahedThermalPageSize";w.document.head.appendChild(ps)}ps.textContent="@page{size:58mm "+h+"mm;margin:0}html,body{width:58mm!important;min-width:58mm!important;max-width:58mm!important}.receipt-print-paper{width:54mm!important;max-width:54mm!important}";}catch(e){}w.print();},900);
  };
@@ -2787,5 +2760,33 @@ html body:not(.theme-light) #view .tablewrap tbody tr td:nth-child(3) .product-d
     color:#9a7b16!important;
     opacity:1!important;
   }
+}
+</style>
+
+<style id="wahed-dashboard-mobile-fit-v2">
+/* Keep the pharmacy dashboard inside the phone viewport while allowing vertical scrolling. */
+@media screen and (max-width:767px){
+ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+ html body #app.wrap{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:10px 12px 108px!important;box-sizing:border-box!important;overflow-x:hidden!important}
+ html body #view{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+ html body #view>*{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ #view .wahed-dashboard-heading{width:100%!important;min-width:0!important;gap:8px!important;align-items:center!important}
+ #view .wahed-dashboard-heading h2{font-size:clamp(20px,6vw,25px)!important;line-height:1.2!important;white-space:nowrap!important}
+ #view .wahed-dashboard-profile{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex-basis:42px!important}
+ #view .wahed-dashboard-profile img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+ #view .wahed-cloud-compact{max-width:145px!important;min-width:0!important;font-size:10px!important}
+ #view .home-stock-quick,#view .dashboard-today-frame,#view .dash-mini-grid{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ #view .dashboard-today-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #view .dashboard-today-grid .stat{min-width:0!important;padding:11px 10px!important;min-height:82px!important;border-radius:12px!important}
+ #view .dashboard-today-grid .stat small{font-size:11px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+ #view .dashboard-today-grid .stat b{font-size:clamp(15px,4.5vw,19px)!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+ #view .dash-mini-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #view .dash-mini{min-width:0!important;padding:10px!important;overflow-wrap:anywhere!important}
+ #view .dash-mini span{font-size:11px!important;line-height:1.25!important}
+ #view .dash-mini b{font-size:16px!important;overflow-wrap:anywhere!important}
+}
+@media screen and (min-width:560px) and (max-width:767px){
+ #view .dashboard-today-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #view .dash-mini-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 </style>
