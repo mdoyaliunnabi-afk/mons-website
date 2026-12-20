@@ -645,7 +645,8 @@ async function fetchAllRows(tableName,orderColumn){
  return rows;
 }
 
-function syncHeaderCloudStatus(){const el=document.getElementById("headerCloudStatus");if(!el)return;el.textContent=cloudStatus==="Cloud synced"?"Scanned":cloudStatus==="Cloud syncing…"?"Syncing":cloudStatus==="Sync error"?"Error":navigator.onLine?"Ready":"Offline"}\nfunction openCloudSyncPage(){go("Cloud Sync")}
+function syncHeaderCloudStatus(){const el=document.getElementById("headerCloudStatus");if(!el)return;el.textContent=cloudStatus==="Cloud synced"?"Scanned":cloudStatus==="Cloud syncing…"?"Syncing":cloudStatus==="Sync error"?"Error":navigator.onLine?"Ready":"Offline"}
+function openCloudSyncPage(){go("Cloud Sync")}
 function cloudSyncPage(v){
  v.innerHTML='<section class="panel" style="margin-top:12px"><h2>Cloud Sync</h2><p><b>Status:</b> '+esc(cloudStatus)+'</p>'+
  '<p><b>Role:</b> '+esc(userRole)+'</p>'+
