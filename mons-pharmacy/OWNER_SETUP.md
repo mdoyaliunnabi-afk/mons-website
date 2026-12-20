@@ -17,3 +17,12 @@ where lower(email) = lower('YOUR_OWNER_EMAIL');
 
 ## Deployment
 এই directory-টি GitHub Pages-এ publish করতে repository-র default branch-এ merge করতে হবে। Pages deploy সফল হওয়ার আগে live URL কাজ করবে না.
+
+## Email confirmation redirect
+
+After GitHub Pages is deployed, open Supabase Dashboard → Authentication → URL Configuration and set:
+
+- Site URL: `https://mdoyaliunnabi-afk.github.io/mons-website/mons-pharmacy/`
+- Redirect URL allow-list: add the same URL.
+
+The registration form redirects email confirmation back to the current MONS Pharmacy app URL. Keep the redirect limited to this app.
