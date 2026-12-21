@@ -1386,6 +1386,7 @@ function downloadSalesPDF(){
 }
 async function refreshStaff(){
  const el=$("staffManagement");if(!el||userRole!=="owner")return;
+ // pharmacy_staff uses requested_at; created_at is not a column in this table.
  db.from("pharmacy_staff").select("user_id,email,phone,full_name,avatar_url,status,requested_at").order("requested_at",{ascending:false}).then(({data,error})=>{
   if(error){el.textContent="Seller তালিকা লোড হয়নি: "+error.message;return}
   const rows=data||[];
