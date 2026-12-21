@@ -1404,16 +1404,30 @@ async function refreshStaff(){
 let sellerEditPhotoData="";
 function previewSellerPhoto(input){
  const file=input?.files?.[0];if(!file)return;
- if(!file.type.startsWith("image/")){alert("একটি ছবি নির্বাচন করুন।");return}
- const reader=new FileReader();reader.onload=()=>{
-  const img=new Image();img.onload=()=>{
-   const canvas=document.createElement("canvas"),max=320,scale=Math.min(1,max/Math.max(img.width,img.height));
-   canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
-   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-   sellerEditPhotoData=canvas.toDataURL("image/jpeg",.62);
-   const preview=$("sellerEditPhotoPreview");if(preview)preview.src=sellerEditPhotoData;
-  };img.src=reader.result;
- };reader.readAsDataURL(file);
+ const status=$("sellerEditStatus"),save=$("saveSellerAccountBtn");
+ sellerEditPhotoData="";
+ if(!file.type.startsWith("image/")){if(status)status.textContent="একটি Image ফাইল নির্বাচন করুন।";input.value="";return}
+ if(status){status.textContent="ছবি প্রস্তুত হচ্ছে…";status.style.color="#475569"}
+ if(save){save.disabled=true;save.textContent="ছবি প্রস্তুত হচ্ছে…"}
+ const reader=new FileReader();
+ reader.onerror=()=>{if(status){status.textContent="ছবি পড়া যায়নি। আবার নির্বাচন করুন।";status.style.color="#b91c1c"}if(save){save.disabled=false;save.textContent="Save Seller Account"}};
+ reader.onload=()=>{
+  const img=new Image();
+  img.onerror=()=>{if(status){status.textContent="ছবিটি খোলা যায়নি। অন্য ছবি দিন।";status.style.color="#b91c1c"}if(save){save.disabled=false;save.textContent="Save Seller Account"}};
+  img.onload=()=>{
+   try{
+    const canvas=document.createElement("canvas"),max=320,scale=Math.min(1,max/Math.max(img.width,img.height));
+    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    sellerEditPhotoData=canvas.toDataURL("image/jpeg",.62);
+    const preview=$("sellerEditPhotoPreview");if(preview)preview.src=sellerEditPhotoData;
+    if(status){status.textContent="ছবি প্রস্তুত। এখন Save করুন।";status.style.color="#15803d"}
+   }catch(e){if(status){status.textContent="ছবি প্রস্তুত করা যায়নি: "+(e.message||"সমস্যা");status.style.color="#b91c1c"}}
+   finally{if(save){save.disabled=false;save.textContent="Save Seller Account"}}
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
 }
 function closeSellerAccountEdit(fromPop=false){if(!fromPop&&history.state?.wahedSellerEdit){history.back();return}document.getElementById("sellerAccountEditModal")?.remove();if(window.wahedSellerEditPopHandler){window.removeEventListener("popstate",window.wahedSellerEditPopHandler);window.wahedSellerEditPopHandler=null}sellerEditPhotoData=""}
 async function editSellerAccount(id){
@@ -1436,6 +1450,8 @@ async function saveSellerAccountEdit(id){
  if(!navigator.onLine){if(status)status.textContent="Internet সংযোগ প্রয়োজন।";return}
  if(btn){btn.disabled=true;btn.textContent="Saving…"}
  try{
+  const selectedPhoto=$("sellerEditPhotoFile")?.files?.length>0;
+  if(selectedPhoto&&!sellerEditPhotoData){if(status){status.textContent="ছবি এখনো প্রস্তুত হয়নি। একটু অপেক্ষা করে আবার Save করুন।";status.style.color="#b91c1c"}if(btn){btn.disabled=false;btn.textContent="Save Seller Account"}return}
   const body={user_id:id,full_name:name,email,phone,password};
   if(sellerEditPhotoData)body.avatar_url=sellerEditPhotoData;
   const {data:{session}}=await db.auth.getSession();
