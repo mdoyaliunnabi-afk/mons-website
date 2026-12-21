@@ -3073,7 +3073,7 @@ body.theme-light #view .panel p b{color:#000!important}
 
 <style id="wahed-dashboard-search-in-app-v4">
 /* Search lives inside the visible app shell, directly below the header. */
-#app #dashboardSearchDock{display:block;position:relative!important;inset:auto!important;z-index:40!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:6px 0 8px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#app #dashboardSearchDock{display:block;position:sticky!important;top:calc(62px + env(safe-area-inset-top))!important;inset-inline:auto!important;z-index:9!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:6px 0 8px!important;margin:0!important;background:var(--bg,#fff)!important;border:0!important;box-shadow:0 4px 10px #0000000a!important}
 #app #dashboardSearchDock[hidden]{display:none!important}
 #app #dashboardSearchDock:not([hidden]){visibility:visible!important;opacity:1!important;min-height:56px!important}
 #app #dashboardSearchDock .home-stock-quick{display:flex!important;visibility:visible!important;align-items:center!important;gap:8px!important;width:100%!important;max-width:100%!important;min-height:46px!important;margin:0!important;padding:3px 5px 3px 10px!important;box-sizing:border-box!important;background:var(--card,#fff)!important;border:2px solid #64748b!important;border-radius:12px!important;box-shadow:none!important}
