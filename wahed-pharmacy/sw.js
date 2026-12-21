@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v196-header-visible";
+const CACHE="wahed-pos-v197-login-syntax-cache-reset";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
