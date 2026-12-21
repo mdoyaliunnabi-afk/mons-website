@@ -2358,9 +2358,7 @@ html,body{
   overflow-y:auto!important;
   overscroll-behavior-y:contain;
 }
-</style>
-</body></html>
-<style id="wahed-product-action-icons-v159">
+</style><style id="wahed-product-action-icons-v159">
 #view .panel button .wahed-btn-icon{width:19px!important;height:19px!important;flex-basis:19px!important;margin-right:7px!important}
 #view .panel button .wahed-btn-icon svg{width:19px!important;height:19px!important;stroke:currentColor!important}
 #view .panel button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important}
@@ -3124,3 +3122,17 @@ html body #app.wrap{margin-top:calc(104px + env(safe-area-inset-top))!important}
 </style>
 
 
+
+<style id="wahed-header-visibility-repair-v193">
+/* Keep the Wahed Pharmacy brand header visible on both login and app screens. */
+html body>header{display:flex!important;visibility:visible!important;opacity:1!important}
+body.auth-ready>header{display:flex!important;visibility:visible!important}
+body.auth-ready>header #headerProfilePhoto,
+body.auth-ready>header #headerProfileName,
+body.auth-ready>header #headerCloudButton,
+body.auth-ready>header #headerCartButton,
+body.auth-ready>header #menuToggle{display:none!important}
+body.auth-ready #auth:not(.hidden){margin-top:calc(28px + env(safe-area-inset-top))!important}
+body:not(.auth-ready) #app.wrap{margin-top:calc(104px + env(safe-area-inset-top))!important}
+</style>
+</body></html>
