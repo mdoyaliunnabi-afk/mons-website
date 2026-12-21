@@ -1457,10 +1457,13 @@ async function saveSellerAccountEdit(id){
   if(sellerEditPhotoData)body.avatar_url=sellerEditPhotoData;
   const {data:{session}}=await db.auth.getSession();
   if(!session?.access_token)throw new Error("Login session পাওয়া যায়নি। আবার Login করুন।");
-  const response=await fetch(SB_URL+"/functions/v1/wahed-admin-edit-seller",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+session.access_token,"x-owner-token":session.access_token},body:JSON.stringify(body)});
-  const responseText=await response.text();
-  let data={};try{data=responseText?JSON.parse(responseText):{}}catch{data={error:responseText||"Server থেকে সঠিক উত্তর পাওয়া যায়নি।"}}
-  if(!response.ok)throw new Error(data.error||data.message||("Server error ("+response.status+"): "+responseText.slice(0,240)));
+  const {data,error}=await db.functions.invoke("wahed-admin-edit-seller",{body,headers:{"x-owner-token":session.access_token}});
+  if(error){
+   let detail="";
+   try{if(error.context instanceof Response)detail=await error.context.clone().text()}catch{}
+   let parsed={};try{parsed=detail?JSON.parse(detail):{}}catch{}
+   throw new Error(parsed.error||parsed.message||detail.replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim().slice(0,220)||error.message||"Server-এর সঙ্গে সংযোগ হয়নি।");
+  }
   if(data?.error)throw new Error(data.error);
   if(!data?.ok)throw new Error("Seller account update নিশ্চিত করা যায়নি।");
   await refreshStaff();closeSellerAccountEdit();msg("Seller-এর নাম, Email/Login, ফোন, ছবি ও নির্বাচিত Password আপডেট হয়েছে।");
