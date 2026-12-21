@@ -14,20 +14,30 @@
 /* Stable native sticky navigation */
 </style><style>.page-intro{padding:38px 18px 8px;text-align:center}.page-intro h2{color:var(--navy);font-size:clamp(26px,4vw,38px);margin:0 0 10px}.page-intro p{color:var(--muted);max-width:760px;margin:auto;line-height:1.8}.nav-more{position:relative;flex:0 0 auto}.nav-more summary{list-style:none;cursor:pointer;font-size:14px;font-weight:750;color:var(--navy);padding:8px 2px}.nav-more summary::-webkit-details-marker{display:none}.nav-more summary span{font-size:12px;margin-left:4px}.more-menu{position:absolute;top:calc(100% + 10px);left:0;min-width:205px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #082b5525;display:grid;gap:2px;z-index:30}.more-menu a{padding:11px 12px;border-radius:9px}.more-menu a:hover{background:#edf6ff}.nav-more[open] summary{color:var(--green)}</style></head><body><header class="top"><div class="wrap"><div class="brand"><div class="logo">W</div><div><h1>Wahed Pharmacy</h1><p>কুতুবপুড় বাজার, কুতুবপুড়, সারিয়াকান্দি, বগুড়া</p></div></div></div></header><nav class="site-nav"><div class="wrap nav-inner"><a href="wahed-store.html">Home</a><a href="wahed-about.html">About Us</a><a href="health-services.html">Health Services</a><a href="medicines.html">Medicines</a><a href="how-to-order.html">অর্ডার করার নিয়ম</a><a href="faq.html" aria-current="page">FAQ</a><a href="wahed-contact.html">Contact</a><a class="nav-order" href="medicines.html">Shop Medicines</a></div></nav><div class="page-intro"><h2>FAQ</h2></div><section class="section wrap" id="faq"><h2 class="section-title">সাধারণ জিজ্ঞাসা</h2><p class="section-lead">অর্ডার দেওয়ার আগে প্রয়োজনীয় তথ্যগুলো পড়ে নিন।</p><div class="faq"><details><summary>ওয়েবসাইটে দেখানো দাম কি চূড়ান্ত?</summary><p>ওয়েবসাইটে দেখানো দাম ও মজুতের তথ্য পরিবর্তিত হতে পারে। অর্ডার গ্রহণের আগে ফার্মেসি থেকে চূড়ান্ত দাম ও প্রাপ্যতা নিশ্চিত করা হবে।</p></details><details><summary>প্রেসক্রিপশনের ওষুধ কি অর্ডার করা যাবে?</summary><p>প্রেসক্রিপশন প্রয়োজন এমন ওষুধের ক্ষেত্রে বৈধ চিকিৎসকের প্রেসক্রিপশন দেখাতে হবে এবং প্রচলিত নিয়ম অনুসরণ করা হবে।</p></details><details><summary>WhatsApp-এ অর্ডার পাঠালেই কি অর্ডার নিশ্চিত হবে?</summary><p>না। WhatsApp-এ বার্তা পাঠানো মানে অর্ডারের অনুরোধ। ফার্মেসি থেকে মজুত, চূড়ান্ত দাম, ডেলিভারি সম্ভব কি না, ডেলিভারি খরচ ও সম্ভাব্য সময় নিশ্চিত করা হবে।</p></details><details><summary>বাসায় ওষুধ পৌঁছে দেওয়া হয় কি?</summary><p>হ্যাঁ, হোম ডেলিভারির ব্যবস্থা রয়েছে। আপনার এলাকায় ডেলিভারি সম্ভব কি না, খরচ ও সম্ভাব্য সময় জানতে WhatsApp-এ ঠিকানা পাঠান।</p></details><details><summary>প্রয়োজনীয় ওষুধ খুঁজে না পেলে কী করব?</summary><p>ওষুধটির নাম ও শক্তি উল্লেখ করে ফোন অথবা WhatsApp-এ যোগাযোগ করুন।</p></details></div></section>
 <footer class="foot">ওয়াহেদ ফার্মেসি · কুতুবপুড় বাজার, কুতুবপুড়, সারিয়াকান্দি, বগুড়া, বাংলাদেশ<br>প্রাথমিক স্বাস্থ্যসেবা চিকিৎসকের প্রশিক্ষণ ও অনুমোদনের সীমার মধ্যে দেওয়া হয়। হোম ডেলিভারির এলাকা, খরচ ও সময় নিশ্চিত করে নিতে হবে।<br><a href="tel:01980706869">01980706869</a> · <a href="tel:01748413247">01748413247</a></footer><script>
-/* Native sticky navigation: preserve browser history and scroll position. */
+/* Stable sticky navigation and preserve horizontal menu position between pages. */
 (function(){
  const nav=document.querySelector('.site-nav');
- const links=document.querySelectorAll('.site-nav a[href]');
- if(!nav)return;
+ const bar=nav&&nav.querySelector('.nav-inner');
+ if(!nav||!bar)return;
+ const key='wahedNavScrollLeft';
  nav.style.position='sticky';
  nav.style.top='0';
  nav.style.zIndex='1000';
- links.forEach(function(link){
-   link.addEventListener('click',function(){
-     const href=link.getAttribute('href');
-     if(href && !href.startsWith('#')) window.location.assign(new URL(href,document.baseURI).href);
-   });
+ function restore(){
+   try{
+     const saved=sessionStorage.getItem(key);
+     if(saved!==null) bar.scrollLeft=Number(saved)||0;
+   }catch(e){}
+ }
+ function save(){
+   try{sessionStorage.setItem(key,String(bar.scrollLeft));}catch(e){}
+ }
+ restore();
+ window.addEventListener('pageshow',restore);
+ bar.addEventListener('scroll',save,{passive:true});
+ bar.querySelectorAll('a[href]').forEach(function(link){
+   link.addEventListener('click',save,{passive:true});
  });
-})();
-</script>
+ window.addEventListener('pagehide',save);
+})();</script>
 </body></html>
