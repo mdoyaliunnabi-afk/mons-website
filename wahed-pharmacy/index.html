@@ -3155,40 +3155,31 @@ body:not(.auth-ready) #app.wrap{margin-top:calc(104px + env(safe-area-inset-top)
 #saleReceiptOverlay #receiptPaper table,#saleReceiptOverlay #receiptPaper th,#saleReceiptOverlay #receiptPaper td{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;word-break:break-word!important}
 </style>
 
-<style id="wahed-page-below-fixed-header-v196">
-/* Every page begins in the visible content area below the fixed header/navigation. */
-@media screen and (max-width:599px){
-  html body #app.wrap{
-    margin-top:calc(88px + env(safe-area-inset-top))!important;
-    padding-top:0!important;
-  }
+<style id="wahed-page-below-fixed-header-v197">
+/* Header is sticky in normal document flow; do not add a second header-sized gap.
+   Keep each page title at the top of the content, followed by its own controls. */
+html body #app.wrap{
+  margin-top:0!important;
 }
-@media screen and (min-width:600px){
-  html body #app.wrap{
-    margin-top:166px!important;
-    padding-top:0!important;
-  }
+@media screen and (max-width:767px){
+  html body #app.wrap{padding-top:8px!important}
+}
+@media screen and (min-width:768px){
+  html body #app.wrap{padding-top:18px!important}
 }
 html body #app #view{
   position:relative!important;
   z-index:1!important;
-  scroll-margin-top:calc(96px + env(safe-area-inset-top))!important;
+  scroll-margin-top:72px!important;
 }
-html body #app #view>*:first-child{
-  margin-top:0!important;
-}
+html body #app #view>*:first-child{margin-top:0!important}
 html body #app #view .wahed-dashboard-heading{
-  display:flex!important;
-  align-items:center!important;
-  min-height:34px!important;
-  margin:0 0 9px!important;
-  padding:0 2px!important;
+  display:flex!important;align-items:center!important;min-height:34px!important;
+  margin:0 0 8px!important;padding:0 2px!important;
 }
 html body #app #view .wahed-dashboard-heading h2,
 html body #app #view>h2:first-child{
-  margin:0!important;
-  line-height:1.25!important;
-  font-weight:900!important;
+  margin:0!important;line-height:1.25!important;font-weight:900!important;
 }
 </style>
 </body></html>
