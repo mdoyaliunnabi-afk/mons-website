@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v193-seller-list-refresh";
+const CACHE="wahed-pos-v194-seller-edit-double-back";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
