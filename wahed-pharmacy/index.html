@@ -1512,7 +1512,7 @@ function settingsDetailPage(v){
  const temp=document.createElement('div');settingsContentPage(temp);
  const panels=Array.from(temp.querySelectorAll(':scope > .panel'));
  const ownerIndexes={store:1,backup:2,cloud:3,delete:4,sellers:5,guide:6,reports:7};
- const sellerIndexes={store:1,backup:2,delete:4,guide:5,reports:6};
+ const sellerIndexes={store:1,backup:2,delete:3,guide:5,reports:6};
  const idx=(userRole==='owner'?ownerIndexes:sellerIndexes)[selectedSettingsSection];
  const titles={store:'🏪 Store & Account',backup:'💾 Backup & Restore',cloud:'☁️ Cloud Backup',delete:'🗑️ Delete Records',sellers:'🛡️ Seller Management',guide:'📘 User Guide',reports:'📊 Reports & App'};
  v.innerHTML='<div class="wahed-settings-detail-head"><button type="button" class="secondary" onclick="go(&quot;Settings&quot;)">←</button><h2>'+(titles[selectedSettingsSection]||'Settings')+'</h2></div>';
