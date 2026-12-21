@@ -1457,7 +1457,7 @@ async function saveSellerAccountEdit(id){
   if(sellerEditPhotoData)body.avatar_url=sellerEditPhotoData;
   const {data:{session}}=await db.auth.getSession();
   if(!session?.access_token)throw new Error("Login session পাওয়া যায়নি। আবার Login করুন।");
-  const {data,error:functionError}=await db.functions.invoke("wahed-admin-edit-seller",{body,headers:{"x-owner-token":session.access_token}});
+  const {data,error:functionError}=await db.functions.invoke("wahed-admin-edit-seller",{body,headers:{"Authorization":"Bearer "+session.access_token,"x-owner-token":session.access_token}});
   if(functionError){
    let detail=functionError.message||"Edge Function request failed";
    try{const context=functionError.context;if(context?.json){const payload=await context.json();detail=payload.error||payload.message||detail}else if(context?.text){detail=await context.text()||detail}}catch{}
