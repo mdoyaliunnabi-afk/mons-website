@@ -3046,6 +3046,30 @@ body.theme-light #view .panel p b{color:#000!important}
 
 <style id="wahed-recent-receipt-polish-v1">.wahed-view-receipt{min-width:132px!important;min-height:46px!important;padding:7px 12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;border:1px solid #1d70b7!important;border-radius:12px!important;background:linear-gradient(135deg,#eaf5ff,#d7ebff)!important;color:#07518b!important;font-size:13px!important;font-weight:850!important;box-shadow:0 3px 9px #1769aa22!important}.wahed-view-receipt svg{width:25px!important;height:25px!important;flex:0 0 25px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}body:not(.theme-light) .wahed-view-receipt{background:#183b5d!important;color:#bfddff!important;border-color:#3978ad!important}#receiptModal #receiptPaper>div{width:100%!important;max-width:560px!important;font-size:14px!important;line-height:1.4!important;padding:12px!important}#receiptModal .actions button{min-height:46px!important;font-size:14px!important;font-weight:800!important;border-radius:10px!important}</style>
 
+<style id="wahed-dashboard-search-spacing-v5">
+/* Compact, natural dashboard flow: search follows the app header with a small gap,
+   then the daily accounts section begins immediately; the page itself scrolls. */
+@media screen and (max-width:767px){
+  html body #app.wrap{padding-top:5px!important}
+  #app #dashboardSearchDock:not([hidden]){
+    min-height:0!important;
+    padding:4px 0 5px!important;
+    margin:0!important;
+  }
+  #app #dashboardSearchDock .home-stock-quick{margin:0!important}
+  #app #view .dashboard-today-frame{margin-top:3px!important}
+  #app #view .dashboard-today-frame>h3{margin-top:0!important;margin-bottom:7px!important}
+}
+@media screen and (min-width:768px){
+  #app #dashboardSearchDock:not([hidden]){min-height:0!important;padding:5px 0 7px!important}
+  #app #view .dashboard-today-frame{margin-top:4px!important}
+}
+/* Always reveal the initials fallback if a stored seller image cannot be loaded. */
+.wahed-seller-avatar{position:relative!important}
+.wahed-seller-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.wahed-seller-avatar img:not([src]),.wahed-seller-avatar img[src=""]{display:none!important}
+</style>
+
 <style id="wahed-dashboard-search-in-app-v4">
 /* Search lives inside the visible app shell, directly below the header. */
 #app #dashboardSearchDock{display:block;position:relative!important;inset:auto!important;z-index:40!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:6px 0 8px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
