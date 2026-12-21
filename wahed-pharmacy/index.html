@@ -1386,14 +1386,14 @@ function downloadSalesPDF(){
 }
 async function refreshStaff(){
  const el=$("staffManagement");if(!el||userRole!=="owner")return;
- db.from("pharmacy_staff").select("user_id,email,phone,full_name,avatar_url,status,requested_at,created_at").order("requested_at",{ascending:false}).then(({data,error})=>{
+ db.from("pharmacy_staff").select("user_id,email,phone,full_name,avatar_url,status,requested_at").order("requested_at",{ascending:false}).then(({data,error})=>{
   if(error){el.textContent="Seller তালিকা লোড হয়নি: "+error.message;return}
   const rows=data||[];
   el.innerHTML='<h3>Seller accounts ('+rows.length+')</h3>'+ (rows.length?'<div class="wahed-seller-list">'+rows.map(s=>{
    const name=String(s.full_name||"").trim()||"নাম দেওয়া হয়নি";
    const initials=name==="নাম দেওয়া হয়নি"?"S":name.slice(0,1).toUpperCase();
    const photo=s.avatar_url?'<img src="'+esc(s.avatar_url)+'" alt="'+esc(name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">':'';
-   const date=s.created_at||s.requested_at;
+   const date=s.requested_at;
    const dateText=date?new Date(date).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"—";
    const status=s.status||"unknown";
    const actions='<div class="wahed-seller-actions"><button type="button" class="secondary" onclick="editSellerAccount(&quot;'+esc(s.user_id)+'&quot;)">✏️ Edit</button>'+(status==="pending"?'<button type="button" onclick="setSellerStatus(&quot;'+esc(s.user_id)+'&quot;,&quot;active&quot;)">Approve</button>':status==="active"?'<button type="button" class="secondary" onclick="setSellerStatus(&quot;'+esc(s.user_id)+'&quot;,&quot;disabled&quot;)">Disable</button>':'<button type="button" class="secondary" onclick="setSellerStatus(&quot;'+esc(s.user_id)+'&quot;,&quot;active&quot;)">Re-enable</button>')+'</div>';
