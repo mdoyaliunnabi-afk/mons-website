@@ -3014,3 +3014,12 @@ body.theme-light #view .panel p b{color:#000!important}
 body.theme-light #dashboardSearchDock{background:#f8fafc!important}
 body:not(.theme-light) #dashboardSearchDock{background:#101820!important}
 </style>
+
+<style id="wahed-dashboard-search-clearance-v1">
+/* Keep dashboard cards fully below the sticky search bar on phones. */
+@media screen and (max-width:767px){
+  body:has(#dashboardSearchDock:not([hidden])) #app.wrap{
+    padding-top:136px!important;
+  }
+}
+</style>
