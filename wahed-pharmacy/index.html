@@ -3081,7 +3081,13 @@ body.theme-light #view .panel p b{color:#000!important}
 #app #dashboardSearchDock .home-stock-scan{display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;min-height:42px!important;margin:0!important;border-radius:9px!important}
 #app #dashboardSearchDock .home-stock-result{position:absolute;left:0;right:0;top:calc(100% - 7px);z-index:131;max-height:45vh;overflow:auto;background:var(--card,#fff);border:1px solid var(--line,#dbe3ef);border-radius:0 0 12px 12px;box-shadow:0 8px 20px #0002}
 body.theme-light #app #dashboardSearchDock .home-stock-quick{background:#fff!important;border-color:#64748b!important}
-body:not(.theme-light) #app #dashboardSearchDock .home-stock-quick{background:#182431!important;border-color:#64748b!important}
+body:not(.theme-light) #app #dashboardSearchDock .home-stock-quick{background:#fff!important;border-color:#64748b!important}
+#app #dashboardSearchDock{position:relative!important;float:none!important;clear:both!important;overflow:visible!important;margin:0 0 10px!important;padding:6px 0 8px!important;z-index:1!important}
+#app #dashboardSearchDock .home-stock-quick{background:#fff!important;isolation:isolate!important}
+#app #dashboardSearchDock .home-stock-quick input#homeStockSearch{background:transparent!important;color:#111!important}
+#app #dashboardSearchDock .home-stock-quick input#homeStockSearch::placeholder{color:#64748b!important;opacity:1!important}
+#app #dashboardSearchDock .home-stock-scan{background:transparent!important;color:#334155!important}
+#app #view .dashboard-today-frame{position:relative!important;clear:both!important;margin-top:0!important;z-index:0!important}
 html body #app.wrap{margin-top:0!important}
 </style>
 
