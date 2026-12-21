@@ -3154,4 +3154,41 @@ body:not(.auth-ready) #app.wrap{margin-top:calc(104px + env(safe-area-inset-top)
 #saleReceiptOverlay #receiptPaper>div>div[style*="text-align:right"] b{display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;box-sizing:border-box!important}
 #saleReceiptOverlay #receiptPaper table,#saleReceiptOverlay #receiptPaper th,#saleReceiptOverlay #receiptPaper td{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;word-break:break-word!important}
 </style>
+
+<style id="wahed-page-below-fixed-header-v196">
+/* Every page begins in the visible content area below the fixed header/navigation. */
+@media screen and (max-width:599px){
+  html body #app.wrap{
+    margin-top:calc(88px + env(safe-area-inset-top))!important;
+    padding-top:0!important;
+  }
+}
+@media screen and (min-width:600px){
+  html body #app.wrap{
+    margin-top:166px!important;
+    padding-top:0!important;
+  }
+}
+html body #app #view{
+  position:relative!important;
+  z-index:1!important;
+  scroll-margin-top:calc(96px + env(safe-area-inset-top))!important;
+}
+html body #app #view>*:first-child{
+  margin-top:0!important;
+}
+html body #app #view .wahed-dashboard-heading{
+  display:flex!important;
+  align-items:center!important;
+  min-height:34px!important;
+  margin:0 0 9px!important;
+  padding:0 2px!important;
+}
+html body #app #view .wahed-dashboard-heading h2,
+html body #app #view>h2:first-child{
+  margin:0!important;
+  line-height:1.25!important;
+  font-weight:900!important;
+}
+</style>
 </body></html>
