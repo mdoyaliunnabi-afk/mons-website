@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v194-seller-edit-double-back";
+const CACHE="wahed-pos-v195-login-a4-receipt-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
