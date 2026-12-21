@@ -698,7 +698,7 @@ body:has(#saleReceiptOverlay) > #boot {display:none!important}
   document.body.classList.add("auth-ready");
   if(auth){auth.classList.remove("hidden");const login=document.getElementById("loginPanel");if(login)login.classList.remove("hidden");const signup=document.getElementById("signupPanel");if(signup)signup.classList.add("hidden");const m=document.getElementById("loginMsg");if(m){m.textContent="অ্যাপ চালু হতে সমস্যা হয়েছে: "+String(message||"অজানা সমস্যা")+"। Internet পরীক্ষা করে Refresh করুন।";m.className="error";}}
  }
- window.addEventListener("error",e=>showFailure(e.message||"Script error"));
+ window.addEventListener("error",e=>{const detail=[e.message||"Script error",e.filename||"",e.lineno?"line "+e.lineno:"",e.colno?"column "+e.colno:""].filter(Boolean).join(" — ");showFailure(detail)});
  window.addEventListener("unhandledrejection",e=>showFailure(e.reason&&e.reason.message||e.reason||"Startup error"));
 })();
 </script>
