@@ -645,7 +645,7 @@ async function fetchAllRows(tableName,orderColumn){
  return rows;
 }
 
-function syncHeaderCloudStatus(){const el=document.getElementById("headerCloudStatus");if(!el)return;el.textContent=cloudStatus==="Cloud synced"?"Scanned":cloudStatus==="Cloud syncing…"?"Syncing":cloudStatus==="Sync error"?"Error":navigator.onLine?"Ready":"Offline"}
+function syncHeaderCloudStatus(){const el=document.getElementById("headerCloudStatus");if(!el)return;el.textContent=cloudStatus}
 function openCloudSyncPage(){go("Cloud Sync")}
 function cloudSyncPage(v){
  v.innerHTML='<section class="panel" style="margin-top:12px"><h2>Cloud Sync</h2><p><b>Status:</b> '+esc(cloudStatus)+'</p>'+
@@ -2872,4 +2872,8 @@ body{display:block!important;position:relative!important;height:auto!important;m
 body #app,body #app.wrap{position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
 body #view{position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
 body #view>*{max-height:none!important}
+
+body.theme-light header #headerCloudStatus{color:#000!important;background:#fff!important;border-radius:5px!important;padding:1px 3px!important}
+body.theme-light #view #syncNowBtn{color:#000!important}
+body.theme-light #view .panel p b{color:#000!important}
 </style>
