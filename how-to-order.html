@@ -40,4 +40,12 @@
  });
  window.addEventListener('pagehide',save);
 })();</script>
+<script>
+/* Send browser Back directly to the Wahed Pharmacy home page. */
+(function(){
+  const home = new URL('wahed-store.html', window.location.href).href;
+  try { history.pushState({wahedBackHome:true}, '', window.location.href); } catch(e) {}
+  window.addEventListener('popstate', function(){ window.location.replace(home); });
+})();
+</script>
 </body></html>
