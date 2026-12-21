@@ -1581,24 +1581,59 @@ function editAccountPage(v){
 }
 function guidelinePage(v){
  const sections=[
-  ["🔐 ১. Login ও নিরাপদ প্রবেশ",["Chrome-এ Wahed Pharmacy POS লিংক খুলে Email ও Password দিয়ে Login করুন।","শুধু নিজের Owner অথবা অনুমোদিত Seller account ব্যবহার করুন। Password কাউকে দেবেন না।","কাজ শেষে Settings-এর Log out দিয়ে বের হন। নিজের ফোন হলে Login session নিরাপদে রাখুন; অন্যের ফোনে লগইন রেখে যাবেন না।"]],
-  ["🏠 ২. Dashboard বুঝে নেওয়া",["Dashboard-এ আজকের Sales, Stock Units, Customer Due, Low Stock, Expired Batch এবং Profit/Loss-এর সারাংশ দেখুন।","New Sale দিয়ে বিক্রি, Purchase Stock দিয়ে নতুন মাল, Add Product দিয়ে নতুন ওষুধ যোগ করুন।","Dashboard-এর হিসাব ঠিক রাখতে প্রতিটি বিক্রি, কেনাকাটা ও দোকানের খরচ নিয়মিত এন্ট্রি করুন।"]],
-  ["💊 ৩. Products — ওষুধ যোগ করা",["Products খুলে Add Product-এ ওষুধের নাম, Generic, Company, Category, প্যাকের তথ্য এবং দাম লিখুন।","একই ওষুধের Strength বা Pack Size আলাদা হলে আলাদা Product তৈরি করুন। যেমন Napa 500 mg ও Napa Extra আলাদা।","SKU হলো আপনার দোকানের নিজস্ব ইউনিক কোড; Barcode থেকে আলাদা। যেমন MED-0001। SKU ঘরে একটি আলাদা কোড লিখুন এবং একই কোড অন্য পণ্যে ব্যবহার করবেন না।","General Barcode, Box Barcode ও Piece Barcode থাকলে সঠিক ঘরে দিন। Camera Scan অপশন থাকলে ক্যামেরা দিয়ে স্ক্যান করুন; কাজ না করলে নম্বর হাতে লিখুন।","এক বক্সে কয় পিস, Box unit এবং Piece unit ঠিকভাবে দিন। ভুল প্যাক সাইজ দিলে খুচরা স্টক ভুল হতে পারে।"]],
-  ["📦 ৪. Purchase — নতুন মাল/স্টক তোলা",["Purchase খুলে Supplier, পণ্য, পরিমাণ, ক্রয়মূল্য ও পরিশোধের তথ্য দিন।","প্রতিটি নতুন Batch-এর Batch Number এবং Expiry Date আলাদা করে লিখুন। একই ওষুধের নতুন Batch পুরোনো Batch-এর সঙ্গে মিশিয়ে দেবেন না।","Save করার আগে পণ্যের নাম, পরিমাণ, দাম, Batch ও মেয়াদ মিলিয়ে নিন। Purchase এন্ট্রি হলে স্টক বাড়বে।"]],
-  ["🧾 ৫. Sales — বিক্রি করা",["New Sale বা Sales খুলে নাম লিখে পণ্য খুঁজুন অথবা Barcode দিয়ে নির্বাচন করুন।","পরিমাণ ও বিক্রয়মূল্য যাচাই করে Customer নির্বাচন করুন। কাস্টমার না থাকলে প্রয়োজন অনুযায়ী নতুন Customer যোগ করুন।","Discount Type থেকে Percentage (%) অথবা Fixed Amount (৳) নিজের প্রয়োজনমতো বেছে নিন। ১০ লিখলে Percentage-এ ১০% ছাড়, Fixed Amount-এ ১০ টাকা ছাড় হবে। পাশে Subtotal, Discount, Final Total ও Due স্বয়ংক্রিয়ভাবে দেখাবে।","Percentage সর্বোচ্চ ১০০% দিতে পারবেন; Fixed Amount-এর কোনো সর্বোচ্চ সীমা নেই।","যত টাকা পেয়েছেন Paid-এ লিখুন। Discount বাদ দেওয়ার পর বাকি টাকা Due হিসেবে থাকবে; ভুল অঙ্ক দিলে Customer Due ভুল দেখাবে।","Box বা Piece-এ বিক্রি করার আগে Product-এ প্যাক সাইজ ও ইউনিট ঠিক আছে কি না নিশ্চিত করুন। খুচরা বিক্রিতে পিসের পরিমাণ ব্যবহার করুন।"]],
-  ["📊 ৬. Stock & Expiry — স্টক ও মেয়াদ",["Stock & Expiry-তে পণ্যের বর্তমান পরিমাণ, Batch ও Expiry দেখুন।","Low Stock দেখালে প্রয়োজন অনুযায়ী Purchase করুন। Expired বা মেয়াদ কাছাকাছি Batch আলাদা করে পরীক্ষা করুন।","মেয়াদোত্তীর্ণ ওষুধ বিক্রি করবেন না। স্টক না মিললে সংশ্লিষ্ট Purchase, Sale ও Stock Adjustment রেকর্ড পরীক্ষা করুন।"]],
-  ["👥 ৭. Customers — কাস্টমার ও বাকি",["Customers-এ কাস্টমারের নাম ও যোগাযোগের তথ্য রাখুন।","বাকি বিক্রি করলে Sales-এ সঠিক Customer নির্বাচন করুন। টাকা ফেরত পেলে Receive/Payment এন্ট্রি দিন।","কাস্টমারের নাম ও পাওনা মিলিয়ে টাকা গ্রহণের এন্ট্রি দিন, যাতে ভুল ব্যক্তির হিসাবে টাকা না যায়।"]],
-  ["🏭 ৮. Suppliers — সরবরাহকারী",["Suppliers-এ ওষুধ সরবরাহকারীর নাম ও যোগাযোগের তথ্য রাখুন।","Purchase করার সময় সঠিক Supplier নির্বাচন করুন। Supplier-কে টাকা দিলে payment/paid তথ্য সঠিকভাবে লিখুন।"]],
-  ["💸 ৯. Expenses — দোকানের খরচ",["দোকান ভাড়া, বিদ্যুৎ, কর্মচারী, পরিবহন ও অন্যান্য ব্যবসায়িক খরচ Expenses-এ তারিখ, বিবরণ ও পরিমাণসহ লিখুন।","ব্যক্তিগত খরচ দোকানের Expense হিসেবে লিখবেন না। Profit/Loss ঠিক রাখতে কোনো ব্যবসায়িক খরচ বাদ দেবেন না।"]],
-  ["📈 ১০. Reports — দৈনিক ও নির্দিষ্ট সময়ের হিসাব",["Reports-এ Sales, Received, Customer Due, Purchase, Expenses এবং Net Profit/Loss দেখুন।","Custom Date Report-এ From Date ও To Date দিয়ে নির্দিষ্ট সময় নির্বাচন করে Generate Report চাপুন। তারিখের সীমা সর্বোচ্চ ১২ মাসের মধ্যে রাখুন।","Print/PDF দিয়ে রিপোর্ট প্রিন্ট বা PDF হিসেবে সংরক্ষণ করতে পারেন। Excel-compatible CSV ফাইল Excel বা Google Sheets-এ খুলবে; CSV সরাসরি XLSX নয়।","লাভ/ক্ষতি ভুল মনে হলে Sales-এর পণ্য ক্রয়মূল্য, Discount, Purchase এবং Expenses-এর এন্ট্রি যাচাই করুন।"]],
-  ["⚙️ ১১. Settings, Account ও অনুমতি",["Settings-এ Store & Account, Backup & Restore, Role & Record Protection এবং Reports/App সংক্রান্ত অপশন পাবেন।","Owner/Admin account দিয়ে Seller request approve বা disable করা যায়। Seller দৈনন্দিন কাজ করতে পারবে, কিন্তু Delete করার অনুমতি নেই।","পুরোনো বিক্রি, Purchase বা হিসাবের রেকর্ড মুছবেন না। কোনো ভুল হলে Owner-এর অনুমতি নিয়ে সঠিকভাবে সংশোধন করুন।"]],
-  ["☁️ ১২. Cloud Sync ও Backup",["ইন্টারনেট চালু রেখে Cloud Sync-এর অবস্থা দেখুন। প্রয়োজন হলে Sync Now বা Refresh data ব্যবহার করুন।","Settings → Backup & Restore থেকে Download full available backup (JSON) সংরক্ষণ করুন। Backup হলো এই ডিভাইসে লোড হওয়া রেকর্ডের কপি; এটিকে একমাত্র Server Backup ধরে নেবেন না।","Restore to this device শুধু এই ডিভাইসের Offline Cache-এ ডাটা আনে; Cloud Database overwrite করে না। Restore করার আগে সঠিক JSON ফাইল নির্বাচন করুন।","ফোন বদলানো, Browser data মুছা বা অ্যাপের Storage পরিষ্কার করার আগে Backup রাখুন।"]],
-  ["📱 ১৩. Offline ও Back Button",["Offline থাকলে আগে লোড হওয়া ডাটা দেখা যেতে পারে; নতুন Sales/Purchase/পরিবর্তনের জন্য Internet প্রয়োজন।","ভিতরের কোনো পেজে থাকলে মোবাইলের Back চাপলে আগের পেজ হয়ে Dashboard-এ ফেরার কথা। Dashboard-এ একবার Back চাপলে বের হওয়ার বার্তা আসবে; আবার Back চাপলে অ্যাপ বন্ধ হবে।","Back আচরণ ঠিক না হলে Chrome-এ পেজ Refresh করে আবার চেষ্টা করুন।"]],
-  ["✅ ১৪. প্রতিদিন দোকান বন্ধের আগে",["১) আজকের Sales ও Received মিলিয়ে নিন। ২) Customer Due পরীক্ষা করুন। ৩) Purchase ও Supplier payment যাচাই করুন।","৪) দিনের সব Expense লিখুন। ৫) Low Stock ও Expiry দেখুন। ৬) Reports-এ দৈনিক হিসাব মিলিয়ে নিন।","৭) Internet থাকলে Cloud Sync সম্পন্ন করুন এবং নিয়মিত JSON Backup ডাউনলোড করে নিরাপদে রাখুন।"]]
+  ["🔐 Login ও Account",[
+   "Email ও Password দিয়ে Login করুন। নতুন Seller account খুলে Email OTP verify করলে Owner-এর অনুমোদন প্রয়োজন।",
+   "Profile ছবিতে চাপ দিয়ে Account / Profile খুলুন। Edit Account থেকে নাম, ফোন, ছবি ও প্রয়োজনীয় তথ্য পরিবর্তন করুন।"
+  ]],
+  ["🏠 Dashboard",[
+   "Dashboard-এ আজকের বিক্রি, স্টক, Customer Due, Low Stock, Expired Batch ও Profit/Loss দেখুন।",
+   "পণ্যের নাম বা Barcode দিয়ে Dashboard-এর Search থেকে দ্রুত পণ্য খুঁজুন।"
+  ]],
+  ["💊 Products",[
+   "Products → Add Product থেকে নাম, Generic, Company, Category, Barcode, Box/Piece unit, প্যাক সাইজ ও দাম লিখে Save করুন।",
+   "একই ওষুধের Strength বা Pack Size আলাদা হলে আলাদা Product রাখুন। Barcode Scan কাজ না করলে নম্বর হাতে লিখুন।",
+   "Edit Product থেকে তথ্য বা Stock/Batch আপডেট করুন।"
+  ]],
+  ["📦 Purchase ও Stock",[
+   "Purchase-এ Supplier, পণ্য, পরিমাণ, ক্রয়মূল্য ও Paid লিখুন। নতুন Batch-এর Batch Number ও Expiry আলাদা করে দিন।",
+   "Stock & Expiry-তে পরিমাণ, Batch, মেয়াদ, Low Stock ও Expired পণ্য পরীক্ষা করুন। মেয়াদোত্তীর্ণ ওষুধ বিক্রি করবেন না।"
+  ]],
+  ["🧾 Sales",[
+   "Sales / New Sale-এ পণ্যের নাম বা Barcode দিয়ে পণ্য যোগ করুন। Customer, পরিমাণ ও দাম যাচাই করুন।",
+   "Discount Type থেকে Percentage (%) অথবা Fixed Amount (৳) নির্বাচন করুন। Paid লিখলে বাকি Due হিসাব হবে।",
+   "Box বা Piece-এ বিক্রির আগে Product-এর প্যাক সাইজ ও ইউনিট ঠিক আছে কি না দেখুন। Sale শেষ হলে Receipt দেখা বা Share করুন।"
+  ]],
+  ["👥 Customers ও Suppliers",[
+   "Customers-এ নাম ও মোবাইল রাখুন। বাকি বিক্রিতে সঠিক Customer নির্বাচন করুন এবং টাকা পেলে Payment Entry দিন।",
+   "Suppliers-এ সরবরাহকারীর তথ্য রাখুন। Purchase ও Supplier Payment সঠিক Supplier-এর নামে লিখুন।"
+  ]],
+  ["💸 Expenses",[
+   "দোকানের ভাড়া, বিদ্যুৎ, কর্মচারী, পরিবহনসহ সব ব্যবসায়িক খরচ তারিখ ও পরিমাণসহ লিখুন।"
+  ]],
+  ["📊 Reports",[
+   "Reports-এ Sales, Received, Customer Due, Purchase, Expenses ও Net Profit/Loss দেখুন।",
+   "Custom Date Report-এ From ও To Date দিয়ে সর্বোচ্চ ১২ মাসের রিপোর্ট তৈরি করুন। Print/PDF অথবা CSV Export ব্যবহার করুন।"
+  ]],
+  ["🗑️ Delete ও Owner Activity",[
+   "Owner প্রয়োজনীয় রেকর্ড Delete করতে পারবেন। Seller কোনো রেকর্ড Delete করতে চাইলে Seller Requests থেকে Owner-এর কাছে Request পাঠাবেন। Owner Approve করলে Delete হবে।",
+   "Delete স্থায়ী; Undo করা যায় না। Delete হওয়া রেকর্ডের সময়, কে করেছে, Role ও বিবরণ Owner-এর Seller Activity-তে দেখা যায়।"
+  ]],
+  ["⚙️ Settings",[
+   "Settings-এর আইকন থেকে Store & Account, Backup & Restore, Cloud Backup, Delete Records, Seller Management, User Guide ও Reports খুলুন। প্রতিটি অপশন আলাদা পেজে খুলবে।",
+   "Owner Seller account-এর তথ্য Edit, ছবি পরিবর্তন এবং access চালু/বন্ধ করতে পারবেন। Seller-এর Request-ও এখানে দেখা যাবে।"
+  ]],
+  ["☁️ Sync ও Backup",[
+   "Internet চালু রেখে Cloud Sync-এর Status দেখুন এবং প্রয়োজন হলে Sync Now চাপুন।",
+   "Backup & Restore থেকে JSON Backup বা CSV হিসাব ডাউনলোড করুন। JSON Restore শুধু এই ডিভাইসের Offline Cache-এ কাজ করে; Cloud Database বদলায় না।",
+   "Owner Cloud Backup থেকে সর্বশেষ Server Backup ডাউনলোড করতে পারবেন।"
+  ]],
+  ["📱 ব্যবহার ও দৈনিক যাচাই",[
+   "মোবাইলে পেজের ভিতরে Back ব্যবহার করে আগের পেজে ফিরুন। Header স্থির থাকবে; নিচের অংশ Scroll করুন।",
+   "দোকান বন্ধের আগে Sales, Received, Customer Due, Purchase, Supplier Payment, Expenses, Stock ও Expiry মিলিয়ে নিন। Sync সম্পন্ন করে নিয়মিত Backup রাখুন।"
+  ]]
  ];
- let html='<div class="panel" style="background:linear-gradient(135deg,#f4edff,#fff1f7);border:1px solid #d9c4fa"><div style="font-size:28px">📘</div><h2 style="margin:4px 0">Wahed Pharmacy POS</h2><h3>Complete User Guide</h3><button type="button" class="secondary" onclick="appBack(\'Settings\')">← Settings-এ ফিরে যান</button></div>';
- sections.forEach((s,i)=>{html+='<details class="panel" '+(i===0?'open':'')+' style="padding:0;overflow:hidden"><summary style="padding:15px 14px;font-weight:800;color:#51219a;cursor:pointer;list-style-position:inside;background:linear-gradient(90deg,#f7f1ff,#fff)">'+s[0]+'</summary><div style="padding:12px 15px 15px">';s[1].forEach((p,j)=>{html+='<p style="margin:8px 0;line-height:1.75;color:#382b4c">'+(j+1)+'. '+p+'</p>'});html+='</div></details>'});
- html+='<div class="panel" style="border-left:4px solid #e5a000"><h3>⚠️ গুরুত্বপূর্ণ সতর্কতা</h3><p style="line-height:1.8">ওষুধের নাম, Strength, ক্রয়মূল্য, বিক্রয়মূল্য, Batch Number ও Expiry Date এন্ট্রি করার সময় ভালোভাবে যাচাই করুন। কোনো বাটন কাজ না করলে একই Sale বা Purchase বারবার Save করবেন না—আগে রেকর্ড পরীক্ষা করুন।</p></div>';
+ let html='<div class="panel"><h2>📘 User Guide</h2><button type="button" class="secondary" onclick="appBack(\'Settings\')">← Settings</button></div>';
+ sections.forEach((s,i)=>{html+='<details class="panel" '+(i===0?'open':'')+' style="padding:0;overflow:hidden"><summary style="padding:14px;font-weight:800;cursor:pointer;list-style-position:inside">'+s[0]+'</summary><div style="padding:8px 15px 14px">';s[1].forEach((p,j)=>{html+='<p style="margin:8px 0;line-height:1.65">'+(j+1)+'. '+p+'</p>'});html+='</div></details>'});
  v.innerHTML=html;
 }
 function downloadFile(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
