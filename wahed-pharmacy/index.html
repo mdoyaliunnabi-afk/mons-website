@@ -982,6 +982,7 @@ async function lookupBarcode(value,targetId="pbar"){
  if(!code)return;
  if(status)status.textContent="Barcode দিয়ে ওষুধের নাম ও কোম্পানির তথ্য খোঁজা হচ্ছে…";
  const set=(id,val)=>{const el=$(id);if(el&&val&&!String(el.value||"").trim())el.value=val};
+ const setImage=url=>{if(!url)return;const el=$("pimageurl"),preview=$("pimagepreview");if(el)el.value=url;if(preview){preview.src=url;preview.style.display="block"} };
  try{
   // General UPC/EAN/GTIN catalogue. Free tier has a daily request limit.
   try{
@@ -989,6 +990,7 @@ async function lookupBarcode(value,targetId="pbar"){
    if(res.ok){
     const data=await res.json(),item=data.items?.[0];
     if(item){
+     setImage(item.images?.[0]||item.image||"");
      set("pn",item.title);set("pc",item.brand||item.manufacturer||item.brand_name||item.company||item.manufacturer_name||item.brand_owner);set("pct",item.category);set("pg",item.description);
      set("psku","WH-"+code);
      if(status)status.textContent="Barcode থেকে নাম পাওয়া গেছে। ডাটাবেজে কোম্পানির নাম না থাকলে হাতে লিখুন; ছবি Camera দিয়ে তুলুন।";
@@ -1002,6 +1004,7 @@ async function lookupBarcode(value,targetId="pbar"){
     if(!res.ok)continue;
     const data=await res.json(),p=data.product;
     if(data.status===1&&p?.product_name){
+     setImage(p.image_front_url||p.image_url||"");
      set("pn",p.product_name);set("pc",String(p.brands||"").split(",")[0].trim());
      set("pg",(p.ingredients_text_en||p.ingredients_text||"").slice(0,180));
      const cats=String(p.categories||"").split(",").map(x=>x.trim()).filter(Boolean);
