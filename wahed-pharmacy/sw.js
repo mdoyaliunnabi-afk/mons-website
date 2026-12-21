@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v192-cloud-status-labels";
+const CACHE="wahed-pos-v193-seller-list-refresh";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
