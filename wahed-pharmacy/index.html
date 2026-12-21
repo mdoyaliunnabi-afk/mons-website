@@ -1392,7 +1392,7 @@ async function editSellerAccount(id){
 async function saveSellerAccountEdit(id){
  const name=$("sellerEditName")?.value.trim(),email=$("sellerEditEmail")?.value.trim(),phone=$("sellerEditPhone")?.value.trim()||"",password=$("sellerEditPassword")?.value||"",status=$("sellerEditStatus"),btn=$("saveSellerAccountBtn");
  if(!name){if(status)status.textContent="Seller-এর নাম লিখুন।";return}
- if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){if(status)status.textContent="সঠিক Email লিখুন।";return}
+ if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){if(status)status.textContent="সঠিক Email লিখুন।";return}
  if(password&&password.length<6){if(status)status.textContent="Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return}
  if(!navigator.onLine){if(status)status.textContent="Internet সংযোগ প্রয়োজন।";return}
  if(btn){btn.disabled=true;btn.textContent="Saving…"}
