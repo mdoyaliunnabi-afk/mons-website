@@ -100,44 +100,56 @@ const yearNode=$("year");if(yearNode)yearNode.textContent=new Date().getFullYear
 load();
 </script>
 <script>
-/* Stable sticky navigation and preserve horizontal menu position between pages. */
+/* Wahed Pharmacy: stable navigation, active-page highlight and remembered menu position. */
 (function(){
- const nav=document.querySelector('.site-nav');
- const bar=nav&&nav.querySelector('.nav-inner');
- if(!nav||!bar)return;
- const key='wahedNavScrollLeft';
- nav.style.position='sticky';
- nav.style.top='0';
- nav.style.zIndex='1000';
- function restore(){
-   try{
-     const saved=sessionStorage.getItem(key);
-     if(saved!==null) bar.scrollLeft=Number(saved)||0;
-   }catch(e){}
- }
- function save(){
-   try{sessionStorage.setItem(key,String(bar.scrollLeft));}catch(e){}
- }
- restore();
- window.addEventListener('pageshow',restore);
- bar.addEventListener('scroll',save,{passive:true});
- bar.querySelectorAll('a[href]').forEach(function(link){
-   link.addEventListener('click',save,{passive:true});
- });
- window.addEventListener('pagehide',save);
-})();</script>
+  var nav=document.querySelector('.site-nav');
+  var bar=nav&&nav.querySelector('.nav-inner');
+  if(!nav||!bar)return;
+  var key='wahedNavScrollLeft';
+  nav.style.position='sticky';
+  nav.style.top='0';
+  nav.style.zIndex='1000';
+  bar.style.overflowX='auto';
+  bar.style.overflowY='hidden';
+  bar.style.webkitOverflowScrolling='touch';
+  var current=location.pathname.split('/').pop()||'wahed-store.html';
+  var links=Array.prototype.slice.call(bar.querySelectorAll('a[href]'));
+  links.forEach(function(a){
+    var target=(a.getAttribute('href')||'').split(/[?#]/)[0].split('/').pop();
+    if(target===current){a.setAttribute('aria-current','page');}
+    else if(a.getAttribute('aria-current')==='page'){a.removeAttribute('aria-current');}
+  });
+  function restore(){
+    try{
+      var active=bar.querySelector('a[aria-current="page"]');
+      var saved=sessionStorage.getItem(key);
+      if(active){
+        var left=active.offsetLeft-(bar.clientWidth-active.offsetWidth)/2;
+        bar.scrollLeft=Math.max(0,Math.min(left,bar.scrollWidth-bar.clientWidth));
+      }else if(saved!==null){bar.scrollLeft=Number(saved)||0;}
+    }catch(e){}
+  }
+  function save(){try{sessionStorage.setItem(key,String(bar.scrollLeft));}catch(e){}}
+  requestAnimationFrame(restore);
+  window.addEventListener('pageshow',function(){requestAnimationFrame(restore);});
+  bar.addEventListener('scroll',save,{passive:true});
+  links.forEach(function(a){a.addEventListener('click',save,{passive:true});});
+  window.addEventListener('pagehide',save);
+})();
+</script>
 <script>
 </script>
 <script>
-/* One-step Back navigation: any inner page returns directly to Home. */
+/* Android/browser Back from every inner page goes straight to Home. */
 (function(){
-  var home = new URL('wahed-store.html', document.baseURI).href;
-  var handled = false;
-  try { window.history.pushState({wahedInnerPage:true}, '', window.location.href); } catch(e) {}
-  window.addEventListener('popstate', function(){
-    if (handled) return;
-    handled = true;
-    window.location.replace(home);
+  var home=new URL('wahed-store.html',document.baseURI).href;
+  var sentHome=false;
+  try{history.pushState({wahedInnerPage:true},'',location.href);}catch(e){}
+  window.addEventListener('popstate',function(){
+    if(sentHome)return;
+    sentHome=true;
+    location.replace(home);
   });
 })();
-</script></body></html>
+</script>
+</body></html>
