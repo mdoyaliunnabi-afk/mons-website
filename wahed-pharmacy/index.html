@@ -3815,4 +3815,37 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
   html body>header>#bottomTools>button svg{width:13px!important;height:13px!important;flex-basis:13px!important}
 }
 </style>
+<script id="wahed-desktop-nav-relocate-v1">
+(function(){
+  function setup(){
+    var nav=document.getElementById("bottomTools");
+    var header=document.querySelector("body>header");
+    var app=document.getElementById("app");
+    if(!nav||!header||!app)return;
+    if(!nav.__wahedHomeMarker){
+      var marker=document.createComment("wahed-bottom-tools-original-position");
+      nav.parentNode.insertBefore(marker,nav);
+      nav.__wahedHomeMarker=marker;
+    }
+    var home=nav.__wahedHomeMarker;
+    function place(){
+      if(window.matchMedia("(min-width: 768px)").matches){
+        if(nav.parentNode!==header){
+          var actions=header.lastElementChild;
+          header.insertBefore(nav,actions||null);
+        }
+      }else if(home&&home.parentNode&&nav.parentNode!==home.parentNode){
+        home.parentNode.insertBefore(nav,home.nextSibling);
+      }
+    }
+    place();
+    if(!window.__wahedDesktopNavResizeBound){
+      window.addEventListener("resize",place,{passive:true});
+      window.__wahedDesktopNavResizeBound=true;
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup,{once:true});
+  else setup();
+})();
+</script>
 </body></html>
