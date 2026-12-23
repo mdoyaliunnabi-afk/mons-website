@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v230-soft-colorful-retail";
+const CACHE="wahed-pos-v231-login-error-diagnostic";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
