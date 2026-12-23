@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v223-script-fix";
+const CACHE="wahed-pos-v224-login-script-repair";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
