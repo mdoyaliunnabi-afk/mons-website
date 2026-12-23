@@ -1384,26 +1384,7 @@ function showSaleReceipt(r){
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");
   if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'\n<style id="wahed-recent-sales-receipt-dark-contrast-v1">\n/* Recent Sales receipt action: keep the icon and label clearly visible in both themes. */\nhtml body.theme-dark #view .tablewrap button.wahed-view-receipt,\nhtml body.theme-dark #view .tablewrap button.secondary.wahed-view-receipt{\n  background:#263449!important;\n  color:#ffe08a!important;\n  border:1px solid #8295ad!important;\n}\nhtml body.theme-dark #view .tablewrap button.wahed-view-receipt svg,\nhtml body.theme-dark #view .tablewrap button.wahed-view-receipt svg path{\n  fill:none!important;\n  stroke:#ffe08a!important;\n  stroke-width:2!important;\n}\nhtml body.theme-light #view .tablewrap button.wahed-view-receipt svg,\nhtml body.theme-light #view .tablewrap button.wahed-view-receipt svg path{\n  fill:none!important;\n  stroke:#172033!important;\n}\n</style>\n\n<style id="wahed-recent-sales-receipt-borderless-v1">\n/* Remove the dark outline around the receipt action; keep a clear standalone icon. */\nhtml body.theme-dark #view .tablewrap button.wahed-view-receipt,\nhtml body.theme-dark #view .tablewrap button.secondary.wahed-view-receipt{\n  border:0!important;\n  outline:0!important;\n  box-shadow:none!important;\n  background:transparent!important;\n  color:#ffe08a!important;\n}\nhtml body.theme-dark #view .tablewrap button.wahed-view-receipt:focus,\nhtml body.theme-dark #view .tablewrap button.wahed-view-receipt:focus-visible{\n  outline:0!important;\n  box-shadow:none!important;\n}\nhtml body.theme-dark #view .tablewrap button.wahed-view-receipt svg,\nhtml body.theme-dark #view .tablewrap button.wahed-view-receipt svg path{\n  fill:none!important;stroke:#ffe08a!important;stroke-width:2!important;\n}\n</style>\n
-<style id="wahed-receipt-borderless-final-fix">
-/* Final override: default app theme is dark; do not depend on theme-dark class being present. */
-body:not(.theme-light) #view .tablewrap button.wahed-view-receipt,
-body:not(.theme-light) #view .tablewrap button.secondary.wahed-view-receipt,
-body:not(.theme-light) #view .tablewrap button.wahed-view-receipt:hover,
-body:not(.theme-light) #view .tablewrap button.wahed-view-receipt:focus,
-body:not(.theme-light) #view .tablewrap button.wahed-view-receipt:focus-visible,
-body:not(.theme-light) #view .tablewrap button.wahed-view-receipt:active {
-  appearance:none!important;-webkit-appearance:none!important;
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-  color:#f5d27a!important;border:0!important;border-width:0!important;border-color:transparent!important;
-  outline:0!important;box-shadow:none!important;-webkit-box-shadow:none!important;
-}
-body:not(.theme-light) #view .tablewrap button.wahed-view-receipt::before,
-body:not(.theme-light) #view .tablewrap button.wahed-view-receipt::after {display:none!important;content:none!important;border:0!important;box-shadow:none!important}
-body:not(.theme-light) #view .tablewrap button.wahed-view-receipt svg,
-body:not(.theme-light) #view .tablewrap button.wahed-view-receipt svg path {stroke:#f5d27a!important;fill:none!important}
-</style>
-</body></html>';
+  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'</body></html>';
   w.document.open();w.document.write(html);w.document.close();w.focus();
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
  };
@@ -4160,5 +4141,18 @@ html body.theme-light .app-menu small{
   color:#55516f!important;font-weight:650!important;
 }
 
+</style>
+<style id="wahed-receipt-borderless-final-fix">
+/* Borderless receipt action in the app's default dark theme. */
+body:not(.theme-light) #view .tablewrap button.wahed-view-receipt,
+body:not(.theme-light) #view .tablewrap button.secondary.wahed-view-receipt,
+body:not(.theme-light) #view .tablewrap button.wahed-view-receipt:hover,
+body:not(.theme-light) #view .tablewrap button.wahed-view-receipt:focus,
+body:not(.theme-light) #view .tablewrap button.wahed-view-receipt:focus-visible,
+body:not(.theme-light) #view .tablewrap button.wahed-view-receipt:active{appearance:none!important;background:transparent!important;background-image:none!important;color:#f5d27a!important;border:0!important;border-color:transparent!important;outline:0!important;box-shadow:none!important;-webkit-box-shadow:none!important}
+body:not(.theme-light) #view .tablewrap button.wahed-view-receipt::before,
+body:not(.theme-light) #view .tablewrap button.wahed-view-receipt::after{display:none!important;content:none!important}
+body:not(.theme-light) #view .tablewrap button.wahed-view-receipt svg,
+body:not(.theme-light) #view .tablewrap button.wahed-view-receipt svg path{stroke:#f5d27a!important;fill:none!important}
 </style>
 </body></html>
