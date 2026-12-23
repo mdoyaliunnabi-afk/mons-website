@@ -2019,6 +2019,11 @@ function editAccountPage(v){
 }
 function guidelinePage(v){
  const sections=[
+  ["🧭 App Navigation",[
+   "মোবাইলে নিচের Navigation Bar থেকে Dashboard, Sales, Customers ও Products খুলুন। অন্য কাজের জন্য Header-এর তিন-লাইন Menu অথবা Settings ব্যবহার করুন।",
+   "ল্যাপটপ/ডেস্কটপে Header-এর Icon ও Menu ব্যবহার করুন। Header-এর Cloud Status দেখে Sync অবস্থা বুঝুন; Cart আইকন থেকে চলতি Sale Cart খুলুন।",
+   "এক পেজ থেকে আগের পেজে ফিরতে অ্যাপের Back ব্যবহার করুন।"
+  ]],
   ["🔐 Login ও Account",[
    "Email ও Password দিয়ে Login করুন। নতুন Seller account খুলে Email OTP verify করলে Owner-এর অনুমোদন প্রয়োজন।",
    "Profile ছবিতে চাপ দিয়ে Account / Profile খুলুন। Edit Account থেকে নাম, ফোন, ছবি ও প্রয়োজনীয় তথ্য পরিবর্তন করুন।"
@@ -2058,12 +2063,12 @@ function guidelinePage(v){
   ]],
   ["⚙️ Settings",[
    "Settings-এর আইকন থেকে Store & Account, Backup & Restore, Cloud Backup, Delete Records, Seller Management, User Guide ও Reports খুলুন। প্রতিটি অপশন আলাদা পেজে খুলবে।",
-   "Owner Seller account-এর তথ্য Edit, ছবি পরিবর্তন এবং access চালু/বন্ধ করতে পারবেন। Seller-এর Request-ও এখানে দেখা যাবে।"
+   "Owner Settings থেকে Seller Management ও Seller Requests খুলে Seller-এর Access এবং Request পর্যালোচনা করতে পারবেন। Seller-এর Edit/Save বা ছবি পরিবর্তন সফল হয়েছে কি না Save-এর পর যাচাই করুন।"
   ]],
   ["☁️ Sync ও Backup",[
-   "Internet চালু রেখে Cloud Sync-এর Status দেখুন এবং প্রয়োজন হলে Sync Now চাপুন।",
-   "Backup & Restore থেকে JSON Backup বা CSV হিসাব ডাউনলোড করুন। JSON Restore শুধু এই ডিভাইসের Offline Cache-এ কাজ করে; Cloud Database বদলায় না।",
-   "Owner Cloud Backup থেকে সর্বশেষ Server Backup ডাউনলোড করতে পারবেন।"
+   "Cloud Status-এ Sync অবস্থা দেখুন। Internet সংযোগ ঠিক রেখে প্রয়োজন হলে Sync Now চাপুন; একাধিক Device-এ কাজের আগে Sync সম্পন্ন হয়েছে কি না যাচাই করুন।",
+   "Backup & Restore থেকে JSON Backup বা CSV হিসাব ডাউনলোড করুন। JSON Backup এই ডিভাইসে লোড থাকা রেকর্ড Export করে; JSON Restore শুধু এই ডিভাইসের Offline Cache-এ লোড হয়, Cloud Database বদলায় না।",
+   "Owner Cloud Backup থেকে সর্বশেষ Server Backup ডাউনলোড করতে পারবেন—শুধু Backup তৈরি হয়ে থাকলে। Backup Status-এ তারিখ ও রেকর্ড সংখ্যা যাচাই করুন।"
   ]],
   ["📱 ব্যবহার ও দৈনিক যাচাই",[
    "মোবাইলে পেজের ভিতরে Back ব্যবহার করে আগের পেজে ফিরুন। Header স্থির থাকবে; নিচের অংশ Scroll করুন।",
