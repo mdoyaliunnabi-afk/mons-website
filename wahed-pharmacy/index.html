@@ -1983,12 +1983,27 @@ function openSettingsSection(key){if(key==='logout'){logoutApp();return}selected
 function settingsDetailPage(v){
  const temp=document.createElement('div');settingsContentPage(temp);
  const panels=Array.from(temp.querySelectorAll(':scope > .panel'));
- const ownerIndexes={store:1,backup:2,cloud:3,delete:4,sellers:5,guide:6,reports:7};
- const sellerIndexes={store:1,backup:2,guide:4,reports:5};
- const idx=(userRole==='owner'?ownerIndexes:sellerIndexes)[selectedSettingsSection];
  const titles={store:'🏪 Store & Account',backup:'💾 Backup & Restore',cloud:'☁️ Cloud Backup',delete:'🗑️ Delete Records',sellers:'🛡️ Seller Management',guide:'📘 User Guide',reports:'📊 Reports & App'};
+ const panelFor=(key)=>{
+  const match={
+   store:p=>/Store & Account/.test(p.querySelector('h3')?.textContent||''),
+   backup:p=>/Backup & Restore/.test(p.querySelector('h3')?.textContent||''),
+   cloud:p=>/Automatic Cloud Backup/.test(p.querySelector('h3')?.textContent||''),
+   sellers:p=>/Seller Management/.test(p.querySelector('h3')?.textContent||''),
+   guide:p=>/User Guide/.test(p.querySelector('h3')?.textContent||''),
+   reports:p=>/Reports & App/.test(p.querySelector('h3')?.textContent||'')
+  }[key];
+  if(match)return panels.find(match)||null;
+  if(key==='delete'&&userRole==='owner'){
+   const p=document.createElement('div');p.className='panel';
+   p.innerHTML='<p class="muted">নিচের তালিকা থেকে প্রয়োজনীয় রেকর্ডের পেজ খুলুন। প্রতিটি Delete করার আগে রেকর্ড ও প্রভাব যাচাই করুন। স্থায়ী Delete Undo করা যায় না।</p><div class="actions"><button type="button" class="secondary" onclick="go(\'Products\')">💊 Products</button><button type="button" class="secondary" onclick="go(\'Recent Sales\')">🧾 Sales</button><button type="button" class="secondary" onclick="go(\'Customers\')">👥 Customers</button><button type="button" class="secondary" onclick="go(\'Purchase History\')">📦 Purchase History</button><button type="button" class="secondary" onclick="go(\'Stock & Expiry\')">📋 Stock & Expiry</button><button type="button" class="secondary" onclick="go(\'Expenses\')">💸 Expenses</button><button type="button" class="secondary" onclick="go(\'Seller Activity\')">🛡️ Seller Activity</button></div>';
+   return p;
+  }
+  return null;
+ };
  v.innerHTML='<div class="wahed-settings-detail-head"><button type="button" class="secondary" onclick="go(&quot;Settings&quot;)">←</button><h2>'+(titles[selectedSettingsSection]||'Settings')+'</h2></div>';
- if(Number.isInteger(idx)&&panels[idx])v.appendChild(panels[idx]);else v.insertAdjacentHTML('beforeend','<div class="panel">এই অপশনটি পাওয়া যায়নি।</div>');
+ const selected=panelFor(selectedSettingsSection);
+ if(selected)v.appendChild(selected);else v.insertAdjacentHTML('beforeend','<div class="panel">এই অপশনটি পাওয়া যায়নি।</div>');
  if(selectedSettingsSection==='sellers'&&userRole==='owner'){refreshStaff();refreshStaffRequests()}
  if(selectedSettingsSection==='cloud'&&userRole==='owner')refreshCloudBackupStatus();
 }
