@@ -1218,6 +1218,32 @@ html body>header #menuToggle,html body>header #headerCloudButton,html body>heade
 html body>header #appMenu{max-height:calc(100dvh - 90px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
 html body>header #appMenu button{user-select:none!important;-webkit-user-select:none!important}
 </style>
+
+<style id="wahed-laptop-menu-overlay-v216">
+/* Laptop: the opened menu must float above the navigation icons, not flow beneath them. */
+@media screen and (min-width:801px){
+  html body>header{position:relative!important;z-index:2147483000!important;overflow:visible!important;isolation:isolate!important}
+  html body>header #appMenu,
+  html body #appMenu{
+    position:fixed!important;
+    top:72px!important;
+    right:18px!important;
+    left:auto!important;
+    bottom:auto!important;
+    z-index:2147483647!important;
+    width:min(320px,calc(100vw - 36px))!important;
+    max-width:calc(100vw - 36px)!important;
+    max-height:calc(100dvh - 88px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    margin:0!important;
+    transform:none!important;
+    box-sizing:border-box!important;
+  }
+  html body #appMenu:not(.hidden){display:block!important}
+  html body #appMenu.hidden{display:none!important}
+}
+</style>
 </body></html>');
 w.document.close();w.focus();setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper"),h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},700);
  };
