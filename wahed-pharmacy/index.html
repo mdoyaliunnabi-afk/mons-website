@@ -3392,11 +3392,12 @@ html body #app.wrap{margin-top:calc(104px + env(safe-area-inset-top))!important}
 /* Keep the Wahed Pharmacy brand header visible on both login and app screens. */
 html body>header{display:flex!important;visibility:visible!important;opacity:1!important}
 body.auth-ready>header{display:flex!important;visibility:visible!important}
+/* Keep all header controls visible after login; desktop navigation is moved here by the responsive script. */
 body.auth-ready>header #headerProfilePhoto,
 body.auth-ready>header #headerProfileName,
 body.auth-ready>header #headerCloudButton,
 body.auth-ready>header #headerCartButton,
-body.auth-ready>header #menuToggle{display:none!important}
+body.auth-ready>header #menuToggle{display:flex!important;visibility:visible!important;opacity:1!important}
 body.auth-ready #auth:not(.hidden){margin-top:calc(28px + env(safe-area-inset-top))!important}
 body:not(.auth-ready) #app.wrap{margin-top:calc(104px + env(safe-area-inset-top))!important}
 </style>
