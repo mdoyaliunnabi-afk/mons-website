@@ -2962,7 +2962,8 @@ html body:not(.theme-light) #view .tablewrap tbody tr td:nth-child(3) .product-d
 @media(min-width:900px){#bottomTools{position:fixed!important;left:16px!important;right:auto!important;top:84px!important;bottom:16px!important;width:164px!important;max-width:164px!important;height:auto!important;margin:0!important;z-index:2147483000!important;transform:none!important}body>#bottomTools{display:grid!important}}
 </style>
 <script id="wahed-nav-move-to-viewport-v175">
-(function(){function place(){var nav=document.getElementById('bottomTools');if(nav&&nav.parentElement!==document.body)document.body.appendChild(nav)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();new MutationObserver(place).observe(document.documentElement,{childList:true,subtree:true});})();
+/* Removed obsolete script that forcibly moved #bottomTools to body.
+   That script fought the desktop-header relocation and kept the icons away. */
 </script>
 
 <style id="wahed-nav-no-clipping-v176">
@@ -3815,7 +3816,7 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
   html body>header>#bottomTools>button svg{width:13px!important;height:13px!important;flex-basis:13px!important}
 }
 </style>
-<script id="wahed-desktop-nav-relocate-v1">
+<script id="wahed-desktop-nav-relocate-v2">
 (function(){
   function setup(){
     var nav=document.getElementById("bottomTools");
@@ -3829,7 +3830,9 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
     }
     var home=nav.__wahedHomeMarker;
     function place(){
-      if(window.matchMedia("(min-width: 768px)").matches){
+      var desktop=window.matchMedia("(min-width: 768px)").matches;
+      var loggedIn=!app.classList.contains("hidden");
+      if(desktop && loggedIn){
         if(nav.parentNode!==header){
           var actions=header.lastElementChild;
           header.insertBefore(nav,actions||null);
@@ -3843,9 +3846,43 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
       window.addEventListener("resize",place,{passive:true});
       window.__wahedDesktopNavResizeBound=true;
     }
+    if(!window.__wahedDesktopNavAuthObserver){
+      new MutationObserver(place).observe(app,{attributes:true,attributeFilter:["class"]});
+      window.__wahedDesktopNavAuthObserver=true;
+    }
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup,{once:true});
   else setup();
 })();
 </script>
+<style id="wahed-desktop-nav-final-v2">
+@media screen and (min-width:768px){
+  body>header{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:8px!important;overflow:visible!important}
+  body>header>#bottomTools{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    position:static!important;inset:auto!important;transform:none!important;
+    flex:1 1 auto!important;flex-flow:row nowrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:1px!important;min-width:0!important;
+    width:auto!important;height:44px!important;min-height:44px!important;max-height:none!important;
+    margin:0!important;padding:0 2px!important;overflow:visible!important;
+    background:transparent!important;border:0!important;box-shadow:none!important;
+  }
+  body>header>#bottomTools>button{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    flex:1 1 0!important;flex-flow:column nowrap!important;align-items:center!important;
+    justify-content:center!important;gap:2px!important;min-width:0!important;width:auto!important;
+    height:42px!important;min-height:42px!important;margin:0!important;padding:2px 0!important;
+    border:0!important;border-radius:0!important;background:transparent!important;
+    box-shadow:none!important;color:inherit!important;white-space:nowrap!important;overflow:visible!important;
+  }
+  body>header>#bottomTools>button:nth-child(n+10){display:none!important}
+  body>header>#bottomTools>button svg{display:block!important;width:16px!important;height:16px!important;flex:0 0 16px!important;stroke:currentColor!important;fill:none!important}
+  body>header>#bottomTools>button small{display:block!important;font-size:8px!important;line-height:9px!important;font-weight:700!important;color:inherit!important;white-space:nowrap!important}
+  body>#app .bottom-tools{display:none!important}
+}
+@media screen and (max-width:767px){
+  body>header>#bottomTools{display:none!important}
+  body>#app .bottom-tools{display:grid!important}
+}
+</style>
 </body></html>
