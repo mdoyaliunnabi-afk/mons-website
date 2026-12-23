@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v228-back-navigation-fix";
+const CACHE="wahed-pos-v229-monthly-pdf-archive";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
