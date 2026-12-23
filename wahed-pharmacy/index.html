@@ -3693,4 +3693,41 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
  setTimeout(place,350);setTimeout(place,1200);
 })();
 </script>
-</body></html>
+<style id="wahed-desktop-header-fix-v3">
+@media screen and (min-width:768px){
+ body>header{position:sticky!important;top:0!important;z-index:2147483000!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;min-height:70px!important;padding:7px 10px!important;overflow:visible!important;isolation:isolate!important}
+ body>header>div:first-child{flex:0 0 auto!important;min-width:130px!important}
+ body>header>#bottomTools{display:flex!important;position:static!important;inset:auto!important;transform:none!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0 3px!important;align-items:center!important;justify-content:space-around!important;gap:1px!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:10!important}
+ body>header>#bottomTools>button{display:flex!important;position:static!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important;width:auto!important;height:48px!important;min-height:48px!important;padding:2px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:inherit!important;box-shadow:none!important;font-size:10px!important;white-space:nowrap!important}
+ body>header>#bottomTools>button:hover,body>header>#bottomTools>button.active,body>header>#bottomTools>button:focus{background:transparent!important;border:0!important;box-shadow:none!important}
+ body>header>#bottomTools>button .bottom-nav-icon,body>header>#bottomTools>button svg{display:flex!important;width:20px!important;height:20px!important;flex:0 0 20px!important;stroke:currentColor!important;fill:none!important}
+ body>header>#bottomTools>button small{display:block!important;font-size:9px!important;line-height:10px!important;color:inherit!important;font-weight:700!important}
+ body>#app .bottom-tools{display:none!important}
+ body>#app{padding-bottom:20px!important}
+ body>header #appMenu{position:fixed!important;top:76px!important;right:12px!important;left:auto!important;z-index:2147483647!important;max-height:calc(100dvh - 90px)!important;overflow-y:auto!important;width:min(340px,calc(100vw - 24px))!important}
+ body>header #appMenu:not(.hidden){display:block!important}
+ body>header #appMenu.hidden{display:none!important}
+}
+@media screen and (min-width:768px) and (max-width:1100px){
+ body>header{gap:4px!important;padding-left:6px!important;padding-right:6px!important}
+ body>header>div:first-child{min-width:112px!important}
+ body>header>#bottomTools>button small{font-size:8px!important}
+}
+</style><script id="wahed-desktop-header-move-v3">
+(function(){
+ function moveTools(){
+  if(!window.matchMedia('(min-width:768px)').matches)return;
+  const h=document.querySelector('body>header'),t=document.getElementById('bottomTools');
+  if(!h||!t)return;
+  if(t.parentElement!==h){
+   const right=h.lastElementChild;
+   h.insertBefore(t,right||null);
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveTools);
+ else moveTools();
+ window.addEventListener('load',moveTools);
+ window.addEventListener('resize',moveTools);
+ setTimeout(moveTools,300);setTimeout(moveTools,1000);setTimeout(moveTools,2500);
+})();
+</script></body></html>
