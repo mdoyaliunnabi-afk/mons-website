@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v236-pastel-color-theme";
+const CACHE="wahed-pos-v237-dark-mode-contrast-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
