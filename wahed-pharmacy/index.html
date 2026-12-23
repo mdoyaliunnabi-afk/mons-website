@@ -3855,11 +3855,11 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
   else setup();
 })();
 </script>
-<style id="wahed-desktop-nav-final-v2">
+<style id="wahed-desktop-nav-final-v3">
 @media screen and (min-width:768px){
-  body>header{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:8px!important;overflow:visible!important}
-  body>header>#bottomTools{
-    display:flex!important;visibility:visible!important;opacity:1!important;
+  html body>header{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:7px!important;overflow:visible!important}
+  html body>header>#bottomTools{
+    display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
     position:static!important;inset:auto!important;transform:none!important;
     flex:1 1 auto!important;flex-flow:row nowrap!important;align-items:center!important;
     justify-content:space-between!important;gap:1px!important;min-width:0!important;
@@ -3867,22 +3867,22 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
     margin:0!important;padding:0 2px!important;overflow:visible!important;
     background:transparent!important;border:0!important;box-shadow:none!important;
   }
-  body>header>#bottomTools>button{
-    display:flex!important;visibility:visible!important;opacity:1!important;
+  html body>header>#bottomTools>button{
+    display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
     flex:1 1 0!important;flex-flow:column nowrap!important;align-items:center!important;
     justify-content:center!important;gap:2px!important;min-width:0!important;width:auto!important;
     height:42px!important;min-height:42px!important;margin:0!important;padding:2px 0!important;
     border:0!important;border-radius:0!important;background:transparent!important;
     box-shadow:none!important;color:inherit!important;white-space:nowrap!important;overflow:visible!important;
   }
-  body>header>#bottomTools>button:nth-child(n+10){display:none!important}
-  body>header>#bottomTools>button svg{display:block!important;width:16px!important;height:16px!important;flex:0 0 16px!important;stroke:currentColor!important;fill:none!important}
-  body>header>#bottomTools>button small{display:block!important;font-size:8px!important;line-height:9px!important;font-weight:700!important;color:inherit!important;white-space:nowrap!important}
-  body>#app .bottom-tools{display:none!important}
+  html body>header>#bottomTools>button:nth-child(n+10){display:none!important}
+  html body>header>#bottomTools>button svg{display:block!important;width:16px!important;height:16px!important;flex:0 0 16px!important;stroke:currentColor!important;fill:none!important}
+  html body>header>#bottomTools>button small{display:block!important;font-size:8px!important;line-height:9px!important;font-weight:700!important;color:inherit!important;white-space:nowrap!important}
+  html body>#app .bottom-tools{display:none!important}
 }
 @media screen and (max-width:767px){
-  body>header>#bottomTools{display:none!important}
-  body>#app .bottom-tools{display:grid!important}
+  html body>header>#bottomTools{display:none!important}
+  html body>#app .bottom-tools{display:grid!important}
 }
 </style>
 </body></html>
