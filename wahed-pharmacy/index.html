@@ -3793,5 +3793,25 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
   html body>header>#bottomTools>button small{font-size:7px!important}
   html body>header>#bottomTools>button svg{width:14px!important;height:14px!important;flex-basis:14px!important}
 }
+
+/* FINAL DESKTOP FIX: remove the old bottom shortcut bar; preserve phone navigation. */
+@media screen and (min-width:900px){
+  html body #bottomTools,
+  html body>#bottomTools,
+  html body>header>#bottomTools,
+  html body #app .bottom-tools,
+  html body>header .bottom-tools{
+    display:none!important;
+    visibility:hidden!important;
+    opacity:0!important;
+    pointer-events:none!important;
+    width:0!important;
+    height:0!important;
+    min-height:0!important;
+    max-height:0!important;
+    overflow:hidden!important;
+  }
+  html body #app{padding-bottom:0!important}
+}
 </style>
 </body></html>
