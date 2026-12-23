@@ -1384,7 +1384,64 @@ function showSaleReceipt(r){
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");
   if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'</body></html>';
+  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'
+<style id="wahed-soft-colorful-retail-v1">
+/* Soft colorful retail palette. Keep the existing Light/Dark theme switch intact. */
+body.theme-light{
+  --g:#4f83c5;--g2:#69a99a;--accent:#e6a86b;--bg:#f6f9fd;
+  --ink:#26364b;--muted:#61738a;--line:#e1e9f2;--mint:#75b7a7;
+  color:#26364b!important;
+  background:linear-gradient(145deg,#f7faff 0%,#f8fbfa 52%,#fff9f2 100%)!important;
+}
+body.theme-light header{
+  background:linear-gradient(105deg,#e5effb 0%,#e7f4f0 58%,#fff1e3 100%)!important;
+  color:#26364b!important;border-bottom:1px solid #dce7f1!important;
+  box-shadow:0 4px 18px #8da8c51c!important;
+}
+body.theme-light header strong,body.theme-light header button,
+body.theme-light header #headerCloudStatus,body.theme-light header #headerCartButton,
+body.theme-light header #menuToggle{color:#26364b!important}
+body.theme-light .panel,body.theme-light .stat,body.theme-light .auth,
+body.theme-light details.panel,body.theme-light #settingsMenu{
+  background:#fff!important;color:#26364b!important;border:1px solid #e2eaf3!important;
+  box-shadow:0 3px 12px #8ba4bd12!important;
+}
+body.theme-light .stat:nth-child(4n+1){border-top:3px solid #8eb6e5!important;background:linear-gradient(145deg,#fff,#f0f6ff)!important}
+body.theme-light .stat:nth-child(4n+2){border-top:3px solid #91cbbb!important;background:linear-gradient(145deg,#fff,#eff9f5)!important}
+body.theme-light .stat:nth-child(4n+3){border-top:3px solid #efc18e!important;background:linear-gradient(145deg,#fff,#fff7ed)!important}
+body.theme-light .stat:nth-child(4n){border-top:3px solid #c2afe3!important;background:linear-gradient(145deg,#fff,#f7f3fd)!important}
+body.theme-light button,body.theme-light .btn{
+  background:#e8f0fb!important;color:#294a70!important;border:1px solid #d7e4f3!important;
+  box-shadow:none!important;
+}
+body.theme-light button.secondary{background:#edf6f2!important;color:#285b4e!important;border-color:#d7ebe2!important}
+body.theme-light button.danger{background:#fff0ee!important;color:#9b3932!important;border-color:#f4d8d4!important}
+body.theme-light .nav button.active,body.theme-light #bottomTools button.active{
+  background:#e4effc!important;color:#315f96!important;border-color:#cbdff5!important;
+}
+body.theme-light input,body.theme-light select,body.theme-light textarea{
+  background:#fff!important;color:#26364b!important;border-color:#dce6f0!important;
+}
+body.theme-light h1,body.theme-light h2,body.theme-light h3,body.theme-light h4,
+body.theme-light strong,body.theme-light label,body.theme-light th{color:#26364b!important}
+body.theme-light .muted,body.theme-light small,body.theme-light .foot{color:#61738a!important}
+
+/* Dark mode remains available; use soft colored accents without washing out text. */
+body:not(.theme-light){
+  --g:#9bbbe5;--g2:#91cbbb;--accent:#efc18e;--mint:#91cbbb;
+}
+body:not(.theme-light) .stat:nth-child(4n+1){border-top:3px solid #8eb6e5!important}
+body:not(.theme-light) .stat:nth-child(4n+2){border-top:3px solid #91cbbb!important}
+body:not(.theme-light) .stat:nth-child(4n+3){border-top:3px solid #efc18e!important}
+body:not(.theme-light) .stat:nth-child(4n){border-top:3px solid #c2afe3!important}
+body:not(.theme-light) button.secondary{background:#263447!important;color:#d9e8fa!important;border-color:#40546d!important}
+body:not(.theme-light) button.danger{background:#452d30!important;color:#ffd9d5!important;border-color:#704347!important}
+body:not(.theme-light) input,body:not(.theme-light) select,body:not(.theme-light) textarea{
+  color:#f4f6fa!important;
+}
+</style>
+
+</body></html>';
   w.document.open();w.document.write(html);w.document.close();w.focus();
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
  };
