@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v235-force-fresh-login-page";
+const CACHE="wahed-pos-v236-pastel-color-theme";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
