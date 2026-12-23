@@ -3534,6 +3534,18 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
   #bottomTools{display:none!important}
 }
 </style>
+<style id="wahed-all-shortcuts-in-header-v218">
+/* Laptop: place every shortcut in the header, alongside the four utility controls. */
+@media screen and (min-width:900px){
+ body>header>#bottomTools{display:flex!important;visibility:visible!important;pointer-events:auto!important;position:static!important;inset:auto!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0 5px!important;align-items:center!important;justify-content:center!important;gap:2px!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:6!important}
+ body>header>#bottomTools>button{display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:auto!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;padding:3px 2px!important;margin:0!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#fff!important;box-shadow:none!important;font-size:10px!important;line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important}
+ body>header>#bottomTools>button:hover,body>header>#bottomTools>button:focus,body>header>#bottomTools>button:active{background:#ffffff20!important;border:0!important;box-shadow:none!important}
+ body>header>#bottomTools>button svg{display:block!important;width:18px!important;height:18px!important;flex:0 0 18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+ body>header>#bottomTools>button small{display:block!important;color:inherit!important;font-size:9px!important;line-height:10px!important;font-weight:750!important}
+ body>header #nav{display:none!important}
+}
+@media screen and (max-width:899px){body>header>#bottomTools{display:none!important}}
+</style>
 <script id="wahed-desktop-header-nav-script-v217">
 (function(){
  const desktop=window.matchMedia('(min-width: 900px)');
@@ -3552,6 +3564,27 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
  desktop.addEventListener?desktop.addEventListener('change',place):desktop.addListener(place);
  setTimeout(place,400);setTimeout(place,1400);
+})();
+</script>
+<script id="wahed-move-all-shortcuts-to-header-v218">
+(function(){
+ const desktop=window.matchMedia('(min-width:900px)');
+ let tools,placeholder;
+ function place(){
+  tools=document.getElementById('bottomTools');
+  const header=document.querySelector('body>header');
+  if(!tools||!header)return;
+  if(!placeholder&&tools.parentNode){placeholder=document.createComment('bottom-tools-original-location');tools.parentNode.insertBefore(placeholder,tools);}
+  if(desktop.matches){
+   const right=header.querySelector('#headerCloudButton')?.parentElement;
+   if(right&&tools.parentNode!==header)header.insertBefore(tools,right);
+  }else if(placeholder&&tools.parentNode!==placeholder.parentNode){
+   placeholder.parentNode.insertBefore(tools,placeholder.nextSibling);
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
+ desktop.addEventListener?desktop.addEventListener('change',place):desktop.addListener(place);
+ setTimeout(place,350);setTimeout(place,1200);
 })();
 </script>
 </body></html>
