@@ -1296,108 +1296,7 @@ function showSaleReceipt(r){
   const w=window.open("","_blank");
   if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
   const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'
-<style id="wahed-desktop-header-final-v223">
-/* Desktop-only navigation layout. Phone layout below 900px remains untouched. */
-@media screen and (min-width:900px){
-  html body>header{
-    position:sticky!important;top:0!important;z-index:2147483000!important;
-    display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
-    gap:9px!important;width:100%!important;min-width:0!important;
-    min-height:62px!important;padding:6px 12px!important;
-    overflow:visible!important;box-sizing:border-box!important;
-  }
-  html body>header>div:first-child{
-    display:flex!important;flex:0 0 auto!important;flex-flow:row nowrap!important;
-    align-items:center!important;gap:8px!important;min-width:0!important;
-    white-space:nowrap!important;
-  }
-  html body>header>div:first-child>div:first-child{
-    display:flex!important;flex:0 0 auto!important;flex-flow:column nowrap!important;
-    align-items:center!important;justify-content:center!important;gap:1px!important;
-    min-width:38px!important;
-  }
-  html body>header #headerProfilePhoto{
-    display:grid!important;width:34px!important;height:34px!important;
-    min-width:34px!important;min-height:34px!important;border:0!important;
-    border-radius:50%!important;box-shadow:none!important;
-  }
-  html body>header #headerProfileName{
-    display:block!important;max-width:76px!important;font-size:8px!important;
-    line-height:9px!important;text-align:center!important;white-space:nowrap!important;
-  }
-  html body>header>div:first-child>strong{
-    display:block!important;flex:0 0 auto!important;font-size:16px!important;
-    white-space:nowrap!important;
-  }
-  html body>header>#bottomTools{
-    display:flex!important;visibility:visible!important;opacity:1!important;
-    position:static!important;inset:auto!important;transform:none!important;
-    flex:1 1 auto!important;flex-flow:row nowrap!important;align-items:center!important;
-    justify-content:space-between!important;gap:2px!important;min-width:0!important;
-    width:auto!important;height:44px!important;min-height:0!important;
-    margin:0!important;padding:0 2px!important;overflow:visible!important;
-    background:transparent!important;border:0!important;box-shadow:none!important;
-  }
-  html body>header>#bottomTools>button{
-    display:flex!important;flex:1 1 0!important;flex-flow:column nowrap!important;
-    align-items:center!important;justify-content:center!important;gap:2px!important;
-    width:auto!important;min-width:0!important;height:40px!important;min-height:40px!important;
-    margin:0!important;padding:2px 1px!important;border:0!important;border-radius:0!important;
-    background:transparent!important;box-shadow:none!important;color:inherit!important;
-    white-space:nowrap!important;overflow:visible!important;font-size:10px!important;
-  }
-  html body>header>#bottomTools>button:nth-child(1){order:1}
-  html body>header>#bottomTools>button:nth-child(2){order:2}
-  html body>header>#bottomTools>button:nth-child(4){order:3}
-  html body>header>#bottomTools>button:nth-child(3){order:4}
-  html body>header>#bottomTools>button:nth-child(5){order:5}
-  html body>header>#bottomTools>button:nth-child(6){order:6}
-  html body>header>#bottomTools>button:nth-child(7){order:7}
-  html body>header>#bottomTools>button:nth-child(8){order:8}
-  html body>header>#bottomTools>button:nth-child(9){order:9}
-  html body>header>#bottomTools>button:nth-child(10){display:none!important}
-  html body>header>#bottomTools>button svg{
-    display:block!important;flex:0 0 17px!important;width:17px!important;height:17px!important;
-    max-width:17px!important;max-height:17px!important;fill:none!important;
-    stroke:currentColor!important;stroke-width:1.8!important;
-  }
-  html body>header>#bottomTools>button small{
-    display:block!important;font-size:8px!important;line-height:9px!important;
-    font-weight:700!important;white-space:nowrap!important;color:inherit!important;
-  }
-  html body>header>#bottomTools>button:hover,
-  html body>header>#bottomTools>button:focus,
-  html body>header>#bottomTools>button:active,
-  html body>header>#bottomTools>button.active{
-    background:transparent!important;border:0!important;box-shadow:none!important;
-  }
-  html body>header>div:last-child{
-    display:flex!important;flex:0 0 auto!important;align-items:center!important;
-    gap:5px!important;margin-left:auto!important;white-space:nowrap!important;
-  }
-  html body>header #headerCloudButton,
-  html body>header #headerCartButton,
-  html body>header #menuToggle{
-    display:flex!important;flex:0 0 auto!important;align-items:center!important;
-    justify-content:center!important;min-width:34px!important;width:38px!important;
-    height:40px!important;min-height:40px!important;padding:2px!important;
-    border:0!important;border-radius:0!important;background:transparent!important;
-    box-shadow:none!important;
-  }
-  html body>header #headerCloudStatus{font-size:7px!important;line-height:8px!important}
-  html body>#app .bottom-tools{display:none!important}
-  html body>#app{padding-bottom:20px!important}
-  html body>header #appMenu{z-index:2147483647!important}
-}
-/* Compact laptops */
-@media screen and (min-width:900px) and (max-width:1150px){
-  html body>header{gap:5px!important;padding-left:6px!important;padding-right:6px!important}
-  html body>header>div:first-child{gap:5px!important}
-  html body>header>div:first-child>strong{font-size:13px!important}
-  html body>header>#bottomTools>button small{font-size:7px!important}
-  html body>header>#bottomTools>button svg{width:14px!important;height:14px!important;flex-basis:14px!important}
-}
-</style>
+
 </body></html>';
   w.document.open();w.document.write(html);w.document.close();w.focus();
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
@@ -3872,4 +3771,106 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
 }
 </style>
 
+<style id="wahed-desktop-header-final-v223">
+/* Desktop-only navigation layout. Phone layout below 900px remains untouched. */
+@media screen and (min-width:900px){
+  html body>header{
+    position:sticky!important;top:0!important;z-index:2147483000!important;
+    display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+    gap:9px!important;width:100%!important;min-width:0!important;
+    min-height:62px!important;padding:6px 12px!important;
+    overflow:visible!important;box-sizing:border-box!important;
+  }
+  html body>header>div:first-child{
+    display:flex!important;flex:0 0 auto!important;flex-flow:row nowrap!important;
+    align-items:center!important;gap:8px!important;min-width:0!important;
+    white-space:nowrap!important;
+  }
+  html body>header>div:first-child>div:first-child{
+    display:flex!important;flex:0 0 auto!important;flex-flow:column nowrap!important;
+    align-items:center!important;justify-content:center!important;gap:1px!important;
+    min-width:38px!important;
+  }
+  html body>header #headerProfilePhoto{
+    display:grid!important;width:34px!important;height:34px!important;
+    min-width:34px!important;min-height:34px!important;border:0!important;
+    border-radius:50%!important;box-shadow:none!important;
+  }
+  html body>header #headerProfileName{
+    display:block!important;max-width:76px!important;font-size:8px!important;
+    line-height:9px!important;text-align:center!important;white-space:nowrap!important;
+  }
+  html body>header>div:first-child>strong{
+    display:block!important;flex:0 0 auto!important;font-size:16px!important;
+    white-space:nowrap!important;
+  }
+  html body>header>#bottomTools{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    position:static!important;inset:auto!important;transform:none!important;
+    flex:1 1 auto!important;flex-flow:row nowrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:2px!important;min-width:0!important;
+    width:auto!important;height:44px!important;min-height:0!important;
+    margin:0!important;padding:0 2px!important;overflow:visible!important;
+    background:transparent!important;border:0!important;box-shadow:none!important;
+  }
+  html body>header>#bottomTools>button{
+    display:flex!important;flex:1 1 0!important;flex-flow:column nowrap!important;
+    align-items:center!important;justify-content:center!important;gap:2px!important;
+    width:auto!important;min-width:0!important;height:40px!important;min-height:40px!important;
+    margin:0!important;padding:2px 1px!important;border:0!important;border-radius:0!important;
+    background:transparent!important;box-shadow:none!important;color:inherit!important;
+    white-space:nowrap!important;overflow:visible!important;font-size:10px!important;
+  }
+  html body>header>#bottomTools>button:nth-child(1){order:1}
+  html body>header>#bottomTools>button:nth-child(2){order:2}
+  html body>header>#bottomTools>button:nth-child(4){order:3}
+  html body>header>#bottomTools>button:nth-child(3){order:4}
+  html body>header>#bottomTools>button:nth-child(5){order:5}
+  html body>header>#bottomTools>button:nth-child(6){order:6}
+  html body>header>#bottomTools>button:nth-child(7){order:7}
+  html body>header>#bottomTools>button:nth-child(8){order:8}
+  html body>header>#bottomTools>button:nth-child(9){order:9}
+  html body>header>#bottomTools>button:nth-child(10){display:none!important}
+  html body>header>#bottomTools>button svg{
+    display:block!important;flex:0 0 17px!important;width:17px!important;height:17px!important;
+    max-width:17px!important;max-height:17px!important;fill:none!important;
+    stroke:currentColor!important;stroke-width:1.8!important;
+  }
+  html body>header>#bottomTools>button small{
+    display:block!important;font-size:8px!important;line-height:9px!important;
+    font-weight:700!important;white-space:nowrap!important;color:inherit!important;
+  }
+  html body>header>#bottomTools>button:hover,
+  html body>header>#bottomTools>button:focus,
+  html body>header>#bottomTools>button:active,
+  html body>header>#bottomTools>button.active{
+    background:transparent!important;border:0!important;box-shadow:none!important;
+  }
+  html body>header>div:last-child{
+    display:flex!important;flex:0 0 auto!important;align-items:center!important;
+    gap:5px!important;margin-left:auto!important;white-space:nowrap!important;
+  }
+  html body>header #headerCloudButton,
+  html body>header #headerCartButton,
+  html body>header #menuToggle{
+    display:flex!important;flex:0 0 auto!important;align-items:center!important;
+    justify-content:center!important;min-width:34px!important;width:38px!important;
+    height:40px!important;min-height:40px!important;padding:2px!important;
+    border:0!important;border-radius:0!important;background:transparent!important;
+    box-shadow:none!important;
+  }
+  html body>header #headerCloudStatus{font-size:7px!important;line-height:8px!important}
+  html body>#app .bottom-tools{display:none!important}
+  html body>#app{padding-bottom:20px!important}
+  html body>header #appMenu{z-index:2147483647!important}
+}
+/* Compact laptops */
+@media screen and (min-width:900px) and (max-width:1150px){
+  html body>header{gap:5px!important;padding-left:6px!important;padding-right:6px!important}
+  html body>header>div:first-child{gap:5px!important}
+  html body>header>div:first-child>strong{font-size:13px!important}
+  html body>header>#bottomTools>button small{font-size:7px!important}
+  html body>header>#bottomTools>button svg{width:14px!important;height:14px!important;flex-basis:14px!important}
+}
+</style>
 </body></html>
