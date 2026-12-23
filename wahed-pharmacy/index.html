@@ -1965,7 +1965,7 @@ async function rejectSellerRequest(id){
  const r=await db.from("pharmacy_staff_requests").update({status:"rejected",updated_at:new Date().toISOString()}).eq("id",id).eq("owner_id",tenantOwnerId);
  if(r.error){msg(r.error.message,true);return}await refreshStaffRequests();msg("Seller Request Reject করা হয়েছে।");
 }
-function deleteTestAccounts(){
+async function deleteTestAccounts(){
  if(userRole!=="owner"){msg("শুধু Owner এই কাজ করতে পারবেন।",true);return}
  if(!user||!navigator.onLine){msg("Delete করার জন্য Owner Login ও Internet প্রয়োজন।",true);return}
  const selected=[...document.querySelectorAll('input[name="deleteCategory"]:checked')].map(x=>x.value);
