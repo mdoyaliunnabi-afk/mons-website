@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v241-selectable-delete";
+const CACHE="wahed-pos-v242-remove-bulk-delete";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
