@@ -4074,5 +4074,64 @@ html body:not(.theme-light) .bottom-tools{background:#151e29!important;border-to
 html body:not(.theme-light) .bottom-tools button{background:transparent!important;color:#f8fafc!important}
 html body:not(.theme-light) .bottom-tools button.active{color:#f5d27a!important}
 
+
+/* Light mode menu readability: pale surfaces with dark, high-contrast labels */
+html body.theme-light #settingsMenu,
+html body.theme-light #appMenu,
+html body.theme-light .app-menu{
+  background:#ffffff!important;
+  color:#24233b!important;
+  border:1px solid #d8d4e8!important;
+  box-shadow:0 6px 20px #34305a18!important;
+}
+html body.theme-light #settingsMenu *,
+html body.theme-light #appMenu *,
+html body.theme-light .app-menu *{
+  color:#24233b!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+html body.theme-light #settingsMenu button,
+html body.theme-light #appMenu button,
+html body.theme-light .app-menu button{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  min-height:42px!important;
+  height:auto!important;
+  padding:9px 12px!important;
+  background:#f5f3ff!important;
+  color:#29264d!important;
+  border:1px solid #ded9f4!important;
+  border-radius:11px!important;
+  font-size:14px!important;
+  font-weight:750!important;
+  line-height:1.35!important;
+  text-align:left!important;
+  white-space:normal!important;
+  box-shadow:none!important;
+}
+html body.theme-light #settingsMenu button:hover,
+html body.theme-light #appMenu button:hover,
+html body.theme-light .app-menu button:hover{
+  background:#eae6ff!important;color:#29205f!important;
+}
+html body.theme-light #settingsMenu button.danger,
+html body.theme-light #appMenu button.danger,
+html body.theme-light .app-menu button.danger{
+  background:#fff0f0!important;color:#a32232!important;border-color:#f1cccc!important;
+}
+html body.theme-light #settingsMenu svg,
+html body.theme-light #appMenu svg,
+html body.theme-light .app-menu svg{
+  color:currentColor!important;stroke:currentColor!important;opacity:1!important;
+}
+html body.theme-light #settingsMenu small,
+html body.theme-light #appMenu small,
+html body.theme-light .app-menu small{
+  color:#55516f!important;font-weight:650!important;
+}
+
 </style>
 </body></html>
