@@ -3794,11 +3794,9 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
   html body>header>#bottomTools>button svg{width:14px!important;height:14px!important;flex-basis:14px!important}
 }
 
-/* FINAL DESKTOP FIX: remove the old bottom shortcut bar; preserve phone navigation. */
+/* FINAL DESKTOP FIX: hide only duplicate lower navigation; keep header shortcuts visible. */
 @media screen and (min-width:900px){
-  html body #bottomTools,
   html body>#bottomTools,
-  html body>header>#bottomTools,
   html body #app .bottom-tools,
   html body>header .bottom-tools{
     display:none!important;
@@ -3811,7 +3809,17 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
     max-height:0!important;
     overflow:hidden!important;
   }
-  html body #app{padding-bottom:0!important}
+  html body>header>#bottomTools{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+    width:auto!important;
+    height:44px!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
 }
 </style>
 </body></html>
