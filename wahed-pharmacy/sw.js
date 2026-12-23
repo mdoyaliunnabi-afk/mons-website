@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v233-login-timeout-fix";
+const CACHE="wahed-pos-v234-script-syntax-repair";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
