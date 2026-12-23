@@ -3440,8 +3440,9 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
 <style id="wahed-desktop-header-nav-v217">
 @media (min-width: 900px){
   body>header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:12px!important;padding:8px 16px!important;min-height:66px!important}
-  body>header>.nav{display:flex!important;visibility:visible!important;position:static!important;top:auto!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0 8px!important;gap:5px!important;overflow:visible!important;white-space:nowrap!important;background:transparent!important}
-  body>header>.nav button{flex:1 1 0!important;width:auto!important;min-width:0!important;height:42px!important;min-height:42px!important;padding:5px 4px!important;font-size:11px!important;line-height:1.05!important;white-space:nowrap!important;border-radius:9px!important}
+  body>header #nav.nav{display:grid!important;visibility:visible!important;position:static!important;top:auto!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0 6px!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:4px!important;overflow:visible!important;white-space:nowrap!important;background:transparent!important;z-index:5!important}
+  body>header #nav.nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;flex:1 1 0!important;width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;padding:3px 2px!important;font-size:10px!important;line-height:1.05!important;white-space:nowrap!important;border-radius:8px!important}
+  body>header #nav.nav button svg{width:18px!important;height:18px!important}
   body>header>div:last-of-type{flex:0 0 auto!important;gap:5px!important}
   body>header #headerCloudButton,body>header #headerCartButton,body>header #menuToggle{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;padding:4px!important}
   body>header #headerCloudStatus{font-size:8px!important}
