@@ -1234,6 +1234,33 @@ function showSaleReceipt(r){
   body>header #menuToggle svg{fill:none!important;stroke:currentColor!important}
 }
 </style>
+
+<style id="wahed-laptop-header-cleanup-v219">
+/* Laptop only: remove every shortcut row below the header and make the header controls borderless. */
+@media screen and (min-width:801px){
+  body>header{border:0!important;box-shadow:none!important}
+  body>header button,
+  body>header #nav.nav button{
+    border:0!important;outline:0!important;box-shadow:none!important;
+  }
+  body>header #headerProfilePhoto{
+    border:0!important;box-shadow:none!important;background:transparent!important;
+  }
+  body>header #headerCloudButton,
+  body>header #headerCartButton,
+  body>header #menuToggle,
+  body>header #nav.nav button{
+    background:transparent!important;
+  }
+  body>header #nav.nav button.active{background:rgba(255,255,255,.13)!important}
+  body>header #nav.nav button:hover,
+  body>header #headerCloudButton:hover,
+  body>header #headerCartButton:hover,
+  body>header #menuToggle:hover{background:rgba(255,255,255,.10)!important}
+  #bottomTools,
+  body>main#app #nav{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;overflow:hidden!important}
+}
+</style>
 </body></html>');w.document.close();w.focus();setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper"),h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},700);
  };
  $("receiptDownload").onclick=()=>{const w=window.open("","_blank");if(!w){msg("PDF তৈরি করতে browser popup অনুমতি দিন, তারপর আবার চাপুন।",true);return}w.document.open();w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wahed Pharmacy Receipt PDF</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;background:#fff;margin:18px}.receipt{width:100%;max-width:760px;margin:0 auto}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}@media print{body{margin:8mm}.receipt{max-width:none}}@page{size:A4;margin:10mm}</style></head><body><div class="receipt">'+receiptMarkup(r)+'</div><script>window.onload=function(){setTimeout(function(){window.print()},300)};<\\/script></body></html>');w.document.close();};
