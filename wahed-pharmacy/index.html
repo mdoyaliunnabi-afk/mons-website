@@ -1295,7 +1295,41 @@ function showSaleReceipt(r){
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");
   if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'</body></html>';
+  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'
+<script id="wahed-desktop-nav-relocate-v1">
+(function(){
+  function setup(){
+    var nav=document.getElementById("bottomTools");
+    var header=document.querySelector("body>header");
+    var app=document.getElementById("app");
+    if(!nav||!header||!app)return;
+    if(!nav.__wahedHomeMarker){
+      var marker=document.createComment("wahed-bottom-tools-original-position");
+      nav.parentNode.insertBefore(marker,nav);
+      nav.__wahedHomeMarker=marker;
+    }
+    var marker=nav.__wahedHomeMarker;
+    function place(){
+      if(window.matchMedia("(min-width: 900px)").matches){
+        if(nav.parentNode!==header){
+          var actions=header.lastElementChild;
+          header.insertBefore(nav,actions||null);
+        }
+      }else if(marker&&marker.parentNode&&nav.parentNode!==marker.parentNode){
+        marker.parentNode.insertBefore(nav,marker.nextSibling);
+      }
+    }
+    place();
+    if(!window.__wahedDesktopNavResizeBound){
+      window.addEventListener("resize",place,{passive:true});
+      window.__wahedDesktopNavResizeBound=true;
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup,{once:true});
+  else setup();
+})();
+</script>
+</body></html>';
   w.document.open();w.document.write(html);w.document.close();w.focus();
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
  };
@@ -3794,31 +3828,21 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
   html body>header>#bottomTools>button svg{width:14px!important;height:14px!important;flex-basis:14px!important}
 }
 
-/* FINAL DESKTOP FIX: hide only duplicate lower navigation; keep header shortcuts visible. */
+/* FINAL DESKTOP FIX: hide only the duplicate app bar; header bar stays visible. */
 @media screen and (min-width:900px){
   html body>#bottomTools,
-  html body #app .bottom-tools,
-  html body>header .bottom-tools{
+  html body #app .bottom-tools{
     display:none!important;
     visibility:hidden!important;
     opacity:0!important;
     pointer-events:none!important;
-    width:0!important;
-    height:0!important;
-    min-height:0!important;
-    max-height:0!important;
-    overflow:hidden!important;
+    width:0!important;height:0!important;min-height:0!important;
+    max-height:0!important;overflow:hidden!important;
   }
   html body>header>#bottomTools{
-    display:flex!important;
-    visibility:visible!important;
-    opacity:1!important;
-    pointer-events:auto!important;
-    width:auto!important;
-    height:44px!important;
-    min-height:0!important;
-    max-height:none!important;
-    overflow:visible!important;
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    pointer-events:auto!important;width:auto!important;height:44px!important;
+    min-height:0!important;max-height:none!important;overflow:visible!important;
   }
 }
 </style>
