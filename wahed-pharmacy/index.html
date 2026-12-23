@@ -869,6 +869,7 @@ async function load(){
   localStorage.setItem("wahed_cache",JSON.stringify({products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,cloud_synced_at:new Date().toISOString(),owner_id:user.id}));
   cloudStatus="Cloud synced";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
   render();
+  ensureMonthlyReportArchive();
  }catch(err){
   cloudStatus="Sync error";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
   console.error("Wahed POS cloud sync failed",err);
@@ -876,6 +877,34 @@ async function load(){
   if(v){v.insertAdjacentHTML("afterbegin",'<div class="alert error" style="padding:14px;margin:10px 0"><b>Cloud data load হয়নি</b><p style="margin:6px 0">'+esc(err.message||"Connection error")+'</p><button onclick="load()">আবার চেষ্টা করুন</button></div>');}
   msg("Cloud Sync হয়নি: "+(err.message||"Connection error"),true);
  }
+}
+let monthlyReportAttemptedMonth="";
+function dhakaMonthKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit"}).format(new Date())}
+async function ensureMonthlyReportArchive(){
+ if(!user||userRole!=="owner"||String(user.id)!==String(tenantOwnerId)||!navigator.onLine)return;
+ const month=dhakaMonthKey();if(monthlyReportAttemptedMonth===month)return;monthlyReportAttemptedMonth=month;
+ try{
+  const {data,error}=await db.functions.invoke("wahed-monthly-report",{body:{}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  if(data?.ok&&!data.already_saved)console.info("Monthly PDF saved to Cloud:",data.month);
+ }catch(e){console.warn("Monthly PDF archive was not generated:",e?.message||e);monthlyReportAttemptedMonth="";}
+}
+async function loadMonthlyReportArchive(){
+ const box=$("monthlyReportArchive");if(!box)return;
+ if(!user||userRole!=="owner"){box.textContent="শুধু Owner মাসিক PDF দেখতে পারবেন।";return}
+ if(!navigator.onLine){box.textContent="PDF তালিকা দেখতে Internet প্রয়োজন।";return}
+ box.textContent="মাসিক PDF লোড হচ্ছে…";
+ try{
+  const {data,error}=await db.from("pharmacy_monthly_reports").select("report_month,storage_path,summary,created_at").eq("owner_id",tenantOwnerId).order("report_month",{ascending:false});
+  if(error)throw error;if(!data?.length){box.textContent="এখনো কোনো মাসিক PDF সংরক্ষিত হয়নি।";return}
+  const items=[];
+  for(const row of data){
+   const {data:file,error:fileError}=await db.storage.from("pharmacy-monthly-reports").createSignedUrl(row.storage_path,3600);
+   if(fileError)throw fileError;
+   items.push('<div class="actions" style="justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:9px 0"><span><b>'+esc(String(row.report_month||"").slice(0,7))+'</b><small style="display:block">Net Profit/Loss: '+money(row.summary?.net_profit||0)+'</small></span><a href="'+esc(file.signedUrl)+'" target="_blank" rel="noopener">Open / Download PDF ↗</a></div>');
+  }
+  box.innerHTML=items.join("");
+ }catch(e){box.textContent="মাসিক PDF লোড হয়নি: "+(e.message||"Unknown error")}
 }
 function cacheLoad(){try{const x=JSON.parse(localStorage.getItem("wahed_cache")||"{}");if(x.owner_id&&user&&x.owner_id!==user.id){localStorage.removeItem("wahed_cache");return}products=x.products||[];batches=x.batches||[];customers=x.customers||[];suppliers=x.suppliers||[];sales=x.sales||[];saleItems=x.saleItems||[];purchases=x.purchases||[];expenses=x.expenses||[];customerPayments=x.customerPayments||[];supplierPayments=x.supplierPayments||[];supplierManualEntries=x.supplierManualEntries||[];stockAdjustments=x.stockAdjustments||[];returns=x.returns||[];returnItems=x.returnItems||[]}catch{localStorage.removeItem("wahed_cache")}}
 async function logoutApp(){if(!confirm("আপনি কি Wahed Pharmacy থেকে Log out করতে চান?"))return;try{const {error}=await db.auth.signOut();if(error)throw error;localStorage.removeItem("wahed_cache");sessionStorage.clear();location.reload()}catch(e){msg("Logout হয়নি: "+(e.message||"সমস্যা হয়েছে"),true)}}
@@ -1715,7 +1744,7 @@ let customReportData=null;
 function reportPage(v){
  const saleReturns=returns.filter(r=>r.return_type==="sale"),purchaseReturns=returns.filter(r=>r.return_type==="purchase"),total=sales.reduce((a,s)=>a+Number(s.total||0),0)-saleReturns.reduce((a,r)=>a+Number(r.total||0),0),paid=sales.reduce((a,s)=>a+Number(s.paid||0),0)-saleReturns.reduce((a,r)=>a+Number(r.cash_refund||0),0),cost=purchases.reduce((a,p)=>a+Number(p.total||0),0)-purchaseReturns.reduce((a,r)=>a+Number(r.total||0),0),ex=expenses.reduce((a,e)=>a+Number(e.amount||0),0),cogs=saleItems.reduce((a,x)=>a+Number(x.quantity||0)*Number(x.unit_cost||0),0)-returnItems.filter(x=>x.restocked).reduce((a,x)=>a+Number(x.cost_total||0),0),gross=total-cogs,net=gross-ex,allCustomerDue=Math.max(0,sales.reduce((a,x)=>a+Math.max(0,Number(x.total||0)-Number(x.paid||0)),0)+customers.reduce((a,c)=>a+Number(c.opening_due||0),0)-customerPayments.reduce((a,p)=>a+Number(p.amount||0),0)-saleReturns.reduce((a,r)=>a+Math.max(0,Number(r.total||0)-Number(r.cash_refund||0)),0)),allSupplierDue=suppliers.reduce((a,x)=>a+supplierBalance(x),0);
  const today=new Date().toISOString().slice(0,10);
- v.innerHTML='<h2>Reports</h2><div class="grid">'+[['Sales',money(total)],['Received',money(paid)],['Customer due',money(allCustomerDue)],['Supplier due',money(allSupplierDue)],['Purchases',money(cost)],['COGS',money(cogs)],['Gross Profit/Loss',money(gross)],['Expenses',money(ex)],['Net Profit/Loss',money(net)]].map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><div class="panel"><h3>📅 Custom Date Report</h3><div class="row"><div class="field"><label>From Date</label><input id="reportFrom" type="date" value="'+today+'"></div><div class="field"><label>To Date</label><input id="reportTo" type="date" value="'+today+'"></div><button type="button" onclick="generateCustomReport()">Generate Report</button></div><p id="reportMessage" class="muted" aria-live="polite"></p></div><div id="customReportResult"></div><div class="panel"><h3>Sales history</h3>'+table(['Date','Customer','Total','Paid','Due'],sales.map(s=>[fmt(s.sold_at),esc(s.customer_name||'Walk-in'),money(s.total),money(s.paid),money(Number(s.total)-Number(s.paid))]))+'</div><div class="panel"><h3>📄 Complete Report PDF</h3><button type="button" onclick="downloadCompleteReportPDF()">Download Complete Report PDF</button></div>';
+ v.innerHTML='<h2>Reports</h2><div class="grid">'+[['Sales',money(total)],['Received',money(paid)],['Customer due',money(allCustomerDue)],['Supplier due',money(allSupplierDue)],['Purchases',money(cost)],['COGS',money(cogs)],['Gross Profit/Loss',money(gross)],['Expenses',money(ex)],['Net Profit/Loss',money(net)]].map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><div class="panel"><h3>📅 Custom Date Report</h3><div class="row"><div class="field"><label>From Date</label><input id="reportFrom" type="date" value="'+today+'"></div><div class="field"><label>To Date</label><input id="reportTo" type="date" value="'+today+'"></div><button type="button" onclick="generateCustomReport()">Generate Report</button></div><p id="reportMessage" class="muted" aria-live="polite"></p></div><div id="customReportResult"></div><div class="panel"><h3>Sales history</h3>'+table(['Date','Customer','Total','Paid','Due'],sales.map(s=>[fmt(s.sold_at),esc(s.customer_name||'Walk-in'),money(s.total),money(s.paid),money(Number(s.total)-Number(s.paid))]))+'</div><div class="panel"><h3>🗓️ Monthly PDF Archive</h3><p class="muted">প্রতি মাস শেষ হওয়ার পর পরের মাসে প্রথম Cloud Sync হলে PDF স্বয়ংক্রিয়ভাবে Cloud-এ তৈরি ও সংরক্ষিত হবে।</p><button type="button" onclick="loadMonthlyReportArchive()">View Saved Monthly PDFs</button><div id="monthlyReportArchive" class="muted"></div></div><div class="panel"><h3>📄 Complete Report PDF</h3><button type="button" onclick="downloadCompleteReportPDF()">Download Complete Report PDF</button></div>';
 }
 function generateCustomReport(){
  const from=$('reportFrom').value,to=$('reportTo').value,m=$('reportMessage'),out=$('customReportResult');
