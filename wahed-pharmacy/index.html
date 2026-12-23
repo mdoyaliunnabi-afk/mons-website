@@ -3699,3 +3699,26 @@ html body>header #appMenu button{user-select:none!important;-webkit-user-select:
  html body:not(.theme-light)>header #menuToggle{color:#fff!important}
 }
 </style>
+
+<style id="wahed-header-profile-and-nav-cleanup-v1">
+@media screen and (min-width:768px){
+ /* Restore the profile photo/name block hidden by the previous laptop header rule. */
+ html body>header>div:first-child>div:first-child{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-width:42px!important;
+ }
+ html body>header #headerProfilePhoto{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+ }
+ html body>header #headerProfileName{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  max-width:116px!important;text-align:center!important;line-height:1.2!important;
+  font-size:10px!important;white-space:nowrap!important;
+ }
+ /* Remove the Dashboard/Sales/Products/Customers text navigation row from the header. */
+ html body>header #nav,
+ html body #app>#nav{display:none!important;visibility:hidden!important}
+}
+</style>
