@@ -3997,5 +3997,82 @@ html body:not(.theme-dark) .pill{background:#e5f6f0!important;color:#287c6b!impo
 html body:not(.theme-dark) .alert{background:#fff5e9!important;color:#865b2c!important;border-color:#f4dfc5!important}
 html body:not(.theme-dark) .bottom-tools{background:#fff!important;border-top:1px solid #e6e1f3!important}
 
+
+/* Final dark-mode readability fix: dark surfaces + high-contrast text, including menu contents */
+html body:not(.theme-light){
+  color-scheme:dark!important;
+  --bg:#111821!important;--ink:#f8fafc!important;--muted:#c3ccd8!important;--line:#3b4654!important;
+  background:#0d131b!important;color:#f8fafc!important;
+}
+html body:not(.theme-light) #app,
+html body:not(.theme-light) .wrap{
+  background:transparent!important;color:#f8fafc!important;
+}
+html body:not(.theme-light) #view .panel,
+html body:not(.theme-light) #view .stat,
+html body:not(.theme-light) #view details,
+html body:not(.theme-light) #view .tablewrap,
+html body:not(.theme-light) #settingsMenu,
+html body:not(.theme-light) #appMenu,
+html body:not(.theme-light) .app-menu,
+html body:not(.theme-light) .auth{
+  background:#202a36!important;background-image:none!important;
+  color:#f8fafc!important;border:1px solid #465365!important;
+  box-shadow:0 4px 16px #0008!important;
+}
+html body:not(.theme-light) #settingsMenu *,
+html body:not(.theme-light) #appMenu *,
+html body:not(.theme-light) .app-menu *,
+html body:not(.theme-light) #view .panel :not(button):not(input):not(select):not(textarea):not(svg),
+html body:not(.theme-light) #view .stat :not(button):not(input):not(select):not(textarea):not(svg),
+html body:not(.theme-light) #view details :not(button):not(input):not(select):not(textarea):not(svg){
+  color:#f1f5f9!important;
+}
+html body:not(.theme-light) #settingsMenu button,
+html body:not(.theme-light) #appMenu button,
+html body:not(.theme-light) .app-menu button{
+  background:#2d3948!important;color:#f8fafc!important;
+  border:1px solid #526174!important;text-align:left!important;
+}
+html body:not(.theme-light) #settingsMenu button:active,
+html body:not(.theme-light) #appMenu button:active,
+html body:not(.theme-light) .app-menu button:active{
+  background:#3b4b60!important;color:#fff!important;
+}
+html body:not(.theme-light) #view h1,
+html body:not(.theme-light) #view h2,
+html body:not(.theme-light) #view h3,
+html body:not(.theme-light) #view h4,
+html body:not(.theme-light) #view p,
+html body:not(.theme-light) #view label,
+html body:not(.theme-light) #view strong,
+html body:not(.theme-light) #view summary,
+html body:not(.theme-light) #view .stat b{color:#f8fafc!important}
+html body:not(.theme-light) #view small,
+html body:not(.theme-light) #view .muted,
+html body:not(.theme-light) #view label{color:#cbd5e1!important}
+html body:not(.theme-light) #view table,
+html body:not(.theme-light) #view thead,
+html body:not(.theme-light) #view tbody,
+html body:not(.theme-light) #view tr,
+html body:not(.theme-light) #view td{
+  background:#202a36!important;color:#f1f5f9!important;border-color:#465365!important;
+}
+html body:not(.theme-light) #view th{background:#303d4d!important;color:#fff!important;border-color:#526174!important}
+html body:not(.theme-light) #view .pill{background:#34483f!important;color:#b9f3d5!important}
+html body:not(.theme-light) #view .alert{background:#493b25!important;color:#ffe2a8!important;border-color:#80663c!important}
+html body:not(.theme-light) #view input,
+html body:not(.theme-light) #view select,
+html body:not(.theme-light) #view textarea,
+html body:not(.theme-light) #settingsMenu input,
+html body:not(.theme-light) #appMenu input{
+  background:#fff!important;color:#111827!important;border:1px solid #9ca3af!important;color-scheme:light!important;
+}
+html body:not(.theme-light) #view input::placeholder,
+html body:not(.theme-light) #view textarea::placeholder{color:#596273!important;opacity:1!important}
+html body:not(.theme-light) .bottom-tools{background:#151e29!important;border-top:1px solid #465365!important}
+html body:not(.theme-light) .bottom-tools button{background:transparent!important;color:#f8fafc!important}
+html body:not(.theme-light) .bottom-tools button.active{color:#f5d27a!important}
+
 </style>
 </body></html>
