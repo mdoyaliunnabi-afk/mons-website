@@ -1294,7 +1294,112 @@ function showSaleReceipt(r){
  $("receiptClose").onclick=()=>{if(appHistoryReady&&history.state?.wahedApp&&history.state.kind==="receipt")history.back();else overlay.remove();};
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-   w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'</body></html>');w.document.close();w.focus();setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper"),h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},700);
+   w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'
+<style id="wahed-desktop-all-icons-single-header-v220">
+/* Laptop: keep every shortcut in one clean header row; no navigation bar below. */
+@media screen and (min-width:768px){
+  body>header{
+    position:sticky!important;top:0!important;z-index:2147483000!important;
+    display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+    gap:10px!important;min-height:72px!important;height:auto!important;
+    padding:8px 14px!important;overflow:visible!important;isolation:isolate!important;
+  }
+  body>header>div:first-child{flex:0 0 auto!important;min-width:150px!important}
+  body>header>#nav{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;flex:0 0 0!important}
+  body>header>#bottomTools{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    position:static!important;inset:auto!important;transform:none!important;
+    flex:1 1 auto!important;min-width:0!important;width:auto!important;height:auto!important;
+    min-height:0!important;margin:0!important;padding:0 4px!important;
+    align-items:center!important;justify-content:space-evenly!important;gap:2px!important;
+    overflow:visible!important;background:transparent!important;border:0!important;
+    box-shadow:none!important;z-index:6!important;
+  }
+  body>header>#bottomTools>button{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    position:static!important;flex:1 1 0!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:2px!important;
+    width:auto!important;min-width:0!important;max-width:none!important;
+    height:48px!important;min-height:48px!important;padding:3px 2px!important;margin:0!important;
+    border:0!important;border-radius:0!important;background:transparent!important;
+    color:#fff!important;box-shadow:none!important;font-size:10px!important;
+    line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important;
+  }
+  body>header>#bottomTools>button:hover,
+  body>header>#bottomTools>button:focus,
+  body>header>#bottomTools>button:active,
+  body>header>#bottomTools>button.active{
+    background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important;
+    color:#fff!important;
+  }
+  body>header>#bottomTools>button .bottom-nav-icon,
+  body>header>#bottomTools>button svg{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:19px!important;height:19px!important;flex:0 0 19px!important;
+    fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+    stroke-linecap:round!important;stroke-linejoin:round!important;
+  }
+  body>header>#bottomTools>button small{
+    display:block!important;color:inherit!important;font-size:9px!important;
+    line-height:10px!important;font-weight:700!important;white-space:nowrap!important;
+  }
+  body>header>div:last-of-type{flex:0 0 auto!important;gap:5px!important}
+  body>header #headerCloudButton,body>header #headerCartButton,body>header #menuToggle{
+    min-width:36px!important;width:36px!important;height:38px!important;min-height:38px!important;
+    padding:3px!important;border:0!important;border-radius:0!important;
+    background:transparent!important;color:#fff!important;box-shadow:none!important;
+  }
+  body>header #headerCloudButton:hover,body>header #headerCartButton:hover,
+  body>header #menuToggle:hover{background:transparent!important;border:0!important;box-shadow:none!important}
+  body>header #headerCloudStatus{font-size:8px!important}
+  body>header #appMenu{
+    position:fixed!important;top:calc(78px + env(safe-area-inset-top))!important;
+    right:16px!important;left:auto!important;bottom:auto!important;
+    z-index:2147483647!important;width:min(340px,calc(100vw - 32px))!important;
+    max-width:calc(100vw - 32px)!important;
+    max-height:calc(100dvh - 94px - env(safe-area-inset-top))!important;
+    height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    margin:0!important;transform:none!important;box-sizing:border-box!important;
+  }
+  body>header #appMenu:not(.hidden){display:block!important;visibility:visible!important}
+  body>header #appMenu.hidden{display:none!important}
+  body>#app,html body>#app.wrap{padding-bottom:20px!important;margin-top:0!important}
+  body>#app .bottom-tools{display:none!important}
+}
+@media screen and (min-width:768px) and (max-width:1100px){
+  body>header{gap:5px!important;padding-left:8px!important;padding-right:8px!important}
+  body>header>div:first-child{min-width:125px!important}
+  body>header>#bottomTools>button small{font-size:8px!important}
+  body>header #headerCloudButton,body>header #headerCartButton,body>header #menuToggle{min-width:32px!important;width:32px!important}
+}
+</style>
+<script id="wahed-desktop-place-all-icons-v220">
+(function(){
+  const mq=window.matchMedia('(min-width:768px)');
+  let placeholder=null;
+  function place(){
+    const tools=document.getElementById('bottomTools');
+    const header=document.querySelector('body>header');
+    if(!tools||!header)return;
+    if(!placeholder&&tools.parentNode) {
+      placeholder=document.createComment('bottom-tools-original-location-v220');
+      tools.parentNode.insertBefore(placeholder,tools);
+    }
+    if(mq.matches){
+      if(tools.parentNode!==header) header.insertBefore(tools,header.lastElementChild||null);
+    }else if(placeholder&&tools.parentNode!==placeholder.parentNode){
+      placeholder.parentNode.insertBefore(tools,placeholder.nextSibling);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});
+  else place();
+  if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place);
+  [250,700,1500].forEach(t=>setTimeout(place,t));
+})();
+</script>
+<!-- WAHEd DESKTOP HEADER ICONS + MENU VISIBILITY FINAL -->
+</body></html>');w.document.close();w.focus();setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper"),h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},700);
  };
  $("receiptDownload").onclick=()=>{const w=window.open("","_blank");if(!w){msg("PDF তৈরি করতে browser popup অনুমতি দিন, তারপর আবার চাপুন।",true);return}w.document.open();w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wahed Pharmacy Receipt PDF</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;background:#fff;margin:18px}.receipt{width:100%;max-width:760px;margin:0 auto}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}@media print{body{margin:8mm}.receipt{max-width:none}}@page{size:A4;margin:10mm}</style></head><body><div class="receipt">'+receiptMarkup(r)+'</div><script>window.onload=function(){setTimeout(function(){window.print()},300)};<\\/script></body></html>');w.document.close();};
  $("receiptShare").onclick=async()=>{const txt="Wahed Pharmacy — Sales Receipt\nReceipt: "+r.number+"\nDate: "+r.date+"\nCustomer: "+r.customer+"\nSubtotal: "+money(r.subtotal)+"\nDiscount: "+money(r.discount)+"\nTotal: "+money(r.total)+"\nPaid: "+money(r.paid)+"\nDue: "+money(r.due);try{if(navigator.share)await navigator.share({title:"Wahed Pharmacy Receipt",text:txt});else if(navigator.clipboard){await navigator.clipboard.writeText(txt);msg("Receipt details copied")}else msg(txt)}catch(e){if(e.name!=="AbortError")msg("Share করা যায়নি: "+e.message,true)}};
