@@ -1211,41 +1211,7 @@ function showSaleReceipt(r){
  $("receiptClose").onclick=()=>{if(appHistoryReady&&history.state?.wahedApp&&history.state.kind==="receipt")history.back();else overlay.remove();};
  $("receiptPrint").onclick=()=>{
   const w=window.open("","_blank");if(!w){msg("Print window খুলতে browser popup allow করুন",true);return}
-  w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'<style id="wahed-menu-final-fix-v2">
-/* Keep navigation compact: primary shortcuts only; all other pages are in Menu. */
-html body #app #nav{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;overflow:hidden!important}
-html body>header #menuToggle,html body>header #headerCloudButton,html body>header #headerCartButton{user-select:none!important;-webkit-user-select:none!important}
-html body>header #appMenu{max-height:calc(100dvh - 90px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
-html body>header #appMenu button{user-select:none!important;-webkit-user-select:none!important}
-</style>
-
-<style id="wahed-laptop-menu-overlay-v216">
-/* Laptop: the opened menu must float above the navigation icons, not flow beneath them. */
-@media screen and (min-width:801px){
-  html body>header{position:relative!important;z-index:2147483000!important;overflow:visible!important;isolation:isolate!important}
-  html body>header #appMenu,
-  html body #appMenu{
-    position:fixed!important;
-    top:72px!important;
-    right:18px!important;
-    left:auto!important;
-    bottom:auto!important;
-    z-index:2147483647!important;
-    width:min(320px,calc(100vw - 36px))!important;
-    max-width:calc(100vw - 36px)!important;
-    max-height:calc(100dvh - 88px)!important;
-    overflow-x:hidden!important;
-    overflow-y:auto!important;
-    margin:0!important;
-    transform:none!important;
-    box-sizing:border-box!important;
-  }
-  html body #appMenu:not(.hidden){display:block!important}
-  html body #appMenu.hidden{display:none!important}
-}
-</style>
-</body></html>');
-w.document.close();w.focus();setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper"),h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},700);
+  w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wahed Pharmacy Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0!important;padding:0!important;width:80mm!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-print-paper{width:76mm!important;max-width:76mm!important;margin:0 auto!important;padding:3mm!important;font-size:12px!important;line-height:1.35!important;overflow:visible!important}.receipt-print-paper table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:11px!important}.receipt-print-paper th,.receipt-print-paper td{padding:5px 2px!important;overflow-wrap:anywhere!important;word-break:break-word!important}@page{size:80mm auto;margin:0}</style></head><body>'+receiptMarkup(r).replace('<div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:8px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;font-size:12px;line-height:1.25;overflow-wrap:anywhere">','<div class="receipt-print-paper">')+'</body></html>');w.document.close();w.focus();setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper"),h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},700);
  };
  $("receiptDownload").onclick=()=>{const w=window.open("","_blank");if(!w){msg("PDF তৈরি করতে browser popup অনুমতি দিন, তারপর আবার চাপুন।",true);return}w.document.open();w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wahed Pharmacy Receipt PDF</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;background:#fff;margin:18px}.receipt{width:100%;max-width:760px;margin:0 auto}table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left}@media print{body{margin:8mm}.receipt{max-width:none}}@page{size:A4;margin:10mm}</style></head><body><div class="receipt">'+receiptMarkup(r)+'</div><script>window.onload=function(){setTimeout(function(){window.print()},300)};<\\/script></body></html>');w.document.close();};
  $("receiptShare").onclick=async()=>{const txt="Wahed Pharmacy — Sales Receipt\nReceipt: "+r.number+"\nDate: "+r.date+"\nCustomer: "+r.customer+"\nSubtotal: "+money(r.subtotal)+"\nDiscount: "+money(r.discount)+"\nTotal: "+money(r.total)+"\nPaid: "+money(r.paid)+"\nDue: "+money(r.due);try{if(navigator.share)await navigator.share({title:"Wahed Pharmacy Receipt",text:txt});else if(navigator.clipboard){await navigator.clipboard.writeText(txt);msg("Receipt details copied")}else msg(txt)}catch(e){if(e.name!=="AbortError")msg("Share করা যায়নি: "+e.message,true)}};
@@ -3435,6 +3401,39 @@ body.theme-light #view .tablewrap button.wahed-view-receipt,body.theme-light #vi
   html body>header #appMenu,html body header #appMenu{position:fixed!important;top:calc(72px + env(safe-area-inset-top))!important;right:18px!important;left:auto!important;bottom:auto!important;width:min(320px,calc(100vw - 36px))!important;max-width:calc(100vw - 36px)!important;max-height:calc(100dvh - 92px - env(safe-area-inset-top))!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;z-index:1100!important;margin:0!important;box-sizing:border-box!important}
   html body>header #appMenu.hidden{display:none!important}
   html body>header #appMenu:not(.hidden){display:block!important}
+}
+</style>
+<style id="wahed-menu-final-fix-v2">
+/* Keep navigation compact: primary shortcuts only; all other pages are in Menu. */
+html body #app #nav{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;overflow:hidden!important}
+html body>header #menuToggle,html body>header #headerCloudButton,html body>header #headerCartButton{user-select:none!important;-webkit-user-select:none!important}
+html body>header #appMenu{max-height:calc(100dvh - 90px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+html body>header #appMenu button{user-select:none!important;-webkit-user-select:none!important}
+</style>
+
+<style id="wahed-laptop-menu-overlay-v216">
+/* Laptop: the opened menu must float above the navigation icons, not flow beneath them. */
+@media screen and (min-width:801px){
+  html body>header{position:relative!important;z-index:2147483000!important;overflow:visible!important;isolation:isolate!important}
+  html body>header #appMenu,
+  html body #appMenu{
+    position:fixed!important;
+    top:72px!important;
+    right:18px!important;
+    left:auto!important;
+    bottom:auto!important;
+    z-index:2147483647!important;
+    width:min(320px,calc(100vw - 36px))!important;
+    max-width:calc(100vw - 36px)!important;
+    max-height:calc(100dvh - 88px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    margin:0!important;
+    transform:none!important;
+    box-sizing:border-box!important;
+  }
+  html body #appMenu:not(.hidden){display:block!important}
+  html body #appMenu.hidden{display:none!important}
 }
 </style>
 </body></html>
