@@ -1405,6 +1405,27 @@ html body.theme-light #view .tablewrap button.wahed-view-receipt svg path{
   stroke:#172033!important;
 }
 </style>
+
+<style id="wahed-recent-sales-receipt-borderless-v1">
+/* Remove the dark outline around the receipt action; keep a clear standalone icon. */
+html body.theme-dark #view .tablewrap button.wahed-view-receipt,
+html body.theme-dark #view .tablewrap button.secondary.wahed-view-receipt{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  color:#ffe08a!important;
+}
+html body.theme-dark #view .tablewrap button.wahed-view-receipt:focus,
+html body.theme-dark #view .tablewrap button.wahed-view-receipt:focus-visible{
+  outline:0!important;
+  box-shadow:none!important;
+}
+html body.theme-dark #view .tablewrap button.wahed-view-receipt svg,
+html body.theme-dark #view .tablewrap button.wahed-view-receipt svg path{
+  fill:none!important;stroke:#ffe08a!important;stroke-width:2!important;
+}
+</style>
 </body></html>';
   w.document.open();w.document.write(html);w.document.close();w.focus();
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
