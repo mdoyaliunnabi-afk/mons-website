@@ -1287,10 +1287,12 @@ async function loadReturnSourceItems(){
   const {data:used,error:usedError}=await db.from("pharmacy_return_items").select(sourceColumn+",quantity").in(sourceColumn,ids);
   if(usedError)throw usedError;
   const usedMap={};(used||[]).forEach(x=>usedMap[x[sourceColumn]]=(usedMap[x[sourceColumn]]||0)+Number(x.quantity||0));
+  const sourceSale=type==="sale"?sales.find(x=>x.id===sourceId):null;
+  const saleRatio=sourceSale&&Number(sourceSale.subtotal)>0?Math.max(0,Number(sourceSale.total||0))/Number(sourceSale.subtotal):1;
   returnSourceItems=lines.map(line=>{
    const p=products.find(x=>x.id===line.product_id)||{},b=batches.find(x=>x.id===line.batch_id)||{};
    const available=Math.max(0,Number(line.quantity||0)-Number(usedMap[line.id]||0));
-   return {...line,available,productName:p.name||"Medicine",batchNo:b.batch_no||"—",amount:type==="sale"?Number(line.unit_price||0):Number(line.unit_cost||0)};
+   return {...line,available,productName:p.name||"Medicine",batchNo:b.batch_no||"—",amount:type==="sale"?Number(line.unit_price||0)*saleRatio:Number(line.unit_cost||0)};
   }).filter(x=>x.available>0);
   select.innerHTML='<option value="">Select medicine / item</option>'+returnSourceItems.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.productName)+' · Batch '+esc(x.batchNo)+' · Available '+x.available+' · '+money(x.amount)+'/unit</option>').join("");
   if(status)status.textContent=returnSourceItems.length?returnSourceItems.length+" returnable item(s) available.":"All invoice quantities have already been returned.";
