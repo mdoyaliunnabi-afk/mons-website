@@ -1337,10 +1337,15 @@ async function saveProductEdits(){
    setStatus("ছবি Cloud-এ Upload হচ্ছে…");
    const ext=imageFile.type==="image/png"?"png":imageFile.type==="image/webp"?"webp":"jpg";
    const path=String(tenantOwnerId)+"/"+id+"/"+Date.now()+"-product."+ext;
-   const {data:uploaded,error:uploadError}=await db.storage.from("pharmacy-product-images").upload(path,imageFile,{contentType:imageFile.type,upsert:false,cacheControl:"3600"});
-   if(uploadError)throw Error("ছবি Cloud-এ Upload হয়নি: "+(uploadError.message||String(uploadError)));
-   if(!uploaded?.path)throw Error("ছবি Upload হয়েছে কি না নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।");
-   const {data:publicData}=db.storage.from("pharmacy-product-images").getPublicUrl(uploaded.path);
+   const {data:authData,error:authError}=await db.auth.getSession();
+   if(authError||!authData?.session?.access_token)throw Error("Login session পাওয়া যায়নি। আবার Login করে চেষ্টা করুন।");
+   const form=new FormData();form.append("cacheControl","3600");form.append("file",imageFile,imageFile.name||("product."+ext));
+   const uploadResponse=await fetch(SB_URL+"/storage/v1/object/pharmacy-product-images/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+authData.session.access_token,"x-upsert":"false"},body:form});
+   const uploadText=await uploadResponse.text();
+   let uploadData=null;try{uploadData=uploadText?JSON.parse(uploadText):null}catch(parseError){}
+   if(!uploadResponse.ok)throw Error("ছবি Cloud Storage গ্রহণ করেনি (HTTP "+uploadResponse.status+"): "+(uploadData?.message||uploadData?.error||uploadText||"কোনো বিস্তারিত error পাওয়া যায়নি"));
+   if(!uploadData)throw Error("ছবি Upload response বোঝা যায়নি: "+uploadText.slice(0,250));
+   const {data:publicData}=db.storage.from("pharmacy-product-images").getPublicUrl(path);
    if(!publicData?.publicUrl)throw Error("ছবির Public URL তৈরি করা যায়নি।");
    updates.image_url=publicData.publicUrl;
   }
