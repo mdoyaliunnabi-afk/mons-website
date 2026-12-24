@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v289-server-image-upload";;
+const CACHE="wahed-pos-v290-token-header";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
