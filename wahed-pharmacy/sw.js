@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v242-remove-bulk-delete";
+const CACHE="wahed-pos-v243-report-syntax-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
