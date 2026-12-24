@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v261-mobile-report-viewport";
+const CACHE="wahed-pos-v262-complete-report-fullscreen-width";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
