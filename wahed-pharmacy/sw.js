@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v263-report-pages-phone-desktop";;
+const CACHE="wahed-pos-v264-report-pages-fixed";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
