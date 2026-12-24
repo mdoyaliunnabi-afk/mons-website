@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v245-android-pdf-save";
+const CACHE="wahed-pos-v246-report-toolbar-bottom";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
