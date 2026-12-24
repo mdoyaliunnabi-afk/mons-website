@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v294-error-detail";;
+const CACHE="wahed-pos-v295-json-image-upload";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
