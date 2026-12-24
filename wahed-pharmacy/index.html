@@ -4,7 +4,7 @@
 <link rel="dns-prefetch" href="//qgnkitvtfyeyfokggimr.supabase.co">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-25-server-image-upload-v290">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-25-json-image-upload-v295">
 <meta name="description" content="Wahed Pharmacy Bogura – Wahed Pharmacy POS, a mobile-friendly pharmacy management app for medicine sales, purchases, stock, barcode scanning, batch and expiry tracking in Kutubpur, Shariakandi, Bogura, Bangladesh.">
 <meta name="keywords" content="Wahed Pharmacy Bogura, Wahed Pharmacy POS, Wahed Pharmacy Kutubpur, Wahed Pharmacy Shariakandi, Kutubpur Shariakandi Bogura Bangladesh, pharmacy POS Bangladesh, medicine shop management, pharmacy billing software, medicine stock management, barcode pharmacy POS">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -1160,10 +1160,17 @@ function restoreProductDraft(){try{const raw=sessionStorage.getItem("wahedProduc
 if(!window.wahedProductDraftBound){window.wahedProductDraftBound=true;document.addEventListener("input",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct"].includes(e.target.id))saveProductDraft()});document.addEventListener("change",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct"].includes(e.target.id))saveProductDraft()});}
 async function uploadProductImageToCloud(file,productId="new"){
  if(!file)throw Error("ছবির File পাওয়া যায়নি।");
+ if(!db)throw Error("Cloud Database connection পাওয়া যায়নি।");
+ if(file.size<1||file.size>3*1024*1024)throw Error("ছবির আকার 3 MB-এর মধ্যে হতে হবে।");
+ const allowed=["image/jpeg","image/png","image/webp"];
+ if(!allowed.includes(file.type))throw Error("শুধু JPG, PNG অথবা WebP ছবি দিন।");
  const {data:{session},error:sessionError}=await db.auth.getSession();
  if(sessionError||!session?.access_token)throw Error("Login session পাওয়া যায়নি। আবার Login করুন।");
- const form=new FormData();form.append("file",file,file.name||"product-image");form.append("productId",String(productId||"new"));
- const {data:result,error}=await db.functions.invoke("pharmacy-product-image-upload",{body:form,headers:{"x-user-token":session.access_token}});
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ let binary="";
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+ const payload={productId:String(productId||"new"),fileName:file.name||"product-image",mimeType:file.type,base64:btoa(binary)};
+ const {data:result,error}=await db.functions.invoke("pharmacy-product-image-upload",{body:payload,headers:{Authorization:"Bearer "+session.access_token}});
  if(error){let detail=error.message||String(error);try{if(error.context&&typeof error.context.clone==="function"){const responseText=await error.context.clone().text();if(responseText)detail+=" | Server response: "+responseText.slice(0,700)}}catch(readError){}throw Error("Cloud Function: "+detail);}
  if(!result?.publicUrl)throw Error(result?.error||"Cloud Storage থেকে ছবির URL পাওয়া যায়নি।");
  return result.publicUrl;
