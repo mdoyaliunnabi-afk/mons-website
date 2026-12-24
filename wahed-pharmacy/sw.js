@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v246-report-toolbar-bottom";
+const CACHE="wahed-pos-v247-pdf-landscape-download";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
