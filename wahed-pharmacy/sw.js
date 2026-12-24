@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v288-product-gallery-storage";;
+const CACHE="wahed-pos-v289-server-image-upload";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
