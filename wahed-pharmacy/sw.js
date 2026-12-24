@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v260-complete-report-fit-loader";
+const CACHE="wahed-pos-v261-mobile-report-viewport";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
