@@ -1163,9 +1163,9 @@ async function uploadProductImageToCloud(file,productId="new"){
  const {data:{session},error:sessionError}=await db.auth.getSession();
  if(sessionError||!session?.access_token)throw Error("Login session পাওয়া যায়নি। আবার Login করুন।");
  const form=new FormData();form.append("file",file,file.name||"product-image");form.append("productId",String(productId||"new"));
- const response=await fetch(SB_URL+"/functions/v1/pharmacy-product-image-upload",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+session.access_token,"x-user-token":session.access_token},body:form});
- const raw=await response.text();let result={};try{result=raw?JSON.parse(raw):{}}catch(_){throw Error("Image Upload Server HTTP "+response.status+": "+raw.slice(0,180))}
- if(!response.ok||!result.publicUrl)throw Error(result.error||("Image Upload ব্যর্থ (HTTP "+response.status+")"));
+ const {data:result,error}=await db.functions.invoke("pharmacy-product-image-upload",{body:form,headers:{"x-user-token":session.access_token}});
+ if(error)throw Error("Cloud Function: "+(error.message||String(error)));
+ if(!result?.publicUrl)throw Error(result?.error||"Cloud Storage থেকে ছবির URL পাওয়া যায়নি।");
  return result.publicUrl;
 }
 async function previewProductImage(input){
