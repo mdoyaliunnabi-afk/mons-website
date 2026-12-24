@@ -1249,8 +1249,8 @@ function editProductPage(v){
  if(!p){v.innerHTML='<div class="panel"><p>পণ্যটি পাওয়া যায়নি।</p><button onclick="appBack(\'Products\')">Back to Products</button></div>';return}
  const related=batches.filter(b=>String(b.product_id)===String(p.id));
  const total=related.reduce((n,b)=>n+Number(b.quantity||0),0);
- v.innerHTML='<h2>Edit Product</h2><div class="panel"><h3>'+esc(p.name)+'</h3><h3>Product Information</h3><div class="row"><div class="field"><label>Product Name</label><input id="editProductName"></div><div class="field"><label>Generic Name</label><input id="editProductGeneric"></div><div class="field"><label>Company</label><input id="editProductCompany"></div><div class="field"><label>Category</label><input id="editProductCategory"></div><div class="field"><label>Barcode</label><input id="editProductBarcode"></div><div class="field"><label>Box Barcode</label><input id="editProductPackBarcode"></div><div class="field"><label>Piece Barcode</label><input id="editProductUnitBarcode"></div><div class="field"><label>এক বক্সে পিস</label><input id="editProductPackSize" type="number" min="1" step="1"></div><div class="field"><label>Unit</label><input id="editProductUnit"></div><div class="field"><label>Pack Unit</label><input id="editProductPackUnit"></div><div class="field"><label>Piece Unit</label><input id="editProductPieceUnit"></div><div class="field" style="min-width:100%"><label>Product Picture</label><input id="editProductImageFile" type="file" accept="image/*" style="display:none" onchange="previewEditProductImage(this)"><button type="button" class="secondary" onclick="this.previousElementSibling.click()">🖼️ Gallery থেকে ছবি নির্বাচন করুন</button><div id="editProductImageStatus" class="muted">নতুন ছবি না দিলে আগের ছবিই থাকবে।</div><img id="editProductImagePreview" alt="Product picture preview" style="width:110px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:8px;display:none"></div></div><button type="button" onclick="saveProductEdits()">Product Information Save</button><hr><h3>Stock বাড়ান (নতুন Batch)</h3><p>বর্তমান Stock: <b>'+total+' pcs</b></p><div class="row"><div class="field"><label>Batch Number</label><input id="editStockBatch" placeholder="Batch number"></div><div class="field"><label>Expiry Date</label><input id="editStockExpiry" type="date"></div><div class="field"><label>Quantity (pcs)</label><input id="editStockQty" type="number" min="1" step="1" placeholder="কত পিস যোগ করবেন"></div><div class="field"><label>Buy Price / pcs ৳</label><input id="editStockCost" type="number" min="0" step="0.01"></div><div class="field"><label>Sale Price / pcs ৳</label><input id="editStockSale" type="number" min="0" step="0.01"></div></div><button type="button" onclick="addStockToExistingProduct()">এই Product-এর Stock যোগ করুন</button><div class="row"><button type="button" class="secondary" onclick="openProductDetails(\''+p.id+'\')">← Product Details</button><button type="button" class="secondary" onclick="appBack(\'Products\')">Back to Products</button></div></div>';
- $("editProductName").value=p.name||"";$("editProductGeneric").value=p.generic_name||"";$("editProductCompany").value=p.company||"";$("editProductCategory").value=p.category||"";$("editProductBarcode").value=p.barcode||"";$("editProductPackBarcode").value=p.pack_barcode||"";$("editProductUnitBarcode").value=p.unit_barcode||"";$("editProductPackSize").value=p.pack_size||1;$("editProductUnit").value=p.unit||"পিস";$("editProductPackUnit").value=p.pack_unit||"বক্স";$("editProductPieceUnit").value=p.piece_unit||"পিস";const editPreview=$("editProductImagePreview");if(editPreview&&p.image_url){editPreview.src=p.image_url;editPreview.style.display="block";}
+ v.innerHTML='<h2>Edit Product</h2><div class="panel"><h3>'+esc(p.name)+'</h3><h3>Product Information</h3><div class="row"><div class="field"><label>Product Name</label><input id="editProductName"></div><div class="field"><label>Generic Name</label><input id="editProductGeneric"></div><div class="field"><label>Company</label><input id="editProductCompany"></div><div class="field"><label>Category</label><input id="editProductCategory"></div><div class="field"><label>Barcode</label><input id="editProductBarcode"></div><div class="field"><label>এক বক্সে পিস</label><input id="editProductPackSize" type="number" min="1" step="1"></div><div class="field"><label>Unit</label><input id="editProductUnit"></div><div class="field"><label>Pack Unit</label><input id="editProductPackUnit"></div><div class="field"><label>Piece Unit</label><input id="editProductPieceUnit"></div><div class="field" style="min-width:100%"><label>Product Picture</label><input id="editProductImageFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewEditProductImage(this)"><button type="button" class="secondary" onclick="this.previousElementSibling.click()">🖼️ Gallery থেকে ছবি নির্বাচন করুন</button><div id="editProductImageStatus" class="muted">নতুন ছবি না দিলে আগের ছবিই থাকবে।</div><img id="editProductImagePreview" alt="Product picture preview" style="width:110px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:8px;display:none"></div></div><button type="button" onclick="saveProductEdits()">Product Information Save</button><hr><h3>Stock বাড়ান (নতুন Batch)</h3><p>বর্তমান Stock: <b>'+total+' pcs</b></p><div class="row"><div class="field"><label>Batch Number</label><input id="editStockBatch" placeholder="Batch number"></div><div class="field"><label>Expiry Date</label><input id="editStockExpiry" type="date"></div><div class="field"><label>Quantity (pcs)</label><input id="editStockQty" type="number" min="1" step="1" placeholder="কত পিস যোগ করবেন"></div><div class="field"><label>Buy Price / pcs ৳</label><input id="editStockCost" type="number" min="0" step="0.01"></div><div class="field"><label>Sale Price / pcs ৳</label><input id="editStockSale" type="number" min="0" step="0.01"></div></div><button type="button" onclick="addStockToExistingProduct()">এই Product-এর Stock যোগ করুন</button><div class="row"><button type="button" class="secondary" onclick="openProductDetails(\''+p.id+'\')">← Product Details</button><button type="button" class="secondary" onclick="appBack(\'Products\')">Back to Products</button></div></div>';
+ $("editProductName").value=p.name||"";$("editProductGeneric").value=p.generic_name||"";$("editProductCompany").value=p.company||"";$("editProductCategory").value=p.category||"";$("editProductBarcode").value=p.barcode||"";$("editProductPackSize").value=p.pack_size||1;$("editProductUnit").value=p.unit||"পিস";$("editProductPackUnit").value=p.pack_unit||"বক্স";$("editProductPieceUnit").value=p.piece_unit||"পিস";const editPreview=$("editProductImagePreview");if(editPreview&&p.image_url){editPreview.src=p.image_url;editPreview.style.display="block";}
 }
 async function addStockToExistingProduct(){
  try{
@@ -1301,9 +1301,10 @@ async function saveProduct(){try{const name=$("pn").value.trim(),pack=Number($("
 function filterProducts(){const q=$("psearch").value.toLowerCase();$("plist").innerHTML=productTable(products.filter(p=>p.is_active!==false&&[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode].join(" ").toLowerCase().includes(q)))}
 async function setProductActive(id,active){if(userRole!=="owner"){msg("শুধু Owner পণ্য Delete বা Restore করতে পারবেন।",true);return}const pid=String(id),p=products.find(x=>String(x.id)===pid);if(!p){msg("পণ্যটি তালিকায় পাওয়া যায়নি—আগে Sync করুন।",true);return}if(!navigator.onLine){msg("Product Delete করতে Internet connection প্রয়োজন।",true);return}if(!confirm(active?"এই পণ্যটি আবার Active করবেন?":"এই পণ্যটি Delete/Archive করবেন? পুরোনো Purchase ও Sales হিসাব অক্ষত থাকবে।"))return;try{const {data,error}=await db.from("pharmacy_products").update({is_active:active}).eq("id",pid).eq("owner_id",tenantOwnerId).select("id,is_active").maybeSingle();if(error)throw error;if(!data)throw Error("Database কোনো Product update করেনি। Owner account/permission বা Product owner_id মিলছে না।");if(String(data.id)!==pid||data.is_active!==active)throw Error("Database update নিশ্চিত করতে পারেনি।");await load();const current=products.find(x=>String(x.id)===pid);if(!current||current.is_active!==active)throw Error("Update হয়েছে, কিন্তু নতুন তালিকা Sync হয়নি। Sync Now চাপুন।");msg(active?"Product restored successfully":"Product archived successfully")}catch(e){msg("Product Delete/Archive হয়নি: "+(e.message||"Unknown error"),true)}}
 async function editProduct(id){if(!user||!["owner","seller"].includes(userRole)){msg("অনুমোদিত account প্রয়োজন।",true);return}selectedProductId=String(id);go("Edit Product")}
-function previewEditProductImage(input){const file=input?.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){msg("শুধু ছবি নির্বাচন করুন",true);input.value="";return}if(file.size>3*1024*1024){msg("ছবির আকার 3 MB-এর কম হতে হবে",true);input.value="";return}const preview=$("editProductImagePreview"),status=$("editProductImageStatus");if(preview){preview.src=URL.createObjectURL(file);preview.style.display="block"}if(status)status.textContent="নতুন ছবি নির্বাচন করা হয়েছে। Save চাপলে Cloud-এ সংরক্ষণ হবে।"}
+function previewEditProductImage(input){const file=input?.files?.[0];if(!file)return;const allowed=["image/jpeg","image/png","image/webp"];if(!allowed.includes(file.type)){msg("JPG, PNG অথবা WebP ছবি নির্বাচন করুন।",true);input.value="";return}if(file.size>3*1024*1024){msg("ছবির আকার 3 MB-এর কম হতে হবে",true);input.value="";return}const preview=$("editProductImagePreview"),status=$("editProductImageStatus");if(preview){if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);preview.dataset.objectUrl=URL.createObjectURL(file);preview.src=preview.dataset.objectUrl;preview.style.display="block"}if(status)status.textContent="নতুন ছবি নির্বাচন করা হয়েছে। Save চাপলে Cloud-এ সংরক্ষণ হবে।"}
 async function saveProductEdits(){
- let uploadedPath=null;
+ const saveButton=document.querySelector('#view button[onclick="saveProductEdits()"]');
+ const setStatus=t=>{const el=$("editProductImageStatus");if(el)t&&(el.textContent=t)};
  try{
   if(!user||!["owner","seller"].includes(userRole))throw Error("অনুমোদিত account প্রয়োজন");
   if(!navigator.onLine)throw Error("Update করতে Internet connection প্রয়োজন");
@@ -1313,47 +1314,53 @@ async function saveProductEdits(){
   const name=$("editProductName").value.trim(),pack=Number($("editProductPackSize").value);
   if(!name)throw Error("Product name খালি রাখা যাবে না");
   if(!Number.isInteger(pack)||pack<1)throw Error("এক বক্সে পিসের সংখ্যা ১ বা তার বেশি পূর্ণসংখ্যা দিন");
+  const barcode=$("editProductBarcode").value.trim()||null;
   const updates={
    name,
    generic_name:$("editProductGeneric").value.trim()||null,
    company:$("editProductCompany").value.trim()||null,
-   barcode:$("editProductBarcode").value.trim()||null,
+   barcode,
    category:$("editProductCategory").value.trim()||null,
    pack_size:pack,
    unit:$("editProductUnit").value.trim()||"পিস",
    pack_unit:$("editProductPackUnit").value.trim()||"বক্স",
    piece_unit:$("editProductPieceUnit").value.trim()||"পিস",
-   pack_barcode:$("editProductPackBarcode").value.trim()||null,
-   unit_barcode:$("editProductUnitBarcode").value.trim()||null,
+   pack_barcode:barcode,
+   unit_barcode:null,
    image_url:p.image_url||null
   };
   const imageFile=$("editProductImageFile")?.files?.[0];
   if(imageFile){
-   if(!imageFile.type.startsWith("image/"))throw Error("শুধু ছবি নির্বাচন করুন");
+   const allowed=["image/jpeg","image/png","image/webp"];
+   if(!allowed.includes(imageFile.type))throw Error("JPG, PNG অথবা WebP ছবি নির্বাচন করুন।");
    if(imageFile.size>3*1024*1024)throw Error("ছবির আকার 3 MB-এর কম হতে হবে");
-   const ext=(imageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+   setStatus("ছবি Cloud-এ Upload হচ্ছে…");
+   const ext=imageFile.type==="image/png"?"png":imageFile.type==="image/webp"?"webp":"jpg";
    const path=String(tenantOwnerId)+"/"+id+"/"+Date.now()+"-product."+ext;
-   const {data:uploaded,error:uploadError}=await db.storage.from("pharmacy-product-images").upload(path,imageFile,{contentType:imageFile.type,upsert:true,cacheControl:"3600"});
+   const {data:uploaded,error:uploadError}=await db.storage.from("pharmacy-product-images").upload(path,imageFile,{contentType:imageFile.type,upsert:false,cacheControl:"3600"});
    if(uploadError)throw Error("ছবি Cloud-এ Upload হয়নি: "+(uploadError.message||String(uploadError)));
    if(!uploaded?.path)throw Error("ছবি Upload হয়েছে কি না নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।");
-   uploadedPath=uploaded.path;
    const {data:publicData}=db.storage.from("pharmacy-product-images").getPublicUrl(uploaded.path);
    if(!publicData?.publicUrl)throw Error("ছবির Public URL তৈরি করা যায়নি।");
    updates.image_url=publicData.publicUrl;
   }
+  if(saveButton){saveButton.disabled=true;saveButton.textContent="Saving…"}
   const {data:saved,error:saveError}=await db.from("pharmacy_products").update(updates).eq("id",id).eq("owner_id",tenantOwnerId).select("id,image_url").maybeSingle();
   if(saveError)throw Error("Product তথ্য Database-এ Save হয়নি: "+(saveError.message||String(saveError)));
   if(!saved)throw Error("Product Update হয়নি: Owner permission বা Product ID মিলছে না।");
+  Object.assign(p,updates);
   if(imageFile&&(!saved.image_url||saved.image_url!==updates.image_url))throw Error("Product তথ্য Save হয়েছে, কিন্তু ছবির URL Database-এ নিশ্চিত হয়নি।");
-  await load();
+  if(imageFile){const st=$("editProductImageStatus");if(st)st.textContent="ছবি Cloud-এ সফলভাবে Save হয়েছে।"}
+  let refreshed=true;
+  try{await load()}catch(refreshError){refreshed=false}
   selectedProductId=id;
   go("Product Details");
-  msg(imageFile?"Product-এর তথ্য ও Gallery-এর ছবি Cloud-এ Save হয়েছে।":"Product-এর তথ্য Update হয়েছে। Purchase/Sales history অপরিবর্তিত আছে।");
+  msg(imageFile?(refreshed?"Product-এর তথ্য ও Gallery-এর ছবি Cloud-এ Save হয়েছে।":"ছবি ও Product তথ্য Cloud-এ Save হয়েছে। তালিকা Refresh করা যায়নি; পরে Sync করুন।"):"Product-এর তথ্য Update হয়েছে। Purchase/Sales history অপরিবর্তিত আছে।");
  }catch(e){
   const raw=e?.message||String(e);
-  const friendly=raw.includes("Unexpected token")?"Server থেকে JSON-এর বদলে HTML এসেছে। Internet/API সংযোগে সমস্যা—Refresh করে আবার চেষ্টা করুন।":raw;
+  const friendly=raw.includes("Unexpected token")?"Storage/API থেকে JSON-এর বদলে HTML এসেছে। Upload সম্পন্ন হয়নি—এবার JPG/PNG/WebP ছবি দিয়ে আবার চেষ্টা করুন।":raw;
   msg("Product Update হয়নি: "+friendly,true);
- }
+ }finally{if(saveButton){saveButton.disabled=false;saveButton.textContent="Product Information Save"}}
 }
 function purchasePage(v){v.innerHTML='<h2>Purchase / Stock In</h2><div class="panel"><div class="row"><div class="field"><label>Supplier</label><select id="pusup"><option value="">— Select supplier —</option>'+suppliers.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join("")+'</select></div>'+formField("puinv","Invoice number")+'</div><div class="row"><div class="field"><label>Product</label><select id="puprod">'+products.filter(p=>p.is_active!==false).map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("")+'</select></div>'+formField("pubatch","Batch number")+formField("puexp","Expiry date","date")+formField("puqty","Quantity","number")+formField("pucost","Cost / unit","number")+formField("puprice","Sale / unit","number")+'<button onclick="addPurchaseItem()">Add item</button></div><div id="pucart">'+cartTable(purchaseCart)+'</div><div class="row">'+formField("pupaid","Amount paid","number")+'<button onclick="savePurchase()">Save purchase</button></div><p id="notice"></p></div>'+'<div class="panel"><div class="row" style="align-items:center;justify-content:space-between"><h3>Purchase History</h3><button type="button" class="secondary" onclick="go(\'Purchase History\')">Open full page →</button></div>'+table(["Date","Invoice","Total","Paid","Receipt","Delete"],purchases.map(x=>[fmt(x.purchased_at),esc(x.invoice_no||"—"),money(x.total),money(x.paid),'<button type="button" class="secondary wahed-view-receipt" onclick="showPurchaseHistoryReceipt(\''+esc(x.id)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2.2-1.6L13.5 21l-2-1.6L9.2 21 6 19.2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>View Receipt</span></button>',recordDeleteButton("purchase",x.id)]))+'</div>'}
 function purchaseHistoryPage(v){v.innerHTML='<div class="row" style="align-items:center;justify-content:space-between"><h2>Purchase History</h2><button type="button" class="secondary" onclick="go(\'Purchase\')">← Purchase / Stock In</button></div><div class="panel">'+table(["Date","Invoice","Total","Paid","Receipt","Delete"],purchases.map(x=>[fmt(x.purchased_at),esc(x.invoice_no||"—"),money(x.total),money(x.paid),'<button type="button" aria-label="View purchase receipt" title="View Receipt" class="wahed-view-receipt" onclick="showPurchaseHistoryReceipt(\''+esc(x.id)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2.2-1.6L13.5 21l-2-1.6L9.2 21 6 19.2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>View Receipt</span></button>',recordDeleteButton("purchase",x.id)]))+'</div>'}
