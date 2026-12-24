@@ -817,16 +817,7 @@ window.__wahedBootWatchdog=setTimeout(()=>{
  window.addEventListener("unhandledrejection",e=>showFailure(e.reason&&e.reason.message||e.reason||"Startup error"));
 })();
 </script>
-<script>
-/* Prevent an endless splash screen if the external login library is slow. */
-window.__wahedBootWatchdog=setTimeout(()=>{
- const boot=document.getElementById("boot"),auth=document.getElementById("auth");
- if(boot)boot.classList.add("hidden");
- const app=document.getElementById("app");if(app)app.classList.add("hidden");
- document.body.classList.add("auth-ready");
- if(auth){auth.classList.remove("hidden");const login=document.getElementById("loginPanel");if(login)login.classList.remove("hidden");const signup=document.getElementById("signupPanel");if(signup)signup.classList.add("hidden");const m=document.getElementById("loginMsg");if(m){if(!m.textContent||m.textContent==="Error"){m.textContent="App startup timeout: Login service response পাওয়া যায়নি। পেজ Refresh করে আবার চেষ্টা করুন।";m.className="error";}}}
-},45000);
-</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.57.0'"></script>
 <script>
 const SB_URL="https://qgnkitvtfyeyfokggimr.supabase.co";
