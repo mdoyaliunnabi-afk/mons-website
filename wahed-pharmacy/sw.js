@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v284-startup-watchdog-fix";;
+const CACHE="wahed-pos-v285-edit-product-gallery";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
