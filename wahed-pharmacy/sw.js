@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v283-paper-size";;
+const CACHE="wahed-pos-v284-startup-watchdog-fix";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
