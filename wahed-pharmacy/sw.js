@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v269-app-recovery";;
+const CACHE="wahed-pos-v270-no-startup-splash";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
