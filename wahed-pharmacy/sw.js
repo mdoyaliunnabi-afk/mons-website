@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v250-mobile-pdf-fallback";
+const CACHE="wahed-pos-v251-report-fit";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
