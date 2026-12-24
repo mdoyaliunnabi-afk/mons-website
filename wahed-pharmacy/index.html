@@ -4,7 +4,7 @@
 <link rel="dns-prefetch" href="//qgnkitvtfyeyfokggimr.supabase.co">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-25-json-image-upload-v295">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-25-local-product-images-v296">
 <meta name="description" content="Wahed Pharmacy Bogura – Wahed Pharmacy POS, a mobile-friendly pharmacy management app for medicine sales, purchases, stock, barcode scanning, batch and expiry tracking in Kutubpur, Shariakandi, Bogura, Bangladesh.">
 <meta name="keywords" content="Wahed Pharmacy Bogura, Wahed Pharmacy POS, Wahed Pharmacy Kutubpur, Wahed Pharmacy Shariakandi, Kutubpur Shariakandi Bogura Bangladesh, pharmacy POS Bangladesh, medicine shop management, pharmacy billing software, medicine stock management, barcode pharmacy POS">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -1358,8 +1358,8 @@ async function saveProductEdits(){
    const allowed=["image/jpeg","image/png","image/webp"];
    if(!allowed.includes(imageFile.type))throw Error("JPG, PNG অথবা WebP ছবি নির্বাচন করুন।");
    if(imageFile.size>3*1024*1024)throw Error("ছবির আকার 3 MB-এর কম হতে হবে");
-   setStatus("ছবি Cloud-এ Upload হচ্ছে…");
-   updates.image_url=await uploadProductImageToCloud(imageFile,id);
+   setStatus("ছবি প্রস্তুত হচ্ছে…");
+   updates.image_url=await imageFileToDataUrl(imageFile);
   }
   if(saveButton){saveButton.disabled=true;saveButton.textContent="Saving…"}
   const {data:saved,error:saveError}=await db.from("pharmacy_products").update(updates).eq("id",id).eq("owner_id",tenantOwnerId).select("id,image_url").maybeSingle();
