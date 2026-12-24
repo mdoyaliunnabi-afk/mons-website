@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v251-report-fit";
+const CACHE="wahed-pos-v252-report-portrait-save";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
