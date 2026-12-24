@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v291-gateway-auth";;
+const CACHE="wahed-pos-v292-user-jwt";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
