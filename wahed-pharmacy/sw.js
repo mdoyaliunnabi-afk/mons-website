@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v256-report-width-scroll";
+const CACHE="wahed-pos-v257-report-download-onetap";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
