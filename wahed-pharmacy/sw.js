@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v254-complete-pdf-download-fix";
+const CACHE="wahed-pos-v255-pdf-fit-width";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
