@@ -4,7 +4,7 @@
 <link rel="dns-prefetch" href="//qgnkitvtfyeyfokggimr.supabase.co">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-25-product-form-unified-v299">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-25-product-form-unified-v300">
 <meta name="description" content="Wahed Pharmacy Bogura – Wahed Pharmacy POS, a mobile-friendly pharmacy management app for medicine sales, purchases, stock, barcode scanning, batch and expiry tracking in Kutubpur, Shariakandi, Bogura, Bangladesh.">
 <meta name="keywords" content="Wahed Pharmacy Bogura, Wahed Pharmacy POS, Wahed Pharmacy Kutubpur, Wahed Pharmacy Shariakandi, Kutubpur Shariakandi Bogura Bangladesh, pharmacy POS Bangladesh, medicine shop management, pharmacy billing software, medicine stock management, barcode pharmacy POS">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -1159,10 +1159,11 @@ function addProductPage(v){
  </div>
  <button type="button" class="save-product-btn" onclick="saveProduct()">Product Information Save</button>
  <hr><h3>Initial Stock (নতুন Batch)</h3>
- <div class="row">${formField("pbatch","Batch Number")}${formField("pexpiry","Expiry Date","date")}${formField("pstockbox","Quantity (Boxes)","number")}${formField("ppack","Pieces per Box","number")}${formField("ppricebuy","Buy Price / Box ৳","number")}${formField("ppricesell","Sell Price / Box ৳","number")}</div>
+ <div class="row">${formField("pbatch","Batch Number")}${formField("pexpiry","Expiry Date","date")}${formField("pstockbox","Quantity (Boxes)","number")}<div class="field"><label>Pieces per Box</label><input id="pstockpack" type="number" readonly aria-label="Pieces per Box; same as Pack Size"></div>${formField("ppricebuy","Buy Price / Box ৳","number")}${formField("ppricesell","Sell Price / Box ৳","number")}</div>
  <p id="barcodeLookupStatus" class="muted" aria-live="polite"></p><p id="notice"></p>
 </div>`;
- restoreProductDraft();
+ const packInput=$("ppack"),stockPack=$("pstockpack");if(packInput&&stockPack){stockPack.value=packInput.value;packInput.addEventListener("input",()=>stockPack.value=packInput.value)}
+ restoreProductDraft();if(stockPack&&packInput)stockPack.value=packInput.value;
 }
 function saveProductDraft(){try{const ids=["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
 function restoreProductDraft(){try{const raw=sessionStorage.getItem("wahedProductDraft");if(!raw)return;const draft=JSON.parse(raw);Object.keys(draft).forEach(id=>{const el=$(id);if(el&&draft[id]!=null)el.value=draft[id]});if(draft.pimageurl){const status=$("barcodeLookupStatus");if(status)status.textContent="আগের Product তথ্য ফিরিয়ে আনা হয়েছে।";} }catch(e){}}
