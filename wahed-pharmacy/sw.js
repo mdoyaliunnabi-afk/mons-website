@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v293-sdk-invoke";;
+const CACHE="wahed-pos-v294-error-detail";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
