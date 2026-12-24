@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v275-syntax-fix";;
+const CACHE="wahed-pos-v276-mobile-report-fit";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
