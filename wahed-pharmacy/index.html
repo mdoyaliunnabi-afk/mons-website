@@ -4,7 +4,7 @@
 <link rel="dns-prefetch" href="//qgnkitvtfyeyfokggimr.supabase.co">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-23-customer-details-v214">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-25-product-gallery-storage-v288">
 <meta name="description" content="Wahed Pharmacy Bogura – Wahed Pharmacy POS, a mobile-friendly pharmacy management app for medicine sales, purchases, stock, barcode scanning, batch and expiry tracking in Kutubpur, Shariakandi, Bogura, Bangladesh.">
 <meta name="keywords" content="Wahed Pharmacy Bogura, Wahed Pharmacy POS, Wahed Pharmacy Kutubpur, Wahed Pharmacy Shariakandi, Kutubpur Shariakandi Bogura Bangladesh, pharmacy POS Bangladesh, medicine shop management, pharmacy billing software, medicine stock management, barcode pharmacy POS">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -1167,9 +1167,12 @@ async function previewProductImage(input){
  try{
   if(!user)throw Error("আগে Owner/Seller account দিয়ে Login করুন");
   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-  const path=(tenantOwnerId||user.id)+"/"+Date.now()+"."+ext;
-  const {data,error}=await db.storage.from("pharmacy-product-images").upload(path,file,{contentType:file.type,upsert:true});
-  if(error)throw error;
+  if(!tenantOwnerId)throw Error("Owner workspace শনাক্ত করা যায়নি। আবার Login করুন।");
+  const unique=(window.crypto&&typeof window.crypto.randomUUID==="function")?window.crypto.randomUUID():(Date.now()+"-"+Math.random().toString(36).slice(2));
+  const path=String(tenantOwnerId)+"/"+unique+"."+ext;
+  const {data,error}=await db.storage.from("pharmacy-product-images").upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+  if(error)throw Error((error.statusCode?"HTTP "+error.statusCode+": ":"")+(error.message||String(error)));
+  if(!data?.path)throw Error("Storage upload confirm হয়নি।");
   const {data:pub}=db.storage.from("pharmacy-product-images").getPublicUrl(data.path);
   $("pimageurl").value=pub.publicUrl;
   if(status)status.textContent="ছবি Cloud-এ সংরক্ষিত হয়েছে। Product Save করলে যুক্ত হবে।";
@@ -1336,20 +1339,14 @@ async function saveProductEdits(){
    if(imageFile.size>3*1024*1024)throw Error("ছবির আকার 3 MB-এর কম হতে হবে");
    setStatus("ছবি Cloud-এ Upload হচ্ছে…");
    const ext=imageFile.type==="image/png"?"png":imageFile.type==="image/webp"?"webp":"jpg";
-   const path=String(tenantOwnerId)+"/"+id+"/"+Date.now()+"-product."+ext;
-   const {data:authData,error:authError}=await db.auth.getSession();
-   if(authError)throw Error("Login session পাওয়া যায়নি: "+authError.message);
-   const accessToken=authData?.session?.access_token;
-   if(!accessToken)throw Error("Login session মেয়াদ শেষ। আবার Login করুন।");
-   const encodedPath=path.split("/").map(encodeURIComponent).join("/");
-   let uploadResponse;
-   try{uploadResponse=await fetch(SB_URL+"/storage/v1/object/pharmacy-product-images/"+encodedPath,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+accessToken,"Content-Type":imageFile.type,"x-upsert":"false","cache-control":"3600"},body:imageFile});}
-   catch(networkError){throw Error("Cloud Storage-এ সংযোগ করা যায়নি: "+(networkError.message||String(networkError)))}
-   const uploadText=await uploadResponse.text();
-   let uploadResult={};
-   if(uploadText){try{uploadResult=JSON.parse(uploadText)}catch(parseError){throw Error("Cloud Storage সঠিক JSON দেয়নি (HTTP "+uploadResponse.status+"): "+uploadText.replace(/\s+/g," ").slice(0,220))}}
-   if(!uploadResponse.ok)throw Error("Cloud Storage Upload ব্যর্থ (HTTP "+uploadResponse.status+"): "+(uploadResult.message||uploadResult.error||uploadResult.msg||uploadText.slice(0,220)||"Unknown error"));
-   updates.image_url=SB_URL+"/storage/v1/object/public/pharmacy-product-images/"+encodedPath;
+   const unique=(window.crypto&&typeof window.crypto.randomUUID==="function")?window.crypto.randomUUID():(Date.now()+"-"+Math.random().toString(36).slice(2));
+   const path=String(tenantOwnerId)+"/"+id+"/"+unique+"-product."+ext;
+   const {data:uploadData,error:uploadError}=await db.storage.from("pharmacy-product-images").upload(path,imageFile,{cacheControl:"3600",contentType:imageFile.type,upsert:false});
+   if(uploadError)throw Error("Cloud Storage Upload ব্যর্থ"+(uploadError.statusCode?" (HTTP "+uploadError.statusCode+")":"")+": "+(uploadError.message||String(uploadError)));
+   if(!uploadData?.path)throw Error("Cloud Storage upload confirm হয়নি; Product Save বন্ধ রাখা হয়েছে।");
+   const {data:publicData}=db.storage.from("pharmacy-product-images").getPublicUrl(uploadData.path);
+   if(!publicData?.publicUrl)throw Error("ছবির Public URL তৈরি হয়নি।");
+   updates.image_url=publicData.publicUrl;
   }
   if(saveButton){saveButton.disabled=true;saveButton.textContent="Saving…"}
   const {data:saved,error:saveError}=await db.from("pharmacy_products").update(updates).eq("id",id).eq("owner_id",tenantOwnerId).select("id,image_url").maybeSingle();
