@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v280-walkin-details";;
+const CACHE="wahed-pos-v281-new-customer";;
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
