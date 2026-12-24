@@ -1337,12 +1337,19 @@ async function saveProductEdits(){
    setStatus("ছবি Cloud-এ Upload হচ্ছে…");
    const ext=imageFile.type==="image/png"?"png":imageFile.type==="image/webp"?"webp":"jpg";
    const path=String(tenantOwnerId)+"/"+id+"/"+Date.now()+"-product."+ext;
-   const {data:uploadData,error:uploadError}=await db.storage.from("pharmacy-product-images").upload(path,imageFile,{cacheControl:"3600",contentType:imageFile.type,upsert:false});
-   if(uploadError)throw Error("ছবি Cloud Storage-এ Upload হয়নি: "+(uploadError.message||String(uploadError)));
-   if(!uploadData?.path)throw Error("Storage Upload নিশ্চিত করা যায়নি; কোনো file path ফেরত আসেনি।");
-   const {data:publicData}=db.storage.from("pharmacy-product-images").getPublicUrl(path);
-   if(!publicData?.publicUrl)throw Error("ছবির Public URL তৈরি করা যায়নি।");
-   updates.image_url=publicData.publicUrl;
+   const {data:authData,error:authError}=await db.auth.getSession();
+   if(authError)throw Error("Login session পাওয়া যায়নি: "+authError.message);
+   const accessToken=authData?.session?.access_token;
+   if(!accessToken)throw Error("Login session মেয়াদ শেষ। আবার Login করুন।");
+   const encodedPath=path.split("/").map(encodeURIComponent).join("/");
+   let uploadResponse;
+   try{uploadResponse=await fetch(SB_URL+"/storage/v1/object/pharmacy-product-images/"+encodedPath,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+accessToken,"Content-Type":imageFile.type,"x-upsert":"false","cache-control":"3600"},body:imageFile});}
+   catch(networkError){throw Error("Cloud Storage-এ সংযোগ করা যায়নি: "+(networkError.message||String(networkError)))}
+   const uploadText=await uploadResponse.text();
+   let uploadResult={};
+   if(uploadText){try{uploadResult=JSON.parse(uploadText)}catch(parseError){throw Error("Cloud Storage সঠিক JSON দেয়নি (HTTP "+uploadResponse.status+"): "+uploadText.replace(/\s+/g," ").slice(0,220))}}
+   if(!uploadResponse.ok)throw Error("Cloud Storage Upload ব্যর্থ (HTTP "+uploadResponse.status+"): "+(uploadResult.message||uploadResult.error||uploadResult.msg||uploadText.slice(0,220)||"Unknown error"));
+   updates.image_url=SB_URL+"/storage/v1/object/public/pharmacy-product-images/"+encodedPath;
   }
   if(saveButton){saveButton.disabled=true;saveButton.textContent="Saving…"}
   const {data:saved,error:saveError}=await db.from("pharmacy_products").update(updates).eq("id",id).eq("owner_id",tenantOwnerId).select("id,image_url").maybeSingle();
