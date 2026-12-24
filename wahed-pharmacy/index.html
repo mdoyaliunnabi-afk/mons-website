@@ -1165,7 +1165,7 @@ function addProductPage(v){
  const packInput=$("ppack"),stockPack=$("pstockpack");if(packInput&&stockPack){stockPack.value=packInput.value;packInput.addEventListener("input",()=>stockPack.value=packInput.value)}
  restoreProductDraft();if(stockPack&&packInput)stockPack.value=packInput.value;
 }
-function saveProductDraft(){try{const ids=["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
+function saveProductDraft(){try{const ids=["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct","pbatch","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
 function restoreProductDraft(){try{const raw=sessionStorage.getItem("wahedProductDraft");if(!raw)return;const draft=JSON.parse(raw);Object.keys(draft).forEach(id=>{const el=$(id);if(el&&draft[id]!=null)el.value=draft[id]});if(draft.pimageurl){const status=$("barcodeLookupStatus");if(status)status.textContent="আগের Product তথ্য ফিরিয়ে আনা হয়েছে।";} }catch(e){}}
 if(!window.wahedProductDraftBound){window.wahedProductDraftBound=true;document.addEventListener("input",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct"].includes(e.target.id))saveProductDraft()});document.addEventListener("change",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct"].includes(e.target.id))saveProductDraft()});}
 async function imageFileToDataUrl(file){
