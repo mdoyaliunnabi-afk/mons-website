@@ -1158,35 +1158,46 @@ function addProductPage(v){
 function saveProductDraft(){try{const ids=["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
 function restoreProductDraft(){try{const raw=sessionStorage.getItem("wahedProductDraft");if(!raw)return;const draft=JSON.parse(raw);Object.keys(draft).forEach(id=>{const el=$(id);if(el&&draft[id]!=null)el.value=draft[id]});if(draft.pimageurl){const status=$("barcodeLookupStatus");if(status)status.textContent="আগের Product তথ্য ফিরিয়ে আনা হয়েছে।";} }catch(e){}}
 if(!window.wahedProductDraftBound){window.wahedProductDraftBound=true;document.addEventListener("input",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct"].includes(e.target.id))saveProductDraft()});document.addEventListener("change",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pexpiry","pct"].includes(e.target.id))saveProductDraft()});}
-async function uploadProductImageToCloud(file,productId="new"){
+async function imageFileToDataUrl(file){
  if(!file)throw Error("ছবির File পাওয়া যায়নি।");
- if(!db)throw Error("Cloud Database connection পাওয়া যায়নি।");
- if(file.size<1||file.size>3*1024*1024)throw Error("ছবির আকার 3 MB-এর মধ্যে হতে হবে।");
  const allowed=["image/jpeg","image/png","image/webp"];
  if(!allowed.includes(file.type))throw Error("শুধু JPG, PNG অথবা WebP ছবি দিন।");
- const {data:{session},error:sessionError}=await db.auth.getSession();
- if(sessionError||!session?.access_token)throw Error("Login session পাওয়া যায়নি। আবার Login করুন।");
- const bytes=new Uint8Array(await file.arrayBuffer());
- let binary="";
- for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
- const payload={productId:String(productId||"new"),fileName:file.name||"product-image",mimeType:file.type,base64:btoa(binary)};
- const {data:result,error}=await db.functions.invoke("pharmacy-product-image-upload",{body:payload,headers:{Authorization:"Bearer "+session.access_token}});
- if(error){let detail=error.message||String(error);try{if(error.context&&typeof error.context.clone==="function"){const responseText=await error.context.clone().text();if(responseText)detail+=" | Server response: "+responseText.slice(0,700)}}catch(readError){}throw Error("Cloud Function: "+detail);}
- if(!result?.publicUrl)throw Error(result?.error||"Cloud Storage থেকে ছবির URL পাওয়া যায়নি।");
- return result.publicUrl;
+ if(file.size<1||file.size>3*1024*1024)throw Error("ছবির আকার 3 MB-এর মধ্যে হতে হবে।");
+ const source=URL.createObjectURL(file);
+ try{
+  const img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error("ছবিটি খোলা যাচ্ছে না। অন্য ছবি দিন।"));img.src=source});
+  let width=img.naturalWidth,height=img.naturalHeight;
+  const maxSide=1000,scale=Math.min(1,maxSide/Math.max(width,height));
+  width=Math.max(1,Math.round(width*scale));height=Math.max(1,Math.round(height*scale));
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  if(!ctx)throw Error("এই Browser-এ Image processing সমর্থিত নয়।");
+  let result="";
+  for(let pass=0;pass<5;pass++){
+   canvas.width=width;canvas.height=height;
+   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,width,height);ctx.drawImage(img,0,0,width,height);
+   for(const quality of [0.82,0.72,0.62,0.52]){
+    result=canvas.toDataURL("image/jpeg",quality);
+    if(result.length<=850000)return result;
+   }
+   width=Math.max(1,Math.round(width*0.8));height=Math.max(1,Math.round(height*0.8));
+  }
+  if(result.length>1100000)throw Error("ছবিটি ছোট করে Save করা যাচ্ছে না। আরও ছোট ছবি দিন।");
+  return result;
+ }finally{URL.revokeObjectURL(source)}
 }
 async function previewProductImage(input){
  const file=input?.files?.[0];if(!file)return;
  if(!file.type.startsWith("image/"))return msg("শুধু ছবি নির্বাচন করুন",true);
  if(file.size>3*1024*1024)return msg("ছবির আকার 3 MB-এর কম হতে হবে",true);
- const preview=$("pimagepreview"),status=$("barcodeLookupStatus");if(preview){preview.src=URL.createObjectURL(file);preview.style.display="block"}
- if(status)status.textContent="ছবি Cloud-এ আপলোড হচ্ছে…";
+ const preview=$("pimagepreview"),status=$("barcodeLookupStatus");
+ if(status)status.textContent="ছবি প্রস্তুত হচ্ছে…";
  try{
-  if(!user)throw Error("আগে Owner/Seller account দিয়ে Login করুন");
-  const publicUrl=await uploadProductImageToCloud(file,"new");
-  $("pimageurl").value=publicUrl;
-  if(status)status.textContent="ছবি Cloud-এ সংরক্ষিত হয়েছে। Product Save করলে যুক্ত হবে।";
- }catch(e){$("pimageurl").value="";if(status)status.textContent="ছবি আপলোড হয়নি: "+(e.message||e);msg("ছবি আপলোড হয়নি: "+(e.message||e),true)}
+  const dataUrl=await imageFileToDataUrl(file);
+  $("pimageurl").value=dataUrl;
+  if(preview){preview.src=dataUrl;preview.style.display="block"}
+  if(status)status.textContent="ছবি প্রস্তুত। Product Save করলে ছবিটিও Database-এ সংরক্ষিত হবে।";
+ }catch(e){$("pimageurl").value="";if(status)status.textContent=e.message||String(e);msg(e.message||String(e),true)}
 }
 async function lookupBarcode(value,targetId="pbar"){
  const code=String(value||"").replace(/[\\s-]/g,"").trim(),status=$("barcodeLookupStatus");
@@ -1356,12 +1367,12 @@ async function saveProductEdits(){
   if(!saved)throw Error("Product Update হয়নি: Owner permission বা Product ID মিলছে না।");
   Object.assign(p,updates);
   if(imageFile&&(!saved.image_url||saved.image_url!==updates.image_url))throw Error("Product তথ্য Save হয়েছে, কিন্তু ছবির URL Database-এ নিশ্চিত হয়নি।");
-  if(imageFile){const st=$("editProductImageStatus");if(st)st.textContent="ছবি Cloud-এ সফলভাবে Save হয়েছে।"}
+  if(imageFile){const st=$("editProductImageStatus");if(st)st.textContent="ছবি Database-এ সফলভাবে Save হয়েছে।"}
   let refreshed=true;
   try{await load()}catch(refreshError){refreshed=false}
   selectedProductId=id;
   go("Product Details");
-  msg(imageFile?(refreshed?"Product-এর তথ্য ও Gallery-এর ছবি Cloud-এ Save হয়েছে।":"ছবি ও Product তথ্য Cloud-এ Save হয়েছে। তালিকা Refresh করা যায়নি; পরে Sync করুন।"):"Product-এর তথ্য Update হয়েছে। Purchase/Sales history অপরিবর্তিত আছে।");
+  msg(imageFile?(refreshed?"Product-এর তথ্য ও Gallery-এর ছবি Cloud-এ Save হয়েছে।":"ছবি ও Product তথ্য Database-এ Save হয়েছে। তালিকা Refresh করা যায়নি; পরে Sync করুন।"):"Product-এর তথ্য Update হয়েছে। Purchase/Sales history অপরিবর্তিত আছে।");
  }catch(e){
   const raw=e?.message||String(e);
   msg("Product Update হয়নি: "+raw,true);
