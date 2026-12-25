@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v325-pdf-column-row-break-fix";
+const CACHE="wahed-pos-v326-pdf-remove-blank-page-break-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
