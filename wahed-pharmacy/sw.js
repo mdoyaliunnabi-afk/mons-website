@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v328-pdf-safe-page-break-repeat-head";
+const CACHE="wahed-pos-v329-pdf-syntax-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
