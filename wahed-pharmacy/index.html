@@ -970,9 +970,7 @@ function getStockNotifications(){
  const active=products.filter(p=>p.is_active!==false);
  active.forEach(p=>{const qty=batches.filter(b=>String(b.product_id)===String(p.id)).reduce((n,b)=>n+Number(b.quantity||0),0),limit=Math.max(10,Number(p.reorder_level||0));if(qty<=0)out.push({kind:"Out of stock",detail:(p.name||"Product")+" — stock 0 pcs",priority:0,productId:p.id});else if(limit>0&&qty<=limit)out.push({kind:"Low stock",detail:(p.name||"Product")+" — only "+qty+" pcs left (minimum "+limit+")",priority:1,productId:p.id})});
  batches.forEach(b=>{if(Number(b.quantity||0)<=0||!b.expiry_date)return;const d=new Date(b.expiry_date);if(Number.isNaN(d.getTime()))return;d.setHours(0,0,0,0);const p=products.find(x=>String(x.id)===String(b.product_id))||{};if(d<now)out.push({kind:"Expired",detail:(p.name||"Product")+" · Batch "+(b.batch_no||"—")+" · "+b.quantity+" pcs",priority:0,productId:p.id});else if(d<=soon)out.push({kind:"Expiring soon",detail:(p.name||"Product")+" · Batch "+(b.batch_no||"—")+" · "+fmt(b.expiry_date),priority:2,productId:p.id})});
- const grouped=new Map();
- out.forEach(item=>{const key=String(item.productId||item.detail);if(!grouped.has(key))grouped.set(key,{kind:item.kind,detail:item.detail,priority:item.priority,productId:item.productId});else{const current=grouped.get(key);if(!current.kind.split(" · ").includes(item.kind))current.kind+=" · "+item.kind;current.detail+=" / "+item.detail;current.priority=Math.min(current.priority,item.priority)}});
- return Array.from(grouped.values()).sort((a,b)=>a.priority-b.priority);
+ return out.sort((a,b)=>a.priority-b.priority);
 }
 function updateStockNotificationBell(){
  const btn=$("stockNotificationButton"),badge=$("stockNotificationCount"),list=$("stockNotificationList");if(!btn||!badge||!list)return;
