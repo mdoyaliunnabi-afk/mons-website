@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v316-notification-tap-back";
+const CACHE="wahed-pos-v317-notification-touch-back";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
