@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v305-pdf-continuous-tables";
+const CACHE="wahed-pos-v306-pdf-date-width";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
