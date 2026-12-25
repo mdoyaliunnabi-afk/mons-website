@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v326-pdf-remove-blank-page-break-fix";
+const CACHE="wahed-pos-v327-jsPDF-report-save-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
