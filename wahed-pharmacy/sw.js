@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v321-notification-phone-back";
+const CACHE="wahed-pos-v322-complete-report-column-fit";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
