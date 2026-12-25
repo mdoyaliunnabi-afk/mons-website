@@ -1330,8 +1330,8 @@ async function previewProductImage(input){
 function reuseExistingMedicineImage(){
  const imageField=$("pimageurl"),preview=$("pimagepreview");
  if(!imageField||String(imageField.value||"").trim())return false;
- const clean=v=>String(v||"").normalize("NFKC").toLocaleLowerCase().replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g," ").trim();
- const barcode=v=>String(v||"").replace(/[\\s-]/g,"").trim().toUpperCase();
+ const clean=v=>String(v||"").normalize("NFKC").toLocaleLowerCase().replace(/[\s\u200B-\u200D\uFEFF]+/g," ").trim();
+ const barcode=v=>String(v||"").replace(/[\s-]/g,"").trim().toUpperCase();
  const code=barcode($("pbar")?.value),name=clean($("pn")?.value),generic=clean($("pg")?.value),company=clean($("pc")?.value);
  if(!code&&(!name||!generic||!company))return false;
  const match=(products||[]).find(p=>{
