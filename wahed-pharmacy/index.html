@@ -1185,15 +1185,18 @@ function wahedBackHint(message){let n=document.getElementById("wahedBackHint");i
 function currentAppHistoryState(){return {wahedApp:true,kind:"app",page:page,navStack:appNavStack.slice()}}
 function initAppHistory(){
  if(appHistoryReady)return;
- // Any tap on the notification detail screen returns to the previous screen.
+ // Any direct screen touch/click on notification details returns to its source page.
  if(!window.__wahedNotificationTapBack){
   window.__wahedNotificationTapBack=true;
-  document.addEventListener("click",function(event){
+  const returnFromNotificationDetail=function(event){
    if(page!=="Stock Notification Details")return;
-   event.preventDefault();event.stopPropagation();
-   if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+   if(event&&event.type==="click"&&event.detail===0)return;
+   if(event){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();}
    backToStockNotificationList();
-  },true);
+  };
+  document.addEventListener("pointerdown",returnFromNotificationDetail,true);
+  document.addEventListener("touchstart",returnFromNotificationDetail,{capture:true,passive:false});
+  document.addEventListener("click",returnFromNotificationDetail,true);
  }
  appHistoryReady=true;historyPage="Dashboard";appNavStack=["Dashboard"];
  history.replaceState({wahedApp:true,kind:"exit"},"",location.href);
