@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v310-pdf-all-table-spacing";
+const CACHE="wahed-pos-v311-pdf-total-fit";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
