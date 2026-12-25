@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v301-report-pdf-fix";
+const CACHE="wahed-pos-v302-phone-pdf-pages";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
