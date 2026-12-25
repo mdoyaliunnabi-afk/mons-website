@@ -4,7 +4,7 @@
 <link rel="dns-prefetch" href="//qgnkitvtfyeyfokggimr.supabase.co">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-26-jsPDF-desktop-save-report-fix-v327">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=48"><link rel="shortcut icon" href="./icon.svg?v=48"><link rel="apple-touch-icon" href="./icon.svg?v=48"><title>Wahed Pharmacy Bogura | Wahed Pharmacy POS</title><meta name="wahed-build" content="2026-12-26-pdf-safe-page-break-repeat-head-v328">
 <meta name="description" content="Wahed Pharmacy Bogura – Wahed Pharmacy POS, a mobile-friendly pharmacy management app for medicine sales, purchases, stock, barcode scanning, batch and expiry tracking in Kutubpur, Shariakandi, Bogura, Bangladesh.">
 <meta name="keywords" content="Wahed Pharmacy Bogura, Wahed Pharmacy POS, Wahed Pharmacy Kutubpur, Wahed Pharmacy Shariakandi, Kutubpur Shariakandi Bogura Bangladesh, pharmacy POS Bangladesh, medicine shop management, pharmacy billing software, medicine stock management, barcode pharmacy POS">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -2068,20 +2068,20 @@ sections.forEach(function(section,idx){
 var title=clean((section.querySelector(".colTitle")||{}).textContent||"Report Details");
 var table=section.querySelector("table");
 doc.setFont("helvetica","bold");doc.setFontSize(10);
-if(y>H-24){doc.addPage();header();y=27}
+if(y>H-55){doc.addPage();header();y=27}
 doc.text(title,M,y);y+=3;
 if(table){
 var head=Array.from(table.querySelectorAll("thead tr:first-child th")).map(function(c){return clean(c.textContent)});
 var body=Array.from(table.querySelectorAll("tbody tr")).map(function(row){return Array.from(row.querySelectorAll("th,td")).map(function(c){return clean(c.textContent)})});
 if(!head.length){var first=table.querySelector("tr");if(first)head=Array.from(first.children).map(function(c){return clean(c.textContent)})}
-if(head.length)doc.autoTable({head:[head],body:body.length?body:[],startY:y,margin:{left:M,right:M,bottom:12,top:26},theme:"grid",styles:{font:"helvetica",fontSize:7,cellPadding:1.8,overflow:"linebreak",textColor:25,lineColor:175,lineWidth:.12},headStyles:{fillColor:[232,238,247],textColor:20,fontStyle:"bold"},didDrawPage:header,showHead:"everyPage",rowPageBreak:"avoid",columnStyles:(head.length===6&&/product/i.test(head.join(" "))?{0:{cellWidth:8},1:{cellWidth:26},2:{cellWidth:45},3:{cellWidth:10},4:{cellWidth:42},5:{cellWidth:42}}:{})});
+if(head.length)doc.autoTable({head:[head],body:body.length?body:[],startY:y,margin:{left:M,right:M,bottom:24,top:26},theme:"grid",styles:{font:"helvetica",fontSize:7,cellPadding:1.8,overflow:"linebreak",textColor:25,lineColor:175,lineWidth:.12},headStyles:{fillColor:[232,238,247],textColor:20,fontStyle:"bold"},didDrawPage:header,showHead:"everyPage",rowPageBreak:"avoid",pageBreak:"auto",columnStyles:(head.length===6&&/product/i.test(head.join(" "))?{0:{cellWidth:8},1:{cellWidth:26},2:{cellWidth:45},3:{cellWidth:10},4:{cellWidth:42},5:{cellWidth:42}}:{})});
 y=doc.lastAutoTable?doc.lastAutoTable.finalY+4:y+4;
 }
 var totals=Array.from(section.querySelectorAll(".totals table"));
-totals.forEach(function(t){var rows=Array.from(t.querySelectorAll("tr")).map(function(row){return Array.from(row.querySelectorAll("th,td")).map(function(c){return clean(c.textContent)})});if(rows.length){doc.autoTable({body:rows,startY:y,margin:{left:M,right:M,bottom:12,top:26},theme:"plain",styles:{font:"helvetica",fontSize:8,cellPadding:1.5,textColor:35},columnStyles:{0:{cellWidth:W/2-M},1:{halign:"right"}},didDrawPage:header});y=doc.lastAutoTable.finalY+3}});
+totals.forEach(function(t){var rows=Array.from(t.querySelectorAll("tr")).map(function(row){return Array.from(row.querySelectorAll("th,td")).map(function(c){return clean(c.textContent)})});if(rows.length){doc.autoTable({body:rows,startY:y,margin:{left:M,right:M,bottom:24,top:26},theme:"plain",styles:{font:"helvetica",fontSize:8,cellPadding:1.5,textColor:35},columnStyles:{0:{cellWidth:W/2-M},1:{halign:"right"}},didDrawPage:header});y=doc.lastAutoTable.finalY+3}});
 });
 var summary=Array.from(original.querySelectorAll(".bottomSummary>div")).map(function(el){return [clean(el.querySelector("b")?.textContent),clean(el.querySelector("strong")?.textContent)]});
-if(summary.length){if(y>H-40){doc.addPage();header();y=27}doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text("FINANCIAL SUMMARY",M,y+2);doc.autoTable({body:summary,startY:y+4,margin:{left:M,right:M,bottom:12,top:26},theme:"grid",styles:{font:"helvetica",fontSize:8,cellPadding:2},columnStyles:{0:{cellWidth:W/2-M},1:{halign:"right"}},didDrawPage:header});y=doc.lastAutoTable.finalY+4}
+if(summary.length){if(y>H-40){doc.addPage();header();y=27}doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text("FINANCIAL SUMMARY",M,y+2);doc.autoTable({body:summary,startY:y+4,margin:{left:M,right:M,bottom:24,top:26},theme:"grid",styles:{font:"helvetica",fontSize:8,cellPadding:2},columnStyles:{0:{cellWidth:W/2-M},1:{halign:"right"}},didDrawPage:header});y=doc.lastAutoTable.finalY+4}
 var note=clean((original.querySelector(".note")||{}).textContent||"");if(note){if(y>H-22){doc.addPage();header();y=27}doc.setFont("helvetica","normal");doc.setFontSize(7);doc.text(doc.splitTextToSize(note,W-2*M),M,y)}
 doc.save("wahed-pharmacy-complete-report-"+new Date().toISOString().slice(0,10)+".pdf");
 }catch(e){alert("PDF ডাউনলোড হয়নি: "+(e&&e.message||e))}
