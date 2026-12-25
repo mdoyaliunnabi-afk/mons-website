@@ -1074,7 +1074,7 @@ function stockNotificationDetailsPage(v){
  const p=products.find(x=>String(x.id)===String(n.productId))||{};const b=n.batchId?batches.find(x=>String(x.id)===String(n.batchId)):null;
  const rows=[["Problem",n.kind],["Product",p.name||"Product"],["Current stock",b?String(n.quantity??b.quantity??0)+" pcs":String(batches.filter(x=>String(x.product_id)===String(n.productId)).reduce((a,x)=>a+Number(x.quantity||0),0))+" pcs"]];
  if(b||n.batchId){rows.push(["Batch",n.batchNo||b?.batch_no||"—"],["Expiry date",n.expiryDate||b?.expiry_date||"—"],["Batch quantity",String(n.quantity??b?.quantity??0)+" pcs"])}
- v.innerHTML='<section id="stockNotificationDetailCard" class="panel" style="min-height:calc(100dvh - 190px);box-sizing:border-box;background:#fff!important;color:#111!important;border:1px solid #d1d5db!important;padding:16px;margin:0 0 12px"><h2 style="color:#111!important">Stock Notification Details</h2><h3 style="color:#111!important">'+esc(n.kind)+'</h3><p style="color:#111!important">'+esc(n.detail)+'</p><div style="overflow-x:auto;color:#111!important">'+table(["Information","Details"],rows.map(r=>[esc(r[0]),esc(r[1])]))+'</div><p style="margin-top:18px;color:#64748b!important;font-size:13px">ফিরে যেতে স্ক্রিনে যেকোনো জায়গায় চাপ দিন অথবা ফোনের Back ব্যবহার করুন।</p></section>';
+ v.innerHTML='<section id="stockNotificationDetailCard" class="panel" style="min-height:calc(100dvh - 190px);box-sizing:border-box;background:#fff!important;color:#111!important;border:1px solid #d1d5db!important;padding:16px;margin:0 0 12px"><h2 style="color:#111!important">Stock Notification Details</h2><h3 style="color:#111!important">'+esc(n.kind)+'</h3><p style="color:#111!important">'+esc(n.detail)+'</p><div style="overflow-x:auto;color:#111!important">'+table(["Information","Details"],rows.map(r=>[esc(r[0]),esc(r[1])]))+'</div></section>';
 }
 function backToStockNotificationList(){if(page!=="Stock Notification Details")return;const target=window.notificationReturnPage||"Dashboard";page=target;historyPage=target;appNavStack=target==="Dashboard"?["Dashboard"]:["Dashboard",target];if(appHistoryReady)history.replaceState(currentAppHistoryState(),"",location.href);render();const panel=$("stockNotificationPanel");if(panel)panel.classList.remove("hidden");window.scrollTo({top:0,behavior:"instant"});}
 function toggleStockNotifications(event){if(event)event.stopPropagation();const p=$("stockNotificationPanel");if(!p)return;updateStockNotificationBell();p.classList.toggle("hidden")}
@@ -1185,19 +1185,6 @@ function wahedBackHint(message){let n=document.getElementById("wahedBackHint");i
 function currentAppHistoryState(){return {wahedApp:true,kind:"app",page:page,navStack:appNavStack.slice()}}
 function initAppHistory(){
  if(appHistoryReady)return;
- // Any direct screen touch/click on notification details returns to its source page.
- if(!window.__wahedNotificationTapBack){
-  window.__wahedNotificationTapBack=true;
-  const returnFromNotificationDetail=function(event){
-   if(page!=="Stock Notification Details")return;
-   if(event&&event.type==="click"&&event.detail===0)return;
-   if(event){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();}
-   backToStockNotificationList();
-  };
-  document.addEventListener("pointerdown",returnFromNotificationDetail,true);
-  document.addEventListener("touchstart",returnFromNotificationDetail,{capture:true,passive:false});
-  document.addEventListener("click",returnFromNotificationDetail,true);
- }
  appHistoryReady=true;historyPage="Dashboard";appNavStack=["Dashboard"];
  history.replaceState({wahedApp:true,kind:"exit"},"",location.href);
  history.pushState(currentAppHistoryState(),"",location.href);
@@ -1207,7 +1194,6 @@ function initAppHistory(){
   const menu=document.getElementById("appMenu");
   if(menu&&!menu.classList.contains("hidden")){setWahedMenuOpen(false);return;}
   if(!user)return;
-  if(page==="Stock Notification Details"){const target=window.notificationReturnPage||"Dashboard";appNavStack=target==="Dashboard"?["Dashboard"]:["Dashboard",target];handlingPopstate=true;page=target;historyPage=target;render();handlingPopstate=false;const panel=$("stockNotificationPanel");if(panel)panel.classList.remove("hidden");history.replaceState(currentAppHistoryState(),"",location.href);backExitAt=0;return;}
   const state=event.state;
   // Back from an icon's root page always returns to Dashboard, never to another icon visited earlier.
   if(page!=="Dashboard"&&appNavStack.length<=2){
@@ -1238,7 +1224,6 @@ function initAppHistory(){
  });
 }
 function appBack(fallback="Dashboard"){
- if(page==="Stock Notification Details"){backToStockNotificationList();return;}
  if(page!=="Dashboard"){
   if(appNavStack.length>2&&appHistoryReady&&history.state&&history.state.wahedApp&&history.state.kind==="app"){history.back();return;}
   appNavStack=["Dashboard"];page="Dashboard";historyPage="Dashboard";
