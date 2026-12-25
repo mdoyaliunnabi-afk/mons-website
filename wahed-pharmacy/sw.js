@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v322-complete-report-column-fit";
+const CACHE="wahed-pos-v324-product-date-column-fit";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
