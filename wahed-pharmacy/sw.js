@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v313-pdf-right-safe";
+const CACHE="wahed-pos-v314-medicine-image-reuse";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
