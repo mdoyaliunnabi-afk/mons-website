@@ -1681,6 +1681,28 @@ function showSaleReceipt(r){
 }
 </style>
 
+<style id="wahed-desktop-nine-nav-border-only-v2">
+@media screen and (min-width:768px){
+  /* Remove only the visible frame around the existing nine-item navigation.
+     Do not change display, position, dimensions, spacing, padding or transforms. */
+  html body>header>#bottomTools,
+  html body>header>#bottomTools.bottom-tools,
+  html body>header>#bottomTools>button,
+  html body>header>#bottomTools>button::before,
+  html body>header>#bottomTools>button::after{
+    border:0!important;
+    border-width:0!important;
+    border-color:transparent!important;
+    outline:0!important;
+    box-shadow:none!important;
+    -webkit-box-shadow:none!important;
+  }
+  html body>header>#bottomTools{
+    background:transparent!important;
+    background-image:none!important;
+  }
+}
+</style>
 </body></html>`;
   w.document.open();w.document.write(html);w.document.close();w.focus();
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
