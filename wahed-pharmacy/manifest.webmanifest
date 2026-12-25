@@ -1,4 +1,5 @@
 {
+  "id": "/mons-website/wahed-pharmacy/",
   "name": "Wahed Pharmacy POS",
   "short_name": "Wahed POS",
   "start_url": "/mons-website/wahed-pharmacy/",
@@ -10,9 +11,9 @@
   "icons": [
     {
       "src": "/mons-website/wahed-pharmacy/icon.svg?v=49",
-      "sizes": "192x192 512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
