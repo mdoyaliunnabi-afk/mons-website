@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v306-pdf-date-width";
+const CACHE="wahed-pos-v307-pdf-uniform-columns";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
