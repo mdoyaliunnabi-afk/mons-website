@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v330-force-fresh-app-shell";
+const CACHE="wahed-pos-v331-report-script-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
