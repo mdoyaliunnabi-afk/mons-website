@@ -1,0 +1,44 @@
+{
+  "name": "wahed-pharmacy-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows desktop app wrapper for Wahed Pharmacy POS",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.wahedpharmacy.pos",
+    "productName": "Wahed Pharmacy POS",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Wahed Pharmacy POS"
+    }
+  }
+}

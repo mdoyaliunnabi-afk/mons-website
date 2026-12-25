@@ -1,0 +1,42 @@
+name: Build Wahed Pharmacy Windows App
+
+on:
+  push:
+    paths:
+      - "wahed-pharmacy-desktop/**"
+      - ".github/workflows/build-wahed-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wahed-pharmacy-desktop/package.json
+
+      - name: Install dependencies
+        working-directory: wahed-pharmacy-desktop
+        run: npm install
+
+      - name: Build Windows installer
+        working-directory: wahed-pharmacy-desktop
+        run: npm run dist
+
+      - name: Publish installer as GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: wahed-desktop-v1.0.${{ github.run_number }}
+          name: Wahed Pharmacy POS for Windows
+          draft: false
+          prerelease: false
+          files: wahed-pharmacy-desktop/dist/*.exe
