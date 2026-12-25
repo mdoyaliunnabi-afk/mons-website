@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v312-pdf-column-fit";
+const CACHE="wahed-pos-v313-pdf-right-safe";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
