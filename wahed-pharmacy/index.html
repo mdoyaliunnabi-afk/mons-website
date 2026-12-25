@@ -1185,7 +1185,7 @@ function wahedBackHint(message){let n=document.getElementById("wahedBackHint");i
 function currentAppHistoryState(){return {wahedApp:true,kind:"app",page:page,navStack:appNavStack.slice()}}
 function initAppHistory(){
  if(appHistoryReady)return;
- if(!window.__wahedNotificationOutsideBack){window.__wahedNotificationOutsideBack=true;document.addEventListener("pointerdown",function(event){if(page!=="Stock Notification Details")return;const card=document.getElementById("stockNotificationDetailCard");if(card&&!card.contains(event.target))backToStockNotificationList();},true);}
+ if(!window.__wahedNotificationOutsideBack){window.__wahedNotificationOutsideBack=true;document.addEventListener("pointerdown",function(event){if(page!=="Stock Notification Details")return;const card=document.getElementById("stockNotificationDetailCard");if(card&&!card.contains(event.target)){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();backToStockNotificationList();}},true);}
  appHistoryReady=true;historyPage="Dashboard";appNavStack=["Dashboard"];
  history.replaceState({wahedApp:true,kind:"exit"},"",location.href);
  history.pushState(currentAppHistoryState(),"",location.href);
