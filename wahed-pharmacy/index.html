@@ -1860,7 +1860,7 @@ function stockPage(v){
   const p=products.find(p=>p.id===b.product_id)||{};const ex=b.expiry_date?new Date(b.expiry_date):null;
   const status=ex&&ex<now?'<span class="error">Expired</span>':ex&&ex<soon?'<span class="pill">Expiring soon</span>':'OK';
   const binIcon='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>';
-  const action=userRole==="owner"?'<button type="button" class="stock-bin-btn" data-id="'+esc(b.id)+'" aria-label="Delete Stock" title="Delete Stock" onclick="deleteStockBatch(this.dataset.id)">'+binIcon+'</button>':'—';
+  const action=userRole==="owner"?'<button type="button" class="secondary" style="padding:6px 9px;min-height:34px" data-id="'+esc(b.id)+'" aria-label="Edit Stock Quantity" title="Edit Stock Quantity" onclick="editStockBatchQuantity(this.dataset.id)">✎ Edit</button> <button type="button" class="stock-bin-btn" data-id="'+esc(b.id)+'" aria-label="Delete Stock" title="Delete Stock" onclick="deleteStockBatch(this.dataset.id)">'+binIcon+'</button>':'—';
   const sellerRequest=userRole==="seller"?'<button type="button" class="stock-bin-btn" aria-label="Request Stock Delete" title="Request Stock Delete" onclick="requestStockDelete(&quot;'+b.id+'&quot;)" style="color:var(--text)">'+binIcon+'</button>':"";
   return [esc(p.name||"—"),esc(b.batch_no),fmt(b.expiry_date),b.quantity,money(b.cost_price),money(b.sale_price),status,'<button type="button" class="secondary wahed-view-receipt" onclick="showStockReceipt(\''+esc(b.id)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2.2-1.6L13.5 21l-2-1.6L9.2 21 6 19.2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>View Receipt</span></button>',userRole==="seller"?sellerRequest:action]
  }));
@@ -1882,6 +1882,25 @@ async function deleteStockBatch(id){
  if(r.error){msg("Stock Delete হয়নি: "+r.error.message,true);return}
  await load();msg("Stock Batch Delete হয়েছে; Activity সংরক্ষিত আছে।");
 }
+async function editStockBatchQuantity(id){
+ if(userRole!=="owner"){msg("শুধু Owner Stock Quantity Edit করতে পারবেন।",true);return}
+ const b=batches.find(x=>String(x.id)===String(id));if(!b){msg("Stock Batch পাওয়া যায়নি।",true);return}
+ const p=products.find(x=>String(x.id)===String(b.product_id))||{};
+ const raw=prompt((p.name||"Product")+" · Batch "+(b.batch_no||"")+"\nবর্তমান Stock: "+b.quantity+" pcs\nনতুন Stock Quantity (pcs) লিখুন:",String(b.quantity??0));
+ if(raw===null)return;
+ const qty=Number(raw);
+ if(raw.trim()===""||!Number.isFinite(qty)||qty<0){msg("সঠিক Stock Quantity লিখুন (0 বা তার বেশি)।",true);return}
+ const reason=prompt("Stock পরিবর্তনের কারণ (ঐচ্ছিক):","Manual stock correction");
+ if(reason===null)return;
+ try{
+  if(!navigator.onLine)throw Error("Stock Edit করতে Internet connection প্রয়োজন।");
+  const {data,error}=await db.rpc("pharmacy_owner_set_stock_quantity",{p_batch_id:id,p_new_quantity:qty,p_reason:reason.trim()||"Manual stock correction"});
+  if(error)throw error;
+  await load();
+  msg("Stock Quantity সফলভাবে "+Number(data??qty)+" pcs করা হয়েছে। পুরোনো Sales/Purchase হিসাব অপরিবর্তিত আছে।");
+ }catch(e){msg("Stock Edit হয়নি: "+(e?.message||String(e)),true)}
+}
+
 function customerSalesDue(customerId){const ids=new Set(sales.filter(s=>s.customer_id===customerId).map(s=>s.id));const base=sales.filter(s=>s.customer_id===customerId).reduce((sum,s)=>sum+Math.max(0,Number(s.total||0)-Number(s.paid||0)),0);const returned=returns.filter(r=>r.return_type==="sale"&&ids.has(r.sale_id)).reduce((sum,r)=>sum+Math.max(0,Number(r.total||0)-Number(r.cash_refund||0)),0);return Math.max(0,base-returned)}
 function customerReceived(customerId){return customerPayments.filter(p=>p.customer_id===customerId).reduce((sum,p)=>sum+Number(p.amount||0),0)}
 function customerBalance(customer){return Math.max(0,Number(customer.opening_due||0)+customerSalesDue(customer.id)-customerReceived(customer.id))}
