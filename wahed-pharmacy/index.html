@@ -1932,6 +1932,18 @@ async function deleteCustomerRecord(customerId){
  await load();
  msg("কাস্টমারের তথ্য ও বাকি Delete হয়েছে। পুরোনো বিক্রি/পেমেন্টের রেকর্ড রাখা হয়েছে।");
 }
+async function saveCustomerReportPdf(reportWindow){
+ const btn=reportWindow.document.getElementById("customerSavePdf");
+ if(!btn)return;
+ btn.disabled=true;btn.textContent="PDF তৈরি হচ্ছে…";
+ function loadPdfLib(url){return new Promise((resolve,reject)=>{const sc=reportWindow.document.createElement("script");let done=false;const timer=setTimeout(()=>{if(done)return;done=true;sc.remove();reject(new Error("PDF library load timeout"));},12000);sc.src=url;sc.onload=()=>{if(done)return;done=true;clearTimeout(timer);resolve();};sc.onerror=()=>{if(done)return;done=true;clearTimeout(timer);sc.remove();reject(new Error("PDF library load failed"));};reportWindow.document.head.appendChild(sc);});}
+ try{
+  if(!reportWindow.html2pdf){const urls=["https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js","https://unpkg.com/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js","https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js"];let loaded=false;for(const url of urls){try{await loadPdfLib(url);if(reportWindow.html2pdf){loaded=true;break;}}catch(e){}}if(!loaded)throw new Error("PDF লাইব্রেরি লোড হয়নি। Internet সংযোগ পরীক্ষা করুন।");}
+  await reportWindow.html2pdf().set({margin:[8,7,8,7],filename:"wahed-pharmacy-customer-details-due-"+new Date().toISOString().slice(0,10)+".pdf",image:{type:"jpeg",quality:0.96},html2canvas:{scale:1.7,useCORS:true,backgroundColor:"#ffffff",logging:false,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"landscape",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr","h3","h4"]}}).from(reportWindow.document.getElementById("customerPdfContent")).save();
+  btn.textContent="✓ PDF Saved";
+ }catch(e){reportWindow.alert("PDF সেভ হয়নি: "+(e&&e.message||e));btn.textContent="⬇ Save PDF to Phone";}
+ finally{btn.disabled=false;}
+}
 function downloadCustomerDuePDF(){
  const all=customers.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
  const total=k=>all.reduce((sum,c)=>sum+Number(k(c)||0),0);
@@ -1950,20 +1962,9 @@ function downloadCustomerDuePDF(){
  const w=window.open('','_blank');if(!w){alert('Allow pop-ups, then try again.');return;}
  const html='<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Complete Customer Details & Due Ledger</title><style>'+
  '*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#17243b;margin:0;background:#f3f5f8}#customerPdfContent{background:#fff;width:100%;max-width:1100px;margin:12px auto;padding:16px}h1{font-size:20px;margin:0 0 6px}h3{font-size:14px;margin:0 0 6px}h4{font-size:12px;margin:10px 0 5px}p{margin:4px 0 8px}table{width:100%;border-collapse:collapse;margin:5px 0 10px;table-layout:auto}th,td{border:1px solid #aab3c0;padding:5px;text-align:left;overflow-wrap:anywhere}th{background:#edf2f7}.summary td{text-align:right}.customer{border:1px solid #cbd5e1;border-radius:5px;padding:10px;margin:12px 0}.totals{font-weight:bold;background:#f1f5f9;padding:9px;margin:10px 0}.report-actions{position:sticky;top:0;z-index:20;display:flex;gap:8px;padding:10px;background:#f4f6fa;border-bottom:1px solid #d5dbe4}.report-actions button{flex:1;min-height:44px;padding:10px 8px;border:0;border-radius:8px;background:#1769aa;color:#fff;font-weight:700;font-size:14px}.report-actions .print{background:#334155}.report-actions button:disabled{opacity:.65}@media(max-width:600px){#customerPdfContent{padding:10px;margin:0}body{font-size:11px}th,td{padding:4px 3px;font-size:10px}.customer{padding:7px;margin:8px 0}.report-actions{position:sticky;gap:6px;padding:8px}.report-actions button{font-size:12px}}@page{size:A4 landscape;margin:8mm}@media print{body{background:#fff}#customerPdfContent{max-width:none;margin:0;padding:0}.report-actions{display:none!important}.customer{break-inside:auto;page-break-inside:auto}tr{break-inside:avoid;page-break-inside:avoid}}'+
- '</style></head><body><div class="report-actions"><button type="button" id="customerSavePdf">⬇ Save PDF to Phone</button><button type="button" class="print" onclick="window.print()">🖨 Print</button></div><main id="customerPdfContent"><h1>Wahed Pharmacy — Complete Customer Details & Jama-Baki Ledger</h1><p>Generated: '+safe(new Date().toLocaleString())+'</p><div class="totals">মোট কাস্টমার: '+all.length+' | মোট আগের বাকি: '+money(total(c=>c.opening_due))+' | মোট বিক্রির বাকি: '+money(total(c=>customerSalesDue(c.id)))+' | মোট জমা: '+money(total(c=>customerReceived(c.id)))+' | মোট বর্তমান বাকি: '+money(total(c=>customerBalance(c)))+'</div>'+
+ '</style></head><body><div class="report-actions"><button type="button" id="customerSavePdf" onclick="window.opener.saveCustomerReportPdf(window)">⬇ Save PDF to Phone</button><button type="button" class="print" onclick="window.print()">🖨 Print</button></div><main id="customerPdfContent"><h1>Wahed Pharmacy — Complete Customer Details & Jama-Baki Ledger</h1><p>Generated: '+safe(new Date().toLocaleString())+'</p><div class="totals">মোট কাস্টমার: '+all.length+' | মোট আগের বাকি: '+money(total(c=>c.opening_due))+' | মোট বিক্রির বাকি: '+money(total(c=>customerSalesDue(c.id)))+' | মোট জমা: '+money(total(c=>customerReceived(c.id)))+' | মোট বর্তমান বাকি: '+money(total(c=>customerBalance(c)))+'</div>'+
  (rows||'<p>কোনো কাস্টমার নেই।</p>')+'</main></body></html>';
  w.document.open();w.document.write(html);w.document.close();w.focus();
- const saveBtn=w.document.getElementById("customerSavePdf");
- if(saveBtn)saveBtn.addEventListener("click",async function(){
-  saveBtn.disabled=true;saveBtn.textContent="PDF তৈরি হচ্ছে…";
-  function loadPdfLib(url){return new Promise(function(resolve,reject){var sc=w.document.createElement("script"),done=false,t=setTimeout(function(){if(done)return;done=true;sc.remove();reject(new Error("PDF library load timeout"));},10000);sc.src=url;sc.onload=function(){if(done)return;done=true;clearTimeout(t);resolve();};sc.onerror=function(){if(done)return;done=true;clearTimeout(t);sc.remove();reject(new Error("PDF library load failed"));};w.document.head.appendChild(sc);});}
-  try{
-   if(!w.html2pdf){var urls=["https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js","https://unpkg.com/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js","https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js"],ok=false;for(var u of urls){try{await loadPdfLib(u);if(w.html2pdf){ok=true;break;}}catch(e){}}if(!ok)throw new Error("PDF library load হয়নি। Internet সংযোগ পরীক্ষা করুন।");}
-   await w.html2pdf().set({margin:[8,7,8,7],filename:"wahed-pharmacy-customer-details-due-"+new Date().toISOString().slice(0,10)+".pdf",image:{type:"jpeg",quality:0.96},html2canvas:{scale:1.7,useCORS:true,backgroundColor:"#ffffff",logging:false,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"landscape",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr","h3","h4"]}}).from(w.document.getElementById("customerPdfContent")).save();
-   saveBtn.textContent="✓ PDF Saved";
-  }catch(e){w.alert("PDF সেভ হয়নি: "+(e&&e.message||e)+"\\nInternet সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");saveBtn.textContent="⬇ Save PDF to Phone";}
-  finally{saveBtn.disabled=false;}
- });
 }
 function customerPage(v){
  const today=new Date().toISOString().slice(0,10);
