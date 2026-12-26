@@ -1932,6 +1932,14 @@ async function deleteCustomerRecord(customerId){
  await load();
  msg("কাস্টমারের তথ্য ও বাকি Delete হয়েছে। পুরোনো বিক্রি/পেমেন্টের রেকর্ড রাখা হয়েছে।");
 }
+function downloadCustomerDuePDF(){
+ const rows=customers.map(c=>({name:c.name||'-',phone:c.phone||'-',opening:Number(c.opening_due||0),sales:customerSalesDue(c.id),received:customerReceived(c.id),due:customerBalance(c)})).filter(x=>x.due>0.001).sort((a,b)=>b.due-a.due);
+ const total=k=>rows.reduce((a,x)=>a+x[k],0);
+ const w=window.open('','_blank');if(!w){alert('Allow pop-ups, then try again.');return;}
+ const body=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${x.name}</td><td>${x.phone}</td><td>${x.opening.toFixed(2)}</td><td>${x.sales.toFixed(2)}</td><td>${x.received.toFixed(2)}</td><td>${x.due.toFixed(2)}</td></tr>`).join('');
+ const html=`<!doctype html><html><head><meta charset='utf-8'><title>Customer Due</title><style>body{font:12px Arial;margin:18px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:7px;text-align:right}th{background:#eee}td:nth-child(2),td:nth-child(3){text-align:left}@page{size:A4 landscape;margin:10mm}</style></head><body><h2>Wahed Pharmacy - Customer Due Report</h2><p>Generated: ${new Date().toLocaleString()}</p><p>Customers with due: ${rows.length} | Total current due: BDT ${total('due').toFixed(2)}</p><table><thead><tr><th>SL</th><th>Customer</th><th>Mobile</th><th>Opening Due</th><th>Sales Due</th><th>Received</th><th>Current Due</th></tr></thead><tbody>${body||`<tr><td colspan='7'>No customer due</td></tr>`}</tbody><tfoot><tr><th colspan='3'>Total</th><th>${total('opening').toFixed(2)}</th><th>${total('sales').toFixed(2)}</th><th>${total('received').toFixed(2)}</th><th>${total('due').toFixed(2)}</th></tr></tfoot></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>`;
+ w.document.open();w.document.write(html);w.document.close();w.focus();
+}
 function customerPage(v){
  const today=new Date().toISOString().slice(0,10);
  v.innerHTML='<h2>Customers — কাস্টমার ও বাকি</h2>'+
@@ -1943,7 +1951,7 @@ function customerPage(v){
  '<div class="field"><label for="custPayDate">টাকা জমার তারিখ</label><input id="custPayDate" type="date" value="'+today+'"></div>'+
  '<div class="field"><label for="custPayNote">নোট (ঐচ্ছিক)</label><input id="custPayNote" placeholder="যেমন: নগদ / বিকাশ"></div>'+
  '<button type="button" onclick="saveCustomerPayment()">পেমেন্ট সংরক্ষণ</button></div></div>'+
- '<div class="panel"><h3>কাস্টমারের বাকি হিসাব</h3>'+table(["নাম","মোবাইল","Call","আগের বাকি","বিক্রির বাকি","জমা","বর্তমান বাকি","Delete"],customers.map(c=>['<button type="button" class="customer-name-link" onclick="openCustomerDetails(\&#39;'+esc(c.id)+'\&#39;)">'+esc(c.name)+'</button>',esc(c.phone||"—"),phoneCallButton(c.phone),money(c.opening_due),money(customerSalesDue(c.id)),money(customerReceived(c.id)),money(customerBalance(c)),customerDeleteButton(c.id)]))+'</div>'+
+ '<div class="panel"><div class="row" style="align-items:center;justify-content:space-between"><h3 style="margin:0">কাস্টমারের বাকি হিসাব</h3><button type="button" onclick="downloadCustomerDuePDF()">Download Customer Due PDF</button></div>'+table(["নাম","মোবাইল","Call","আগের বাকি","বিক্রির বাকি","জমা","বর্তমান বাকি","Delete"],customers.map(c=>['<button type="button" class="customer-name-link" onclick="openCustomerDetails(\&#39;'+esc(c.id)+'\&#39;)">'+esc(c.name)+'</button>',esc(c.phone||"—"),phoneCallButton(c.phone),money(c.opening_due),money(customerSalesDue(c.id)),money(customerReceived(c.id)),money(customerBalance(c)),customerDeleteButton(c.id)]))+'</div>'+
  '<div class="panel"><h3>পেমেন্টের ইতিহাস</h3>'+table(["তারিখ","কাস্টমার","জমা টাকা","নোট","Delete"],customerPayments.slice().sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at)).map(p=>[fmt(p.paid_at),esc(p.customer_name||customers.find(c=>c.id===p.customer_id)?.name||"—"),money(p.amount),esc(p.note||"—"),recordDeleteButton("customer_payment",p.id)]))+'</div>';
  v.querySelectorAll("[data-delete-customer]").forEach(btn=>{btn.addEventListener("click",async()=>{if(btn.disabled)return;btn.disabled=true;try{await deleteCustomerRecord(btn.dataset.deleteCustomer)}catch(e){alert("Delete হয়নি: "+(e.message||String(e)))}finally{btn.disabled=false}})});
 }
