@@ -65,4 +65,19 @@
   window.addEventListener('pagehide',save);
 })();
 </script>
+
+<script>
+/* Keep Home as the end of the public site's internal Back navigation. */
+(function(){
+  var internalPages=['wahed-store.html','wahed-about.html','health-services.html','medicines.html','how-to-order.html','faq.html','wahed-contact.html'];
+  var ref='';
+  try{ref=document.referrer?new URL(document.referrer):null;}catch(e){}
+  var cameFromSite=!!(ref && ref.origin===location.origin && internalPages.indexOf(ref.pathname.split('/').pop())!==-1 && ref.pathname.split('/').pop()!=='wahed-store.html');
+  if(!cameFromSite)return;
+  try{history.pushState({wahedHomeGuard:true},'',location.href);}catch(e){}
+  window.addEventListener('popstate',function(){
+    try{history.pushState({wahedHomeGuard:true},'',location.href);}catch(e){}
+  });
+})();
+</script>
 </body></html>
