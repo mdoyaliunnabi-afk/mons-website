@@ -54,16 +54,30 @@
 <script>
 </script>
 <script>
-/* Android/browser Back from every inner page goes straight to Home. */
+</script>
+
+/* Any browser/Android Back from an inner page returns directly to Home. */
 (function(){
-  var home=new URL('wahed-store.html',document.baseURI).href;
-  var sentHome=false;
+  var pages=['wahed-store.html','wahed-about.html','health-services.html','medicines.html','how-to-order.html','faq.html','wahed-contact.html'];
+  var home=new URL('wahed-store.html',document.baseURI);
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a)return;
+    var u;
+    try{u=new URL(a.href,location.href);}catch(err){return;}
+    if(u.origin===location.origin && pages.indexOf(u.pathname.split('/').pop())!==-1){
+      try{sessionStorage.setItem('wahedInternalTrail','1');}catch(err){}
+    }
+  },true);
   try{history.pushState({wahedInnerPage:true},'',location.href);}catch(e){}
+  var handled=false;
   window.addEventListener('popstate',function(){
-    if(sentHome)return;
-    sentHome=true;
-    location.replace(home);
+    if(handled)return;
+    handled=true;
+    try{sessionStorage.setItem('wahedInternalTrail','1');}catch(e){}
+    home.searchParams.set('wahed-home','1');
+    location.replace(home.href);
   });
 })();
-</script>
+
 </body></html>
