@@ -67,17 +67,38 @@
 </script>
 
 <script>
-/* Keep Home as the end of the public site's internal Back navigation. */
+</script>
+
+/* Wahed public-site Back behavior: keep internal page history from reopening. */
 (function(){
-  var internalPages=['wahed-store.html','wahed-about.html','health-services.html','medicines.html','how-to-order.html','faq.html','wahed-contact.html'];
+  var key='wahedInternalTrail';
+  var params=new URLSearchParams(location.search);
   var ref='';
   try{ref=document.referrer?new URL(document.referrer):null;}catch(e){}
-  var cameFromSite=!!(ref && ref.origin===location.origin && internalPages.indexOf(ref.pathname.split('/').pop())!==-1 && ref.pathname.split('/').pop()!=='wahed-store.html');
-  if(!cameFromSite)return;
-  try{history.pushState({wahedHomeGuard:true},'',location.href);}catch(e){}
-  window.addEventListener('popstate',function(){
+  var internalRef=!!(ref && ref.origin===location.origin);
+  if(params.get('wahed-home')==='1'){
+    try{sessionStorage.setItem(key,'1');}catch(e){}
+  } else if(!internalRef){
+    try{sessionStorage.removeItem(key);}catch(e){}
+  }
+  var hasTrail=false;
+  try{hasTrail=sessionStorage.getItem(key)==='1';}catch(e){}
+  if(hasTrail){
     try{history.pushState({wahedHomeGuard:true},'',location.href);}catch(e){}
-  });
+    window.addEventListener('popstate',function(){
+      try{history.pushState({wahedHomeGuard:true},'',location.href);}catch(e){}
+    });
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a)return;
+    var u;
+    try{u=new URL(a.href,location.href);}catch(err){return;}
+    var pages=['wahed-store.html','wahed-about.html','health-services.html','medicines.html','how-to-order.html','faq.html','wahed-contact.html'];
+    if(u.origin===location.origin && pages.indexOf(u.pathname.split('/').pop())!==-1){
+      try{sessionStorage.setItem(key,'1');}catch(err){}
+    }
+  },true);
 })();
-</script>
+
 </body></html>
