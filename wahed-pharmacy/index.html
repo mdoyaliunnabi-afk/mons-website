@@ -1767,6 +1767,43 @@ function showSaleReceipt(r){
   }
 }
 </style>
+
+<style id="wahed-discount-selected-clear-v1">
+/* Make the selected discount type unmistakable in both themes. */
+#saleDiscountModal .wahed-discount-types button{
+  position:relative!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:4px!important;
+  min-height:68px!important;padding:9px 8px!important;
+  background:#f7f8fb!important;color:#344054!important;
+  border:1.5px solid #cbd5e1!important;border-radius:13px!important;
+  box-shadow:none!important;font-weight:800!important;
+}
+#saleDiscountModal .wahed-discount-types button.active{
+  background:#eaf8ef!important;color:#166534!important;
+  border:2.5px solid #16a34a!important;
+  box-shadow:0 0 0 3px #16a34a22!important;
+}
+#saleDiscountModal .wahed-discount-types button.active::after{
+  content:"✓ SELECTED";display:inline-flex;align-items:center;justify-content:center;
+  padding:3px 9px;border-radius:20px;background:#16a34a;color:#fff;
+  font-size:10px;font-weight:900;letter-spacing:.35px;line-height:1.2;
+}
+#saleDiscountModal .wahed-discount-types button:not(.active)::after{
+  content:"Tap to select";display:block;color:#667085;font-size:10px;
+  font-weight:650;line-height:1.2;
+}
+html body:not(.theme-light) #saleDiscountModal .wahed-discount-types button{
+  background:#293545!important;color:#e5edf7!important;border-color:#526174!important;
+}
+html body:not(.theme-light) #saleDiscountModal .wahed-discount-types button.active{
+  background:#173d2b!important;color:#c8f7d8!important;
+  border:2.5px solid #35c477!important;box-shadow:0 0 0 3px #35c47730!important;
+}
+html body:not(.theme-light) #saleDiscountModal .wahed-discount-types button.active::after{
+  background:#16834b!important;color:#fff!important;
+}
+html body:not(.theme-light) #saleDiscountModal .wahed-discount-types button:not(.active)::after{color:#c3ccd8!important}
+</style>
 </body></html>`;
   w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500);
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
