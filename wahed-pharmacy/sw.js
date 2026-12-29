@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v339-auth-lock-fix";
+const CACHE="wahed-pos-v340-auth-storage-v2";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
