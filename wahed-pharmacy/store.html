@@ -251,7 +251,7 @@ function medicineGroup(p){
 function groupIcon(g){return g==="Tablets"?"💊":g==="Capsules"?"🔵":g==="Syrups & Suspensions"?"🧴":g==="Injections"?"💉":g==="Drops"?"💧":g==="Creams, Gels & Ointments"?"🧴":g==="Inhalers & Respiratory"?"🌬️":g==="Suppositories"?"🩺":"✣";}
 function renderGroups(){
  const counts={};medicines.forEach(p=>{const g=medicineGroup(p);counts[g]=(counts[g]||0)+1});
- const order=["Pain Relief & Fever","Antibiotics","Digestive Care","Heart & BP","Allergy Care","Other Medicines"];const names=Object.keys(counts).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+ const order=["Tablets","Capsules","Syrups & Suspensions","Injections","Drops","Creams, Gels & Ointments","Inhalers & Respiratory","Suppositories","Other Forms"];const names=Object.keys(counts).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
  $("groupStatus").textContent=medicines.length+" allopathic medicines in "+names.length+" groups";
  $("groups").innerHTML=names.length?names.map(g=>'<button class="group-card" type="button" data-group="'+esc(g)+'"><span class="group-icon">'+groupIcon(g)+'</span><strong>'+esc(g)+'</strong><small>'+counts[g]+' '+(counts[g]===1?"medicine":"medicines")+'</small></button>').join(""):'<div class="empty">No medicines are available yet.</div>';
  document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.group;$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent=activeGroup;$("activeGroupDescription").textContent="All "+activeGroup.toLowerCase()+" available from Wahed Pharmacy.";$("search").value="";render()});
