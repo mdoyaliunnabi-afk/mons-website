@@ -1,0 +1,19 @@
+{
+  "id": "/mons-website/wahed-pharmacy/customer.html",
+  "name": "Wahed Pharmacy",
+  "short_name": "Wahed Pharmacy",
+  "start_url": "./customer.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8fb",
+  "theme_color": "#1769aa",
+  "description": "Wahed Pharmacy customer website, Kutubpur, Bogura.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
