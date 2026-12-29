@@ -1708,7 +1708,7 @@ async function wahedMakeReceiptPdf(markup,filename,format="a4"){
    if(ink>8)break;
   }
   if(ink<=8)throw Error("রসিদের লেখা PDF-এ ধরা পড়ছে না। এইবার সাদা PDF সেভ করা হয়নি।");
-  const pdf=await worker.toPdf().get("pdf");
+  const pdf=await window.html2pdf().set(options).from(canvas).toPdf().get("pdf");
   const blob=pdf.output("blob");
   if(!(blob instanceof Blob)||blob.size<500)throw Error("PDF ফাইল তৈরি হয়নি। আবার চেষ্টা করুন।");
   return blob;
