@@ -952,7 +952,7 @@ window.__wahedBootWatchdog=setTimeout(()=>{
 const SB_URL="https://qgnkitvtfyeyfokggimr.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnbmtpdHZ0ZnlleWZva2dnaW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkwNjc3OTcsImV4cCI6MjEwNDY0Mzc5N30.QEPpHIOlIIaPjzz_WOLl5_zgZtRvAEhk0CxeVciwu6U";
 const OWNER_USER_ID="420a7f93-8b68-49c3-b8d6-fcdf0ba98568";
-const db=window.supabase?.createClient(SB_URL,SB_KEY,{global:{headers:{apikey:SB_KEY}},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})||null;
+const db=window.supabase?.createClient(SB_URL,SB_KEY,{global:{headers:{apikey:SB_KEY}},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:async(_name,_acquireTimeout,fn)=>await fn()}})||null;
 const $=id=>document.getElementById(id);
 function applyAppTheme(theme){
  const light=theme==="light";
