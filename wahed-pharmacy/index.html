@@ -1678,37 +1678,58 @@ function setupSaleDiscountModal(){const modal=$("saleDiscountModal"),open=$("ope
 function saleDiscountAmount(){const raw=Math.max(0,Number($("sdiscount")?.value||0));return $("sdiscountType")?.value==="percent"?saleSubtotal()*Math.min(100,raw)/100:raw}
 function updateSaleSummary(){const type=$("sdiscountType")?.value||"percent",input=$("sdiscount"),label=$("sdiscountLabel"),out=$("saleSummary");if(!input||!out)return;if(label)label.textContent=type==="percent"?"Discount (%)":"Discount (৳)";if(type==="percent")input.max="100";else input.removeAttribute("max");const sub=saleSubtotal(),discount=saleDiscountAmount(),total=Math.max(0,sub-discount),paid=Math.max(0,Number($("spaid")?.value||0)),due=Math.max(0,total-paid),change=Math.max(0,paid-total);out.innerHTML='<b>মোট বিক্রয়মূল্য:</b> '+money(sub)+'<br><b>Discount:</b> −'+money(discount)+'<br><b>Discount বাদে মোট বিল:</b> '+money(total)+'<br><b>Paid:</b> '+money(paid)+' &nbsp; <b>বাকি:</b> '+money(due)+(change>0?'<br><b>ফেরত:</b> '+money(change):'');}
 async function wahedMakeReceiptPdf(markup,filename,format="a4"){
- const urls=["https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js","https://unpkg.com/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js","https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js"];
- if(!window.html2pdf){
-  let loaded=false;
-  for(const url of urls){try{await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src=url;sc.onload=resolve;sc.onerror=()=>{sc.remove();reject(Error("PDF library load failed"))};document.head.appendChild(sc)});if(window.html2pdf){loaded=true;break}}catch(e){}}
-  if(!loaded)throw Error("PDF লাইব্রেরি লোড হয়নি। Internet সংযোগ পরীক্ষা করুন।");
+ async function loadScript(url,check){
+  if(check())return;
+  await new Promise((resolve,reject)=>{
+   const sc=document.createElement("script");sc.src=url;sc.onload=()=>check()?resolve():reject(Error("Library did not initialize"));sc.onerror=()=>{sc.remove();reject(Error("Library download failed"))};document.head.appendChild(sc);
+  });
+  if(!check())throw Error("PDF library unavailable");
+ }
+ try{
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",()=>typeof window.html2canvas==="function");
+ }catch(e){
+  await loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",()=>typeof window.html2canvas==="function");
+ }
+ try{
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js",()=>!!(window.jspdf&&window.jspdf.jsPDF));
+ }catch(e){
+  await loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js",()=>!!(window.jspdf&&window.jspdf.jsPDF));
  }
  const host=document.createElement("div");
  host.setAttribute("aria-hidden","true");
- host.style.cssText="position:absolute!important;left:0!important;top:0!important;width:760px!important;min-height:40px!important;padding:0!important;margin:0!important;background:#fff!important;color:#111!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;overflow:visible!important;transform:none!important;filter:none!important;contain:none!important;isolation:isolate!important;box-sizing:border-box!important";
+ host.style.cssText="position:fixed;left:0;top:0;width:760px;min-height:40px;padding:0;margin:0;background:#fff;color:#111;z-index:2147483647;display:block;visibility:visible;opacity:1;overflow:visible;transform:none;filter:none;contain:none;box-sizing:border-box";
  host.innerHTML=markup;
  document.body.appendChild(host);
  try{
   if(!host.innerText||host.innerText.trim().length<10)throw Error("রসিদের লেখা পাওয়া যায়নি। আবার রসিদ খুলে চেষ্টা করুন।");
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const options={margin:8,image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format,orientation:"portrait",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr"]}};
-  const worker=window.html2pdf().set(options).from(host).toCanvas();
-  const canvas=await worker.get("canvas");
-  if(!canvas||canvas.width<10||canvas.height<10)throw Error("রসিদের ছবি তৈরি হয়নি।");
+  const canvas=await window.html2canvas(host,{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(document.documentElement.clientWidth,760)});
+  if(!canvas||canvas.width<100||canvas.height<40)throw Error("রসিদের ছবি তৈরি হয়নি—ক্যানভাস খালি এসেছে।");
   const ctx=canvas.getContext("2d",{willReadFrequently:true});
   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
   let ink=0;
-  for(let y=0;y<canvas.height;y+=Math.max(1,Math.floor(canvas.height/90))){
-   for(let x=0;x<canvas.width;x+=Math.max(1,Math.floor(canvas.width/90))){
-    const i=(y*canvas.width+x)*4;
-    if(pixels[i]<238||pixels[i+1]<238||pixels[i+2]<238){ink++;if(ink>8)break;}
-   }
-   if(ink>8)break;
+  for(let i=0;i<pixels.length;i+=64){if(pixels[i]<238||pixels[i+1]<238||pixels[i+2]<238){ink++;if(ink>12)break;}}
+  if(ink<=12)throw Error("রসিদের লেখা ছবিতে ধরা পড়েনি।");
+  const JsPDF=window.jspdf.jsPDF;
+  const pageFormat=String(format||"a4").toLowerCase();
+  const pdf=new JsPDF({orientation:"portrait",unit:"mm",format:pageFormat==="a4"?"a4":pageFormat,compress:true});
+  const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=8;
+  const usableW=pageW-margin*2,usableH=pageH-margin*2;
+  const sliceH=Math.max(1,Math.floor(canvas.width*usableH/usableW));
+  const pageCanvas=document.createElement("canvas"),pageCtx=pageCanvas.getContext("2d");
+  pageCanvas.width=canvas.width;
+  let y=0,first=true;
+  while(y<canvas.height){
+   const h=Math.min(sliceH,canvas.height-y);
+   pageCanvas.height=h;
+   pageCtx.fillStyle="#ffffff";pageCtx.fillRect(0,0,pageCanvas.width,h);
+   pageCtx.drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
+   if(!first)pdf.addPage();
+   const image=pageCanvas.toDataURL("image/jpeg",0.96);
+   pdf.addImage(image,"JPEG",margin,margin,usableW,h*usableW/canvas.width,undefined,"FAST");
+   y+=h;first=false;
   }
-  if(ink<=8)throw Error("রসিদের লেখা PDF-এ ধরা পড়ছে না। এইবার সাদা PDF সেভ করা হয়নি।");
-  const pdf=await window.html2pdf().set(options).from(canvas).toPdf().get("pdf");
   const blob=pdf.output("blob");
   if(!(blob instanceof Blob)||blob.size<500)throw Error("PDF ফাইল তৈরি হয়নি। আবার চেষ্টা করুন।");
   return blob;
