@@ -164,10 +164,10 @@ function render(){
  const q=$("search").value.trim().toLowerCase(),cat=$("category").value;
  const list=medicines.filter(p=>(!cat||p.category===cat)&&[p.name,p.generic_name,p.company,p.strength].some(v=>String(v||"").toLowerCase().includes(q)));
  $("count").textContent=list.length+"টি ওষুধ";
- $("products").innerHTML=list.length?list.map(p=>'<article class="card"><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"স্টকে আছে":"স্টক আউট")+'</span><div class="name">'+esc(p.name)+'</div><div class="meta">'+[p.generic_name&&("উপাদান: "+p.generic_name),p.strength&&("শক্তি: "+p.strength),p.dosage_form&&("ধরন: "+p.dosage_form),p.company&&("প্রস্তুতকারক: "+p.company),p.pack_size&&("প্যাক: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean).map(esc).join("<br>")+'</div><div class="bottom"><div><div class="price">'+money(p.sale_price)+'</div><div class="meta">'+(p.in_stock?"প্রাপ্য: "+Number(p.available_quantity).toLocaleString("en-US"):"বর্তমানে পাওয়া যাচ্ছে না")+'</div></div><button class="add" '+(!p.in_stock||p.sale_price==null?"disabled":"")+' data-add="'+p.id+'">যোগ করুন</button></div></article>').join(""):'<div class="empty">কোনো ওষুধ পাওয়া যায়নি। অন্য নামে খুঁজুন।</div>';
+ $("products").innerHTML=list.length?list.map(p=>'<article class="card"><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"স্টকে আছে":"স্টক আউট")+'</span><div class="name">'+esc(p.name)+'</div><div class="meta">'+[p.generic_name&&("উপাদান: "+p.generic_name),p.strength&&("শক্তি: "+p.strength),p.dosage_form&&("ধরন: "+p.dosage_form),p.company&&("প্রস্তুতকারক: "+p.company),p.pack_size&&("প্যাক: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean).map(esc).join("<br>")+'</div><div class="bottom"><div><div class="price">'+money(p.sale_price)+'</div><div class="meta">'+(p.in_stock?"প্রাপ্য: "+Number(p.available_quantity).toLocaleString("en-US"):"বর্তমানে পাওয়া যাচ্ছে না")+'</div></div><button class="add" '+(!p.orderable?"disabled":"")+' data-add="'+p.id+'">যোগ করুন</button></div></article>').join(""):'<div class="empty">কোনো ওষুধ পাওয়া যায়নি। অন্য নামে খুঁজুন।</div>';
  // Product photos use the image URL already published by the POS; show a clean fallback if absent.
  const cards=[...$("products").querySelectorAll(".card")];
- cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const fallback=document.createElement("span");fallback.className="product-placeholder";const form=String(p?.dosage_form||"").toLowerCase();fallback.textContent=/syrup|liquid|arishta|asava/.test(form)?"⚗":/oil|taila/.test(form)?"💧":/powder|churna/.test(form)?"🌿":/capsule/.test(form)?"💊":/tablet|pill/.test(form)?"🌱":"🌿";box.appendChild(fallback)}card.insertBefore(box,card.firstChild)});
+ cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const fallback=document.createElement("span");fallback.className="product-placeholder";const form=String(p?.dosage_form||"").toLowerCase();fallback.textContent=/syrup|liquid|arishta|asava/.test(form)?"⚗️":/oil|taila/.test(form)?"💧":/powder|churna/.test(form)?"🌿":/capsule/.test(form)?"💊":/tablet|pill/.test(form)?"🌱":"🌿";box.appendChild(fallback)}card.insertBefore(box,card.firstChild)});
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
 }
 function updateCart(){
@@ -176,14 +176,27 @@ function updateCart(){
  $("cartItems").innerHTML=rows||'<p class="meta">অর্ডার তালিকা খালি।</p>';
  updatePaymentPanel();
  document.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const id=b.dataset.dec;cart[id]--;if(cart[id]<=0)delete cart[id];updateCart()});
- document.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{const id=b.dataset.inc,p=medicines.find(x=>x.id===id);if(p&&cart[id]<Number(p.available_quantity)){cart[id]++;updateCart()}});
+ document.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{const id=b.dataset.inc,p=medicines.find(x=>x.id===id);if(p&&p.orderable&&cart[id]<Number(p.available_quantity)){cart[id]++;updateCart()}});
 }
 async function load(){
- $("count").textContent="তালিকা আপডেট হচ্ছে...";
- const {data,error}=await db.from("wahed_public_medicines").select("id,name,generic_name,company,category,unit,strength,dosage_form,manufacturer,pack_size,pack_unit,piece_unit,image_url,available_quantity,sale_price,in_stock").order("name");
- if(error){$("count").textContent="তালিকা লোড হয়নি";$("products").innerHTML='<div class="empty">এই মুহূর্তে ওষুধের তালিকা পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।</div>';return}
- medicines=data||[];
- const cats=[...new Set(medicines.map(p=>p.category).filter(Boolean))].sort();
+ $("count").textContent="আয়ুর্বেদিক ওষুধের তালিকা আপডেট হচ্ছে...";
+ const [catRes,posRes]=await Promise.all([
+  db.from("medicine_catalogue").select("id,brand_name,generic_name,strength,dosage_form,manufacturer,source_reference").eq("medicine_system","ayurvedic").order("brand_name"),
+  db.from("wahed_public_medicines").select("id,name,generic_name,company,category,unit,strength,dosage_form,manufacturer,pack_size,pack_unit,piece_unit,image_url,available_quantity,sale_price,in_stock").order("name")
+ ]);
+ if(catRes.error){$("count").textContent="ক্যাটালগ লোড হয়নি";$("products").innerHTML='<div class="empty">আয়ুর্বেদিক তালিকা পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।</div>';return}
+ const catalog=catRes.data||[],pos=posRes.error?[]:(posRes.data||[]);
+ medicines=catalog.map(m=>{
+  const match=pos.find(p=>String(p.name||"").trim().toLowerCase()===String(m.brand_name||"").trim().toLowerCase() &&
+   String(p.manufacturer||p.company||"").trim().toLowerCase()===String(m.manufacturer||"").trim().toLowerCase());
+  return {id:match?.id||("catalog-"+m.id),catalog_id:m.id,name:m.brand_name,generic_name:m.generic_name||match?.generic_name||null,
+   strength:m.strength||match?.strength||null,dosage_form:m.dosage_form||match?.dosage_form||null,
+   company:m.manufacturer||match?.company||"",manufacturer:m.manufacturer||"",category:"আয়ুর্বেদিক",
+   pack_size:match?.pack_size||null,pack_unit:match?.pack_unit||null,image_url:match?.image_url||null,
+   available_quantity:match?.available_quantity||0,sale_price:match?.sale_price??null,in_stock:!!match?.in_stock&&!!match?.sale_price,
+   source_reference:m.source_reference,orderable:!!match?.in_stock&&match?.sale_price!=null};
+ });
+ const cats=["আয়ুর্বেদিক"];
  $("category").innerHTML='<option value="">সব ক্যাটাগরি</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
  render();updateCart();
 }
