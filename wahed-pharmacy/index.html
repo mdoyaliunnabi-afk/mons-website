@@ -1685,7 +1685,7 @@ async function wahedMakeReceiptPdf(markup,filename,format="a4"){
   if(!loaded)throw Error("PDF তৈরির লাইব্রেরি লোড হয়নি। Internet সংযোগ পরীক্ষা করুন।");
  }
  const host=document.createElement("div");
- host.style.cssText="position:absolute;left:0;top:0;width:760px;min-height:20px;background:#fff;color:#111;z-index:1;pointer-events:none;display:block;visibility:visible;opacity:1;overflow:visible";
+ host.style.cssText="position:fixed;left:0;top:0;width:760px;min-height:20px;background:#fff;color:#111;z-index:2147483647;pointer-events:none;display:block;visibility:visible;opacity:1;overflow:visible;isolation:isolate";
  host.innerHTML=markup;document.body.appendChild(host);
  try{
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
