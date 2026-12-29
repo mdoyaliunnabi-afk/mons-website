@@ -978,15 +978,22 @@ function navLabel(t){return '<span class="nav-icon">'+iconSvg(t)+'</span><span>'
 function phoneCallButton(phone){const raw=String(phone||"").trim(),tel=raw.replace(/[^0-9+]/g,"");return tel?'<a class="secondary" style="display:inline-block;padding:7px 10px;border-radius:8px;text-decoration:none;font-weight:800;white-space:nowrap" href="tel:'+esc(tel)+'">📞 Call</a>':"—"}
 function msg(t,err=false){const el=$("notice");if(el){el.textContent=t;el.className=err?"error":"muted"}else alert(t)}
 async function fetchAllRows(tableName,orderColumn){
- const rows=[];let from=0;const pageSize=1000;
+ // The project's REST API currently returns at most 10 rows per request.
+ // Fetch in small parallel pages so large medicine catalogues are not silently truncated.
+ const rows=[];const pageSize=10,batchPages=10;let from=0;
  while(true){
-  const {data,error}=await db.from(tableName).select("*").eq("owner_id",tenantOwnerId).order(orderColumn,{ascending:false}).order("id",{ascending:true}).range(from,from+pageSize-1);
-  if(error)throw error;
-  rows.push(...(data||[]));
-  if(!data||data.length<pageSize)break;
-  from+=pageSize;
+  const requests=Array.from({length:batchPages},(_,i)=>{
+   const start=from+i*pageSize;
+   return db.from(tableName).select("*").eq("owner_id",tenantOwnerId).order(orderColumn,{ascending:false}).order("id",{ascending:true}).range(start,start+pageSize-1);
+  });
+  const results=await Promise.all(requests);
+  for(let i=0;i<results.length;i++){
+   const {data,error}=results[i];if(error)throw error;
+   rows.push(...(data||[]));
+   if(!data||data.length<pageSize)return rows;
+  }
+  from+=batchPages*pageSize;
  }
- return rows;
 }
 
 function syncHeaderCloudStatus(){const el=document.getElementById("headerCloudStatus");if(!el)return;el.textContent=cloudStatus}
@@ -1017,7 +1024,8 @@ async function load(){
   const order=["created_at","created_at","created_at","created_at","sold_at","id","purchased_at","expense_date","paid_at","paid_at","created_at","adjusted_at","returned_at","created_at","created_at"];
   const result=await Promise.all(names.map((n,i)=>fetchAllRows(n,order[i])));
   [products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders]=result;
-  localStorage.setItem("wahed_cache",JSON.stringify({products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,cloud_synced_at:new Date().toISOString(),owner_id:user.id}));
+  const cachePayload=JSON.stringify({products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,cloud_synced_at:new Date().toISOString(),owner_id:user.id});
+  if(cachePayload.length<4000000)localStorage.setItem("wahed_cache",cachePayload);
   cloudStatus="Cloud synced";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
   render();
   ensureMonthlyReportArchive();
