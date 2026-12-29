@@ -130,7 +130,7 @@ $("sendOrder").onclick=async()=>{
   if(waWindow)waWindow.location.href="https://wa.me/"+WHATSAPP+"?text="+msg;
   alert("আপনার অর্ডার ও bKash পেমেন্টের তথ্য POS-এ জমা হয়েছে। অর্ডার নম্বর: "+orderRef+"। টাকা যাচাই করে দোকান Paid নিশ্চিত করবে।");
   cart={};updateCart();$("modal").classList.remove("open");$("customerName").value="";$("customerPhone").value="";$("customerAddress").value="";$("customerNote").value="";$("paymentSender").value="";$("paymentTrx").value="";$("paymentProof").value="";
- }catch(e){if(waWindow)waWindow.close();alert("অর্ডার জমা হয়নি: "+(e.message||"Internet সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"));}
+ }catch(e){if(waWindow)waWindow.close();const message=e.message||"Internet সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";alert(message.startsWith("অর্ডার WH-")?message:"অর্ডার জমা হয়নি: "+message);}
  finally{$("sendOrder").disabled=false;updatePaymentPanel()}
 };
 load();
