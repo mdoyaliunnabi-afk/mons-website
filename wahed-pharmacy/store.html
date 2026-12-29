@@ -35,7 +35,7 @@
 <div style="display:flex;align-items:center;gap:9px"><span style="background:#e2136e;color:white;border-radius:8px;padding:7px 10px;font-weight:900">bKash</span><b>Manual bKash Payment</b></div>
 <p class="meta" style="margin:9px 0">এই নম্বরে Send Money করুন:</p>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="font-size:20px;color:#b10d55">01902322241</strong><button type="button" class="add" id="copyBkash" style="padding:8px 10px">নম্বর কপি</button></div>
-<p class="meta">Cash Out চার্জ ৳১৮.৫০/হাজার হারে আলাদা যোগ হবে। নিচের তথ্য দিন। পেমেন্ট দোকান থেকে যাচাই করা হবে।</p>
+<p class="meta">নিচের তথ্য দিন। পেমেন্ট দোকান থেকে যাচাই করা হবে।</p>
 <label>bKash থেকে যে নম্বর দিয়ে পাঠিয়েছেন</label><input id="paymentSender" class="field" inputmode="tel" placeholder="01XXXXXXXXX">
 <label>Transaction ID (TrxID)</label><input id="paymentTrx" class="field" autocapitalize="characters" placeholder="bKash TrxID">
 <label>পেমেন্টের স্ক্রিনশট (JPG / PNG / WEBP, সর্বোচ্চ ৫ MB)</label><input id="paymentProof" class="field" type="file" accept="image/jpeg,image/png,image/webp">
@@ -51,16 +51,15 @@ const SB_KEY="sb_publishable_NSZJjX9Rln4Q6wyR5dkYdg_7qNiOgAS";
 const WHATSAPP="8801980706869";
 const db=window.supabase.createClient(SB_URL,SB_KEY);
 let medicines=[],cart={};
-const CASHOUT_RATE=18.50;
 const selectedPaymentMethod=()=>document.querySelector('input[name="paymentMethod"]:checked')?.value||"bKash";
 const cartSubtotal=()=>Object.entries(cart).reduce((sum,[id,qty])=>{const p=medicines.find(x=>x.id===id);return sum+(p?Number(p.sale_price||0)*qty:0)},0);
-const cashoutFee=()=>selectedPaymentMethod()==="bKash"?Math.round((cartSubtotal()*CASHOUT_RATE/1000+Number.EPSILON)*100)/100:0;
+const cashoutFee=()=>0;
 function updatePaymentPanel(){
  const bk=selectedPaymentMethod()==="bKash";
  $("bkashFields").style.display=bk?"block":"none";$("codInfo").style.display=bk?"none":"block";
  $("sendOrder").textContent=bk?"bKash Payment তথ্যসহ অর্ডার জমা দিন":"Cash on Delivery অর্ডার জমা দিন";
- const sub=cartSubtotal(),fee=cashoutFee();
- $("orderTotals").innerHTML='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>ওষুধের মোট দাম</span><b>'+money(sub)+'</b></div>'+(bk?'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#b10d55"><span>Cash Out চার্জ (৳১৮.৫০/হাজার)</span><b>'+money(fee)+'</b></div>':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery চার্জ</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>সর্বমোট</b><b>'+money(sub+fee)+'</b></div>';
+ const sub=cartSubtotal(),fee=0;
+ $("orderTotals").innerHTML='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>ওষুধের মোট দাম</span><b>'+money(sub)+'</b></div>'+(bk?'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#b10d55"><span></span><b></b></div>':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery চার্জ</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>সর্বমোট</b><b>'+money(sub+fee)+'</b></div>';
 }
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
