@@ -28,6 +28,38 @@ body{background:#f5f8fd;color:var(--ink)}
 #trackOrderPanel>div{border-radius:19px!important;box-shadow:0 5px 22px #1c4d8510!important}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.controls{grid-template-columns:1fr}.card{min-height:286px;padding:11px}.product-photo{height:116px}.name{font-size:14px;min-height:40px}.bottom{align-items:center;flex-wrap:wrap}}
 @media(max-width:390px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-photo{height:100px}.card{padding:9px}.name{font-size:13px}.price{font-size:15px}.add{font-size:12px;padding:8px}}
+
+/* Wahed Pharmacy modern Ayurvedic-first catalogue presentation */
+:root{--blue:#1559b7;--blue-dark:#103f82;--ink:#152b49;--muted:#64758c;--line:#e3ebf5;--bg:#f4f7fc;--soft:#eaf2ff}
+body{background:linear-gradient(180deg,#f4f8ff 0,#f7f9fc 360px);color:var(--ink)}
+.top{background:radial-gradient(circle at 85% 10%,#4b9cff 0,transparent 32%),linear-gradient(125deg,#0b3470,#1559b7 58%,#287de0);padding:20px 18px 34px}
+.wrap{max-width:1180px}
+.logo{width:52px;height:52px;border-radius:17px;font-size:26px}
+.hero{padding:30px 0 16px}
+.hero h2{font-size:clamp(27px,5vw,40px);letter-spacing:-.5px}
+.hero p{font-size:15px}
+.controls{margin:22px 0 16px}
+.search,.category{border:1px solid #dce6f3;border-radius:15px;box-shadow:0 5px 18px #173e7510}
+.status{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.card{position:relative;min-height:310px;padding:14px;border-radius:20px;border:1px solid #e2eaf5;box-shadow:0 8px 24px #1a477c0c;transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1a477c18}
+.product-photo{height:132px;border-radius:16px;background:linear-gradient(145deg,#eff5ff,#e4efff);border:1px solid #e2ecfb;margin-bottom:13px}
+.product-placeholder{width:66px;height:66px;border-radius:22px;display:grid;place-items:center;background:#fff;color:#1c65c5;font-size:34px;box-shadow:0 7px 20px #174b8c16}
+.pill{background:#eaf3ff;color:#1456ad}
+.pill.out{background:#fff0ef;color:#b42318}
+.name{font-size:17px;line-height:1.4;min-height:0;color:#17365f}
+.meta{line-height:1.75}
+.price{color:#1456ad}
+.add{background:linear-gradient(135deg,#1769d2,#3288eb);border-radius:12px}
+.add:disabled{background:#aab7c8}
+.float{background:linear-gradient(135deg,#123e79,#1769d2)}
+.sheet{border-radius:24px 24px 0 0}
+.send{background:linear-gradient(135deg,#1769d2,#3288eb)}
+.foot{background:#fff}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{min-height:295px}.product-photo{height:112px}}
+@media(max-width:390px){.card{padding:9px;min-height:280px}.product-photo{height:96px}.name{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -35,7 +67,7 @@ body{background:#f5f8fd;color:var(--ink)}
 
 <header class="top"><div class="wrap">
 <div class="brand"><div class="logo">W</div><div><h1>Wahed Pharmacy</h1><p>কুতুবপুর বাজার, শারিয়াকান্দি, বগুড়া</p></div></div>
-<div class="hero"><h2>ওষুধের তালিকা</h2><p>ওষুধ খুঁজুন এবং সরাসরি অর্ডার করুন।</p></div>
+<div class="hero"><h2>আয়ুর্বেদিক ওষুধের সংগ্রহ</h2><p>ওষুধের নাম, প্রস্তুতকারক ও প্যাকের তথ্য খুঁজুন। স্টক ও দাম POS থেকে আপডেট হবে।</p></div>
 </div></header>
 
 <main class="wrap" style="padding:0 16px">
@@ -132,10 +164,10 @@ function render(){
  const q=$("search").value.trim().toLowerCase(),cat=$("category").value;
  const list=medicines.filter(p=>(!cat||p.category===cat)&&[p.name,p.generic_name,p.company,p.strength].some(v=>String(v||"").toLowerCase().includes(q)));
  $("count").textContent=list.length+"টি ওষুধ";
- $("products").innerHTML=list.length?list.map(p=>'<article class="card"><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"স্টকে আছে":"স্টক নেই")+'</span><div class="name">'+esc(p.name)+'</div><div class="meta">'+[p.generic_name,p.strength,p.dosage_form,p.company].filter(Boolean).map(esc).join(" · ")+'</div><div class="bottom"><div><div class="price">'+money(p.sale_price)+'</div><div class="meta">'+(p.in_stock?"প্রাপ্য: "+Number(p.available_quantity).toLocaleString("en-US"):"বর্তমানে পাওয়া যাচ্ছে না")+'</div></div><button class="add" '+(!p.in_stock||p.sale_price==null?"disabled":"")+' data-add="'+p.id+'">যোগ করুন</button></div></article>').join(""):'<div class="empty">কোনো ওষুধ পাওয়া যায়নি। অন্য নামে খুঁজুন।</div>';
+ $("products").innerHTML=list.length?list.map(p=>'<article class="card"><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"স্টকে আছে":"স্টক আউট")+'</span><div class="name">'+esc(p.name)+'</div><div class="meta">'+[p.generic_name&&("উপাদান: "+p.generic_name),p.strength&&("শক্তি: "+p.strength),p.dosage_form&&("ধরন: "+p.dosage_form),p.company&&("প্রস্তুতকারক: "+p.company),p.pack_size&&("প্যাক: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean).map(esc).join("<br>")+'</div><div class="bottom"><div><div class="price">'+money(p.sale_price)+'</div><div class="meta">'+(p.in_stock?"প্রাপ্য: "+Number(p.available_quantity).toLocaleString("en-US"):"বর্তমানে পাওয়া যাচ্ছে না")+'</div></div><button class="add" '+(!p.in_stock||p.sale_price==null?"disabled":"")+' data-add="'+p.id+'">যোগ করুন</button></div></article>').join(""):'<div class="empty">কোনো ওষুধ পাওয়া যায়নি। অন্য নামে খুঁজুন।</div>';
  // Product photos use the image URL already published by the POS; show a clean fallback if absent.
  const cards=[...$("products").querySelectorAll(".card")];
- cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const fallback=document.createElement("span");fallback.className="product-placeholder";fallback.textContent="✚";box.appendChild(fallback)}card.insertBefore(box,card.firstChild)});
+ cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const fallback=document.createElement("span");fallback.className="product-placeholder";const form=String(p?.dosage_form||"").toLowerCase();fallback.textContent=/syrup|liquid|arishta|asava/.test(form)?"⚗":/oil|taila/.test(form)?"💧":/powder|churna/.test(form)?"🌿":/capsule/.test(form)?"💊":/tablet|pill/.test(form)?"🌱":"🌿";box.appendChild(fallback)}card.insertBefore(box,card.firstChild)});
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
 }
 function updateCart(){
