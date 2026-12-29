@@ -59,7 +59,7 @@ function updatePaymentPanel(){
  $("bkashFields").style.display=bk?"block":"none";$("codInfo").style.display=bk?"none":"block";
  $("sendOrder").textContent=bk?"bKash Payment তথ্যসহ অর্ডার জমা দিন":"Cash on Delivery অর্ডার জমা দিন";
  const sub=cartSubtotal(),fee=0;
- $("orderTotals").innerHTML='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>ওষুধের মোট দাম</span><b>'+money(sub)+'</b></div>'+(bk?'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#b10d55"><span></span><b></b></div>':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery চার্জ</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>সর্বমোট</b><b>'+money(sub+fee)+'</b></div>';
+ $("orderTotals").innerHTML='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>ওষুধের মোট দাম</span><b>'+money(sub)+'</b></div>'+(bk?'':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery চার্জ</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>সর্বমোট</b><b>'+money(sub+fee)+'</b></div>';
 }
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
