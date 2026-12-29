@@ -107,6 +107,7 @@ body{background:linear-gradient(180deg,#f4f8ff 0,#f7f9fc 360px);color:var(--ink)
 <div id="orderTotals" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0"></div>
 <button id="sendOrder" class="send" type="button">bKash Payment তথ্যসহ অর্ডার জমা দিন</button><p class="meta">এটি অর্ডারের অনুরোধ; দোকান স্টক ও মূল্য নিশ্চিত করে অর্ডার গ্রহণ করবে। প্রেসক্রিপশন-নির্ভর ওষুধের ক্ষেত্রে বৈধ প্রেসক্রিপশন প্রয়োজন।</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if(!window.supabase||!window.supabase.createClient){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}</script>
 <script>
 const SB_URL="https://qgnkitvtfyeyfokggimr.supabase.co";
 const SB_KEY="sb_publishable_NSZJjX9Rln4Q6wyR5dkYdg_7qNiOgAS";
@@ -180,25 +181,34 @@ function updateCart(){
 }
 async function load(){
  $("count").textContent="আয়ুর্বেদিক ওষুধের তালিকা আপডেট হচ্ছে...";
- const [catRes,posRes]=await Promise.all([
-  db.from("medicine_catalogue").select("id,brand_name,generic_name,strength,dosage_form,manufacturer,source_reference").eq("medicine_system","ayurvedic").order("brand_name"),
-  db.from("wahed_public_medicines").select("id,name,generic_name,company,category,unit,strength,dosage_form,manufacturer,pack_size,pack_unit,piece_unit,image_url,available_quantity,sale_price,in_stock").order("name")
- ]);
- if(catRes.error){$("count").textContent="ক্যাটালগ লোড হয়নি";$("products").innerHTML='<div class="empty">আয়ুর্বেদিক তালিকা পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।</div>';return}
- const catalog=catRes.data||[],pos=posRes.error?[]:(posRes.data||[]);
- medicines=catalog.map(m=>{
-  const match=pos.find(p=>String(p.name||"").trim().toLowerCase()===String(m.brand_name||"").trim().toLowerCase() &&
-   String(p.manufacturer||p.company||"").trim().toLowerCase()===String(m.manufacturer||"").trim().toLowerCase());
-  return {id:match?.id||("catalog-"+m.id),catalog_id:m.id,name:m.brand_name,generic_name:m.generic_name||match?.generic_name||null,
-   strength:m.strength||match?.strength||null,dosage_form:m.dosage_form||match?.dosage_form||null,
-   company:m.manufacturer||match?.company||"",manufacturer:m.manufacturer||"",category:"আয়ুর্বেদিক",
-   pack_size:match?.pack_size||null,pack_unit:match?.pack_unit||null,image_url:match?.image_url||null,
-   available_quantity:match?.available_quantity||0,sale_price:match?.sale_price??null,in_stock:!!match?.in_stock&&!!match?.sale_price,
-   source_reference:m.source_reference,orderable:!!match?.in_stock&&match?.sale_price!=null};
- });
- const cats=["আয়ুর্বেদিক"];
- $("category").innerHTML='<option value="">সব ক্যাটাগরি</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
- render();updateCart();
+ $("products").innerHTML='<div class="empty">আয়ুর্বেদিক ওষুধের তালিকা আপডেট হচ্ছে...</div>';
+ try{
+  if(!window.supabase||!window.supabase.createClient)throw new Error("ওষুধের ডেটা সংযোগ চালু হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
+  const [catRes,posRes]=await Promise.all([
+   db.from("medicine_catalogue").select("id,brand_name,generic_name,strength,dosage_form,manufacturer,source_reference").eq("medicine_system","ayurvedic").order("brand_name"),
+   db.from("wahed_public_medicines").select("id,name,generic_name,company,category,unit,strength,dosage_form,manufacturer,pack_size,pack_unit,piece_unit,image_url,available_quantity,sale_price,in_stock").order("name")
+  ]);
+  if(catRes.error)throw catRes.error;
+  const catalog=catRes.data||[],pos=posRes.error?[]:(posRes.data||[]);
+  medicines=catalog.map(m=>{
+   const match=pos.find(p=>String(p.name||"").trim().toLowerCase()===String(m.brand_name||"").trim().toLowerCase() &&
+    String(p.manufacturer||p.company||"").trim().toLowerCase()===String(m.manufacturer||"").trim().toLowerCase());
+   return {id:match?.id||("catalog-"+m.id),catalog_id:m.id,name:m.brand_name,generic_name:m.generic_name||match?.generic_name||null,
+    strength:m.strength||match?.strength||null,dosage_form:m.dosage_form||match?.dosage_form||null,
+    company:m.manufacturer||match?.company||"",manufacturer:m.manufacturer||"",category:"আয়ুর্বেদিক",
+    pack_size:match?.pack_size||null,pack_unit:match?.pack_unit||null,image_url:match?.image_url||null,
+    available_quantity:match?.available_quantity||0,sale_price:match?.sale_price??null,in_stock:!!match?.in_stock&&!!match?.sale_price,
+    source_reference:m.source_reference,orderable:!!match?.in_stock&&match?.sale_price!=null};
+  });
+  const cats=["আয়ুর্বেদিক"];
+  $("category").innerHTML='<option value="">সব ক্যাটাগরি</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+  render();updateCart();
+  if(posRes.error)$("count").textContent="ওষুধের তালিকা এসেছে; POS স্টক সাময়িকভাবে পাওয়া যায়নি";
+ }catch(error){
+  console.error("Wahed catalogue load failed:",error);
+  $("count").textContent="ওষুধের তালিকা লোড হয়নি";
+  $("products").innerHTML='<div class="empty">ওষুধের তালিকা আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে রিফ্রেশ করুন।<br><small>'+esc(error?.message||"অজানা সমস্যা")+'</small></div>';
+ }
 }
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener("change",updatePaymentPanel));
 $("copyBkash").onclick=async()=>{try{await navigator.clipboard.writeText("01902322241");alert("bKash নম্বর কপি হয়েছে।")}catch(e){alert("bKash নম্বর: 01902322241")}};
