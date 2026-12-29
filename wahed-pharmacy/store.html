@@ -37,6 +37,12 @@ body{background:#f5f8fd;color:var(--ink)}
 <div class="brand"><div class="logo">W</div><div><h1>Wahed Pharmacy</h1><p>কুতুবপুর বাজার, শারিয়াকান্দি, বগুড়া</p></div></div>
 <div class="hero"><h2>ওষুধের তালিকা</h2><p>ওষুধ খুঁজুন এবং সরাসরি অর্ডার করুন।</p></div>
 </div></header>
+
+<main class="wrap" style="padding:0 16px">
+<div class="controls"><input id="search" class="search" placeholder="ওষুধের নাম / জেনেরিক / কোম্পানি লিখুন..." aria-label="ওষুধ খুঁজুন"><select id="category" class="category"><option value="">সব ক্যাটাগরি</option></select></div>
+<div class="status"><span id="count">ওষুধের তালিকা লোড হচ্ছে...</span><button id="refresh" class="add" type="button">রিফ্রেশ</button></div>
+<section id="products" class="grid"><div class="empty">ওষুধের তালিকা লোড হচ্ছে...</div></section>
+</main>
 <section class="wrap" id="trackOrderPanel" style="padding:14px 16px 0">
  <div style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 2px 10px #0b4d3b08">
   <h3 style="margin:0 0 6px">📦 অর্ডার ট্র্যাক করুন</h3>
@@ -47,11 +53,6 @@ body{background:#f5f8fd;color:var(--ink)}
   <div id="trackResult" aria-live="polite" style="margin-top:12px"></div>
  </div>
 </section>
-<main class="wrap" style="padding:0 16px">
-<div class="controls"><input id="search" class="search" placeholder="ওষুধের নাম / জেনেরিক / কোম্পানি লিখুন..." aria-label="ওষুধ খুঁজুন"><select id="category" class="category"><option value="">সব ক্যাটাগরি</option></select></div>
-<div class="status"><span id="count">ওষুধের তালিকা লোড হচ্ছে...</span><button id="refresh" class="add" type="button">রিফ্রেশ</button></div>
-<section id="products" class="grid"><div class="empty">ওষুধের তালিকা লোড হচ্ছে...</div></section>
-</main>
 <footer class="foot">Wahed Pharmacy · Kutubpur Bazar, Shariakandi, Bogura, Bangladesh<br>অর্ডার নিশ্চিত করার আগে দোকান থেকে স্টক ও মূল্য যাচাই করা হবে।<br><a href="tel:01980706869">01980706869</a> · <a href="tel:01748413247">01748413247</a></footer>
 <button id="cartBtn" class="float" type="button">অর্ডার তালিকা <span id="cartCount">0</span></button>
 <div id="modal" class="modal"><div class="sheet"><button id="close" class="close" type="button">বন্ধ করুন ✕</button><h3>আপনার অর্ডার</h3><div id="cartItems"></div><label>আপনার নাম</label><input id="customerName" class="field" placeholder="নাম"><label>মোবাইল নম্বর</label><input id="customerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX"><label>ঠিকানা</label><input id="customerAddress" class="field" placeholder="এলাকা / বাড়ি / গ্রাম"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button id="getCustomerLocation" class="add" type="button">📍 আমার বর্তমান লোকেশন নিন</button><span id="customerLocationStatus" class="meta">ডেলিভারির সঠিক জায়গা পাঠাতে লোকেশন দিন</span></div><label>Google Maps লোকেশন লিংক (ঐচ্ছিক)</label><input id="customerMapLink" class="field" placeholder="Google Maps link এখানে পেস্ট করুন"><label>অতিরিক্ত তথ্য (ঐচ্ছিক)</label><input id="customerNote" class="field" placeholder="যেমন: বিকল্প ব্র্যান্ড জানতে চাই"><section style="border:1px solid var(--line);background:#fff;border-radius:14px;padding:13px;margin:10px 0">
