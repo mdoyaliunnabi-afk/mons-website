@@ -237,15 +237,18 @@ async function trackOrder(){
  finally{btn.disabled=false;btn.textContent="Find Order"}
 }
 function medicineGroup(p){
- const v=(String(p.generic_name||"")+" "+String(p.name||"")).toLowerCase();
- if(/paracetamol|acetaminophen|tramadol/.test(v))return "Pain Relief & Fever";
- if(/ciprofloxacin|amoxicillin|antibiotic/.test(v))return "Antibiotics";
- if(/omeprazole|metronidazole/.test(v))return "Digestive Care";
- if(/rupatadine|antihistamine/.test(v))return "Allergy Care";
- if(/valsartan|amlodipine|losartan|atenolol/.test(v))return "Heart & BP";
- return "Other Medicines";
+ const f=String(p.dosage_form||"").toLowerCase();
+ if(/tablet/.test(f))return "Tablets";
+ if(/capsule/.test(f))return "Capsules";
+ if(/syrup|suspension|solution|oral liquid|powder for suspension/.test(f))return "Syrups & Suspensions";
+ if(/injection|infusion|vial|ampoule/.test(f))return "Injections";
+ if(/drop/.test(f))return "Drops";
+ if(/cream|ointment|gel|lotion/.test(f))return "Creams, Gels & Ointments";
+ if(/inhal|nebul/.test(f))return "Inhalers & Respiratory";
+ if(/suppository|pessary/.test(f))return "Suppositories";
+ return "Other Forms";
 }
-function groupIcon(g){return g==="Pain Relief & Fever"?"💊":g==="Antibiotics"?"💊":g==="Digestive Care"?"🫃":g==="Allergy Care"?"🌿":g==="Heart & BP"?"❤️":"✣";}
+function groupIcon(g){return g==="Tablets"?"💊":g==="Capsules"?"🔵":g==="Syrups & Suspensions"?"🧴":g==="Injections"?"💉":g==="Drops"?"💧":g==="Creams, Gels & Ointments"?"🧴":g==="Inhalers & Respiratory"?"🌬️":g==="Suppositories"?"🩺":"✣";}
 function renderGroups(){
  const counts={};medicines.forEach(p=>{const g=medicineGroup(p);counts[g]=(counts[g]||0)+1});
  const order=["Pain Relief & Fever","Antibiotics","Digestive Care","Heart & BP","Allergy Care","Other Medicines"];const names=Object.keys(counts).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
@@ -278,15 +281,17 @@ function updateCart(){
  document.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{const id=b.dataset.inc,p=medicines.find(x=>x.id===id);if(p&&p.orderable&&cart[id]<Number(p.available_quantity)){cart[id]++;updateCart()}});
 }
 async function load(){
- $("count").textContent="Updating medicine list from POS...";
- $("products").innerHTML='<div class="empty">Updating medicine list from POS...</div>';
+ $("count").textContent="Loading allopathic medicine catalogue...";
+ $("products").innerHTML='<div class="empty">Loading medicine catalogue...</div>';
  try{
   if(!db)throw new Error("Medicine data connection is unavailable. Check your internet connection and refresh.");
-  const {data:pos,error:posError}=await db.from("wahed_public_medicines")
-   .select("id,name,generic_name,company,category,unit,strength,dosage_form,manufacturer,pack_size,pack_unit,piece_unit,image_url,available_quantity,sale_price,in_stock")
-   .order("name");
+  const [{data:pos,error:posError},{data:catalogue,error:catalogueError}]=await Promise.all([
+   db.from("wahed_public_medicines").select("id,name,generic_name,company,category,unit,strength,dosage_form,manufacturer,pack_size,pack_unit,piece_unit,image_url,available_quantity,sale_price,in_stock").order("name"),
+   db.from("medicine_catalogue").select("id,brand_name,generic_name,strength,dosage_form,manufacturer").eq("medicine_system","allopathic").order("brand_name")
+  ]);
   if(posError)throw posError;
-  medicines=(pos||[]).map(p=>{
+  if(catalogueError)throw catalogueError;
+  const live=(pos||[]).map(p=>{
    const quantity=Number(p.available_quantity||0),inStock=!!p.in_stock&&quantity>0;
    return {id:p.id,name:p.name,generic_name:p.generic_name||null,strength:p.strength||null,
     dosage_form:p.dosage_form||p.unit||null,company:p.company||p.manufacturer||"",
@@ -295,11 +300,21 @@ async function load(){
     available_quantity:quantity,sale_price:p.sale_price??null,in_stock:inStock,
     orderable:inStock&&p.sale_price!=null};
   });
+  const norm=v=>String(v||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const liveKeys=new Set(live.map(p=>[norm(p.name),norm(p.generic_name),norm(p.strength)].join("|")));
+  const catalogueItems=(catalogue||[]).filter(p=>!liveKeys.has([norm(p.brand_name),norm(p.generic_name),norm(p.strength)].join("|"))).map(p=>({
+   id:"catalogue-"+p.id,name:p.brand_name,generic_name:p.generic_name||null,strength:p.strength||null,
+   dosage_form:p.dosage_form||null,company:p.manufacturer||"",manufacturer:p.manufacturer||"",
+   category:"Allopathic",pack_size:null,pack_unit:null,image_url:null,
+   available_quantity:0,sale_price:null,in_stock:false,orderable:false
+  }));
+  medicines=[...live,...catalogueItems].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   renderGroups();renderPopular();updateCart();
+  $("groupStatus").textContent=medicines.length.toLocaleString("en-US")+" allopathic medicines in "+new Set(medicines.map(medicineGroup)).size+" groups";
  }catch(error){
-  console.error("Wahed POS medicine load failed:",error);
+  console.error("Wahed medicine catalogue load failed:",error);
   $("count").textContent="Medicine list could not be loaded";
-  $("products").innerHTML='<div class="empty">Could not load medicines from POS. Check your internet connection and refresh.<br><small>'+esc(error?.message||"Unknown error")+'</small></div>';
+  $("products").innerHTML='<div class="empty">Could not load medicines. Check your internet connection and refresh.<br><small>'+esc(error?.message||"Unknown error")+'</small></div>';
  }
 }
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const action=b.dataset.nav;if(action==="home"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;window.scrollTo({top:0,behavior:"smooth"});}else if(action==="categories"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;$("groups").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="cart"){$("modal").classList.add("open");}else if(action==="orders"){$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="menu"){$("customerMenu").classList.add("open");$("customerMenu").setAttribute("aria-hidden","false");}}));
