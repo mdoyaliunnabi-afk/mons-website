@@ -79,7 +79,7 @@ $("sendOrder").onclick=async()=>{
   let msg="আসসালামু আলাইকুম, Wahed Pharmacy-তে অর্ডার করতে চাই।%0Aঅর্ডার নম্বর: "+encodeURIComponent(orderRef)+"%0A%0A";
   msg+="নাম: "+encodeURIComponent(name)+"%0Aমোবাইল: "+encodeURIComponent(phone)+"%0Aঠিকানা: "+encodeURIComponent($("customerAddress").value.trim()||"দেওয়া হয়নি")+"%0A%0Aওষুধের তালিকা:%0A";
   let total=0;items.forEach(({p,qty},i)=>{const line=Number(p.sale_price)*qty;total+=line;msg+=(i+1)+". "+encodeURIComponent(p.name)+" — "+qty+" × ৳"+Number(p.sale_price).toFixed(2)+" = ৳"+line.toFixed(2)+"%0A"});
-  msg+="%0Aআনুমানিক মোট: ৳"+total.toFixed(2)+"%0Aনোট: "+encodeURIComponent($("customerNote").value.trim()||"নেই")+"%0A%0Aদয়া করে স্টক ও চূড়ান্ত মূল্য নিশ্চিত করবেন।";
+  msg+="%0AbKash নম্বর: 01902322241%0Aপেমেন্ট পাঠানো নম্বর: "+encodeURIComponent(paymentSender)+"%0ATrxID: "+encodeURIComponent(paymentTrx)+"%0Aআনুমানিক মোট: ৳"+total.toFixed(2)+"%0Aনোট: "+encodeURIComponent($("customerNote").value.trim()||"নেই")+"%0A%0Aদয়া করে স্টক ও চূড়ান্ত মূল্য নিশ্চিত করবেন।";
   if(waWindow)waWindow.location.href="https://wa.me/"+WHATSAPP+"?text="+msg;
   alert("আপনার অর্ডার ও bKash পেমেন্টের তথ্য POS-এ জমা হয়েছে। অর্ডার নম্বর: "+orderRef+"। টাকা যাচাই করে দোকান Paid নিশ্চিত করবে।");
   cart={};updateCart();$("modal").classList.remove("open");$("customerName").value="";$("customerPhone").value="";$("customerAddress").value="";$("customerNote").value="";$("paymentSender").value="";$("paymentTrx").value="";
