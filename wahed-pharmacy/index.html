@@ -1666,8 +1666,9 @@ async function getLocalMedicines(){
  finally{dbx.close()}
 }
 async function seedOfflineCatalogue(){
- const dbx=await openLocalMedicineDB();
+ let dbx=null;
  try{
+  dbx=await openLocalMedicineDB();
   const seeded=await new Promise((resolve,reject)=>{const tx=dbx.transaction("meta","readonly"),req=tx.objectStore("meta").get("bd-allopathic-catalogue-v1");req.onsuccess=()=>resolve(!!req.result);req.onerror=()=>reject(req.error)});
   if(seeded)return;
   const files=["./offline-catalogue-1.json","./offline-catalogue-2.json","./offline-catalogue-3.json"];
@@ -1682,7 +1683,7 @@ async function seedOfflineCatalogue(){
   }
   await new Promise((resolve,reject)=>{const tx=dbx.transaction("meta","readwrite");tx.objectStore("meta").put({key:"bd-allopathic-catalogue-v1",count:9839,seeded_at:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline catalogue marker save failed"))});
  }catch(e){console.warn("Offline medicine catalogue seed skipped",e)}
- finally{dbx.close()}
+ finally{if(dbx)dbx.close()}
 }
 async function mergeLocalMedicines(){
  await seedOfflineCatalogue();
