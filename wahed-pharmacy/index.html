@@ -1023,13 +1023,23 @@ async function load(){
   const names=["pharmacy_products","pharmacy_batches","pharmacy_customers","pharmacy_suppliers","pharmacy_sales","pharmacy_sale_items","pharmacy_purchases","pharmacy_expenses","pharmacy_customer_payments","pharmacy_supplier_payments","pharmacy_supplier_manual_entries","pharmacy_stock_adjustments","pharmacy_returns","pharmacy_return_items","wahed_web_orders"];
   const order=["created_at","created_at","created_at","created_at","sold_at","id","purchased_at","expense_date","paid_at","paid_at","created_at","adjusted_at","returned_at","created_at","created_at"];
   // Fetch the large product catalogue in one RLS-protected database RPC instead of hundreds of tiny REST pages.
-  const [productResponse,...otherRows]=await Promise.all([
-   db.rpc("wahed_get_all_products",{p_owner_id:tenantOwnerId}),
+  const [productRows,...otherRows]=await Promise.all([
+   (async()=>{
+    const all=[];const pageSize=500;let offset=0;
+    while(true){
+     const {data,error}=await db.rpc("wahed_get_products_page",{p_owner_id:tenantOwnerId,p_offset:offset,p_limit:pageSize});
+     if(error)throw error;
+     const pageRows=Array.isArray(data)?data:[];
+     all.push(...pageRows);
+     if(pageRows.length<pageSize)break;
+     offset+=pageSize;
+    }
+    return all;
+   })(),
    ...names.slice(1).map((n,i)=>fetchAllRows(n,order[i+1]))
   ]);
-  if(productResponse.error)throw productResponse.error;
   [products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders]=[
-   Array.isArray(productResponse.data)?productResponse.data:[],...otherRows
+   productRows,...otherRows
   ];
   // Large medicine catalogues can exceed browser localStorage quota. Cloud data is authoritative; cache failure must never fail sync.
   try{localStorage.removeItem("wahed_cache");}catch(cacheError){console.warn("Local cache cleanup skipped",cacheError)}
