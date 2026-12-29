@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v334-fix-website-orders-js";
+const CACHE="wahed-pos-v335-customer-map-location";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
