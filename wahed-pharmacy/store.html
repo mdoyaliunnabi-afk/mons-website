@@ -16,7 +16,7 @@
 <body>
 <header class="top"><div class="wrap">
 <div class="brand"><div class="logo">W</div><div><h1>Wahed Pharmacy</h1><p>কুতুবপুর বাজার, শারিয়াকান্দি, বগুড়া</p></div></div>
-<div class="hero"><h2>আপনার প্রয়োজনীয় ওষুধ খুঁজুন</h2><p>ওষুধের দাম ও স্টক দেখুন, পছন্দ হলে WhatsApp-এ অর্ডার পাঠান।</p></div>
+<div class="hero"><h2>আপনার প্রয়োজনীয় ওষুধ খুঁজুন</h2><p>ওষুধের দাম ও স্টক দেখুন, অর্ডার করুন এবং bKash-এ পেমেন্টের তথ্য দিন।</p></div>
 </div></header>
 <main class="wrap" style="padding:0 16px">
 <div class="controls"><input id="search" class="search" placeholder="ওষুধের নাম / জেনেরিক / কোম্পানি লিখুন..." aria-label="ওষুধ খুঁজুন"><select id="category" class="category"><option value="">সব ক্যাটাগরি</option></select></div>
@@ -25,7 +25,7 @@
 </main>
 <footer class="foot">Wahed Pharmacy · Kutubpur Bazar, Shariakandi, Bogura, Bangladesh<br>অর্ডার নিশ্চিত করার আগে দোকান থেকে স্টক ও মূল্য যাচাই করা হবে।<br><a href="tel:01980706869">01980706869</a> · <a href="tel:01748413247">01748413247</a></footer>
 <button id="cartBtn" class="float" type="button">অর্ডার তালিকা <span id="cartCount">0</span></button>
-<div id="modal" class="modal"><div class="sheet"><button id="close" class="close" type="button">বন্ধ করুন ✕</button><h3>আপনার অর্ডার</h3><div id="cartItems"></div><label>আপনার নাম</label><input id="customerName" class="field" placeholder="নাম"><label>মোবাইল নম্বর</label><input id="customerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX"><label>ঠিকানা (ঐচ্ছিক)</label><input id="customerAddress" class="field" placeholder="এলাকা / ঠিকানা"><label>অতিরিক্ত তথ্য (ঐচ্ছিক)</label><input id="customerNote" class="field" placeholder="যেমন: বিকল্প ব্র্যান্ড জানতে চাই"><button id="sendOrder" class="send" type="button">WhatsApp-এ অর্ডার পাঠান</button><p class="meta">এটি অর্ডারের অনুরোধ; দোকান স্টক ও মূল্য নিশ্চিত করে অর্ডার গ্রহণ করবে। প্রেসক্রিপশন-নির্ভর ওষুধের ক্ষেত্রে বৈধ প্রেসক্রিপশন প্রয়োজন।</p></div></div>
+<div id="modal" class="modal"><div class="sheet"><button id="close" class="close" type="button">বন্ধ করুন ✕</button><h3>আপনার অর্ডার</h3><div id="cartItems"></div><label>আপনার নাম</label><input id="customerName" class="field" placeholder="নাম"><label>মোবাইল নম্বর</label><input id="customerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX"><label>ঠিকানা (ঐচ্ছিক)</label><input id="customerAddress" class="field" placeholder="এলাকা / ঠিকানা"><label>অতিরিক্ত তথ্য (ঐচ্ছিক)</label><input id="customerNote" class="field" placeholder="যেমন: বিকল্প ব্র্যান্ড জানতে চাই"><section style="border:1px solid #f1c3d5;background:#fff7fa;border-radius:14px;padding:13px;margin:10px 0"><div style="display:flex;align-items:center;gap:9px"><span style="background:#e2136e;color:white;border-radius:8px;padding:7px 10px;font-weight:900">bKash</span><b>Manual bKash Payment</b></div><p class="meta" style="margin:9px 0">Send Money করুন এই নম্বরে:</p><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="font-size:20px;color:#b10d55">01902322241</strong><button type="button" class="add" id="copyBkash" style="padding:8px 10px">নম্বর কপি</button></div><p class="meta">অর্ডারের মোট টাকার সমান টাকা পাঠিয়ে নিচের তথ্য দিন। পেমেন্ট দোকান থেকে যাচাই করে নিশ্চিত করা হবে।</p><label>bKash থেকে যে নম্বর দিয়ে পাঠিয়েছেন</label><input id="paymentSender" class="field" inputmode="tel" placeholder="01XXXXXXXXX"><label>Transaction ID (TrxID)</label><input id="paymentTrx" class="field" autocapitalize="characters" placeholder="bKash TrxID"></section><button id="sendOrder" class="send" type="button">bKash Payment তথ্যসহ অর্ডার জমা দিন</button><p class="meta">এটি অর্ডারের অনুরোধ; দোকান স্টক ও মূল্য নিশ্চিত করে অর্ডার গ্রহণ করবে। প্রেসক্রিপশন-নির্ভর ওষুধের ক্ষেত্রে বৈধ প্রেসক্রিপশন প্রয়োজন।</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB_URL="https://qgnkitvtfyeyfokggimr.supabase.co";
@@ -59,6 +59,7 @@ async function load(){
  $("category").innerHTML='<option value="">সব ক্যাটাগরি</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
  render();updateCart();
 }
+$("copyBkash").onclick=async()=>{try{await navigator.clipboard.writeText("01902322241");alert("bKash নম্বর কপি হয়েছে।")}catch(e){alert("bKash নম্বর: 01902322241")}};
 $("search").addEventListener("input",render);$("category").addEventListener("change",render);$("refresh").onclick=load;
 $("cartBtn").onclick=()=>$("modal").classList.add("open");$("close").onclick=()=>$("modal").classList.remove("open");
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("open")});
@@ -71,7 +72,8 @@ $("sendOrder").onclick=async()=>{
  $("sendOrder").disabled=true;$("sendOrder").textContent="অর্ডার জমা হচ্ছে…";
  try{
   const payload=items.map(({p,qty})=>({product_id:p.id,quantity:qty}));
-  const {data,error}=await db.rpc("wahed_submit_website_order",{p_customer_name:name,p_mobile:phone,p_address:$("customerAddress").value.trim(),p_note:$("customerNote").value.trim(),p_items:payload});
+  const paymentSender=$("paymentSender").value.trim(),paymentTrx=$("paymentTrx").value.trim();if(!paymentSender||!paymentTrx){if(waWindow)waWindow.close();throw new Error("bKash পাঠানো নম্বর ও Transaction ID লিখুন।")}
+  const {data,error}=await db.rpc("wahed_submit_website_order",{p_customer_name:name,p_mobile:phone,p_address:$("customerAddress").value.trim(),p_note:$("customerNote").value.trim(),p_items:payload,p_payment_sender:paymentSender,p_payment_trx:paymentTrx});
   if(error)throw error;
   const orderRef=data?.order_ref||"WH-ORDER";
   let msg="আসসালামু আলাইকুম, Wahed Pharmacy-তে অর্ডার করতে চাই।%0Aঅর্ডার নম্বর: "+encodeURIComponent(orderRef)+"%0A%0A";
@@ -79,10 +81,10 @@ $("sendOrder").onclick=async()=>{
   let total=0;items.forEach(({p,qty},i)=>{const line=Number(p.sale_price)*qty;total+=line;msg+=(i+1)+". "+encodeURIComponent(p.name)+" — "+qty+" × ৳"+Number(p.sale_price).toFixed(2)+" = ৳"+line.toFixed(2)+"%0A"});
   msg+="%0Aআনুমানিক মোট: ৳"+total.toFixed(2)+"%0Aনোট: "+encodeURIComponent($("customerNote").value.trim()||"নেই")+"%0A%0Aদয়া করে স্টক ও চূড়ান্ত মূল্য নিশ্চিত করবেন।";
   if(waWindow)waWindow.location.href="https://wa.me/"+WHATSAPP+"?text="+msg;
-  alert("আপনার অর্ডার POS-এ জমা হয়েছে। অর্ডার নম্বর: "+orderRef+"। দোকান থেকে নিশ্চিত করা হবে।");
-  cart={};updateCart();$("modal").classList.remove("open");$("customerName").value="";$("customerPhone").value="";$("customerAddress").value="";$("customerNote").value="";
+  alert("আপনার অর্ডার ও bKash পেমেন্টের তথ্য POS-এ জমা হয়েছে। অর্ডার নম্বর: "+orderRef+"। টাকা যাচাই করে দোকান Paid নিশ্চিত করবে।");
+  cart={};updateCart();$("modal").classList.remove("open");$("customerName").value="";$("customerPhone").value="";$("customerAddress").value="";$("customerNote").value="";$("paymentSender").value="";$("paymentTrx").value="";
  }catch(e){if(waWindow)waWindow.close();alert("অর্ডার জমা হয়নি: "+(e.message||"Internet সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"));}
- finally{$("sendOrder").disabled=false;$("sendOrder").textContent="WhatsApp-এ অর্ডার পাঠান"}
+ finally{$("sendOrder").disabled=false;$("sendOrder").textContent="bKash Payment তথ্যসহ অর্ডার জমা দিন"}
 };
 load();
 </script>
