@@ -114,18 +114,37 @@ main.wrap{max-width:650px;padding:0 14px!important}
 .login-gate{z-index:60}
 @media(min-width:761px){body{padding-bottom:24px}.top{position:relative}.app-bottom-nav{max-width:650px;left:50%;right:auto;transform:translateX(-50%);border:1px solid #e5ebf4;border-bottom:0;border-radius:16px 16px 0 0}}
 @media(max-width:390px){.group-grid,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:9px}.product-photo{height:88px}.name{font-size:13px}}
-</style>
+/* App-home design inspired by your reference */
+.top{background:linear-gradient(125deg,#0755a9,#1474d2);padding:12px 14px 13px;border-radius:0 0 18px 18px;color:#fff}
+.top .wrap{max-width:650px}.brand{gap:9px}.logo{width:42px;height:42px;background:#fff;color:#16854c;border-radius:13px;font-size:27px}
+.brand-copy{min-width:0;flex:1}.brand h1{color:#fff;font-size:18px;white-space:nowrap}.brand p{color:#e1efff;font-size:10px;white-space:nowrap}
+.head-actions{display:flex;gap:9px;align-items:center}.head-actions button{position:relative;border:0;background:#ffffff20;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
+#headerCartCount{position:absolute;right:-3px;top:-4px;background:#ef3340;color:#fff;border-radius:20px;min-width:17px;height:17px;font-size:10px;display:grid;place-items:center}
+.home-search{height:46px;background:#fff;border-radius:13px;margin-top:12px;display:flex;align-items:center;gap:9px;padding:0 13px;color:#1769d2}.home-search>span:first-child{font-size:25px}
+.home-search input{border:0;outline:0;flex:1;min-width:0;font-size:14px;color:#172b4d;background:transparent}.scan-mark{font-size:21px;font-weight:900}.hero{display:none}
+main.wrap{padding-top:13px!important}
+.promo-banner{height:150px;border-radius:17px;overflow:hidden;padding:17px 18px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#e9f4ff,#d5eaff 55%,#b8dcff);position:relative;margin:0 0 18px;color:#104d94}
+.promo-banner b{font-size:24px;line-height:1.02;letter-spacing:-.6px;display:block}.promo-banner em{font-style:normal;color:#159447}.promo-banner strong{display:block;font-size:12px;margin-top:7px}.promo-banner small{display:block;font-size:10px;line-height:1.6;margin-top:7px;color:#17365f;font-weight:650}
+.promo-art{width:43%;height:100%;display:grid;place-items:center;font-size:74px;color:#fff;text-shadow:0 4px 12px #0a5ebc55;background:radial-gradient(circle,#fff9 0 16%,transparent 17%),linear-gradient(135deg,#6eb6f5aa,#1670cf);border-radius:50% 0 0 50%;margin-right:-25px}.promo-art span{position:absolute;font-size:38px;transform:translate(24px,27px)}
+.group-heading{margin:16px 0 10px;align-items:center}.heading-label{display:flex;align-items:center;gap:9px}.heading-symbol{font-size:22px;color:#1769d2;font-weight:900}.group-heading h3{font-size:17px}.group-heading p{display:none}.text-action{border:0;background:transparent;color:#1769d2;font-size:12px;font-weight:800;padding:7px 2px}
+.group-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 0 18px}.group-card{min-height:105px;padding:10px 5px;border-radius:13px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 12px #1a477c0b}
+.group-icon{width:44px;height:44px;border-radius:14px;margin:0 0 7px;font-size:27px;background:#eff6ff}.group-card strong{font-size:10px;line-height:1.2}.group-card small{font-size:9px;margin-top:4px}#groupStatus{display:none}
+.popular-heading{margin-top:3px}.popular-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:15px}
+.popular-card{background:#fff;border:1px solid #e4ebf5;border-radius:13px;padding:8px 7px;text-align:center;min-width:0;box-shadow:0 3px 12px #1a477c09}
+.popular-card .product-photo{height:70px;margin:0 0 6px;border:0;background:#f1f6fd}.popular-card .product-placeholder{width:40px;height:40px;font-size:22px}
+.popular-card .name{font-size:11px;line-height:1.2;margin:4px 0;min-height:0}.popular-card .meta{font-size:9px;line-height:1.3}.popular-card .pill{font-size:8px;margin:4px auto}.popular-card .price{font-size:11px}.popular-card .add{width:100%;font-size:9px;padding:7px 3px;margin-top:6px}
+.trust-strip,.delivery-strip{display:flex;align-items:center;gap:12px;border-radius:14px;padding:13px;margin:9px 0;background:#dcecff;color:#123e79}.delivery-strip{background:#d9f5f2}
+.trust-icon,.delivery-icon{width:46px;height:46px;flex:none;border-radius:14px;background:#13ad57;color:white;display:grid;place-items:center;font-size:28px;font-weight:900}.delivery-icon{background:#fff;font-size:26px}
+.trust-strip b,.delivery-strip b{display:block;font-size:13px}.trust-strip small,.delivery-strip small{display:block;font-size:10px;margin-top:3px}
+@media(max-width:420px){.group-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.group-card{min-height:96px;padding:7px 3px}.group-icon{width:38px;height:38px;font-size:23px}.promo-banner{height:140px;padding:14px}.promo-banner b{font-size:21px}.popular-grid{gap:6px}.popular-card{padding:7px 5px}}</style>
 </head>
 <body>
 <div id="customerLoginGate" class="login-gate"><div class="login-card"><h2>Wahed Pharmacy</h2><p>Sign in with your name and mobile number to browse and order medicines.</p><label>Your Name</label><input id="loginCustomerName" class="field" placeholder="Enter your name" autocomplete="name"><label>Mobile Number</label><input id="loginCustomerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"><button id="customerLoginBtn" type="button">Continue</button><p id="loginError" style="color:#c0392b;margin-bottom:0"></p></div></div>
 
-<header class="top"><div class="wrap">
-<div class="brand"><div class="logo">W</div><div><h1>Wahed Pharmacy</h1><p>Kutubpur Bazar, Shariakandi, Bogura</p></div></div>
-<div class="hero"><h2>Find the Right Medicine</h2><p>Browse allopathic medicines by type. Product prices and availability are updated from our pharmacy POS.</p></div>
-</div></header>
+<header class="top"><div class="wrap"><div class="brand"><div class="logo">✚</div><div class="brand-copy"><h1>Wahed Pharmacy</h1><p>Kutubpur Bazar, Shariakandi, Bogura</p></div><div class="head-actions"><button type="button" id="headerCart" aria-label="Cart">🛒<span id="headerCartCount">0</span></button><button type="button" id="headerAccount" aria-label="Account">●</button></div></div><div class="home-search"><span>⌕</span><input id="homeSearch" placeholder="Search medicine..." aria-label="Search medicine"><span class="scan-mark">▦</span></div></div></header>
 
 <main class="wrap" style="padding:0 16px">
-<section id="groupView" class="group-view"><div class="group-heading"><div><h3>Shop by Medicine Type</h3><p>Select a group to see all medicines in it.</p></div><button id="refresh" class="add" type="button">Refresh</button></div><div id="groupStatus" class="status">Loading medicine groups...</div><section id="groups" class="group-grid"><div class="empty">Loading medicine groups...</div></section></section>
+<section id="groupView" class="group-view"><div class="promo-banner"><div><b>CARE CLOSE<br><em>TO HOME</em></b><strong>Your Health. Our Priority</strong><small>✓ Genuine Medicine<br>✓ Best Service<br>✓ Home Delivery</small></div><div class="promo-art">✚<span>💊</span></div></div><div class="group-heading"><div class="heading-label"><span class="heading-symbol">▦</span><div><h3>Medicine Categories</h3><p>Choose a category to explore</p></div></div><button id="refresh" class="text-action" type="button">Refresh ↻</button></div><div id="groupStatus" class="status">Loading medicine groups...</div><section id="groups" class="group-grid"><div class="empty">Loading medicine groups...</div></section><div class="group-heading popular-heading"><div class="heading-label"><span class="heading-symbol">★</span><div><h3>Popular Medicines</h3><p>Browse medicines available at our pharmacy</p></div></div><button id="seeAllMedicines" class="text-action" type="button">See All →</button></div><div id="popularProducts" class="popular-grid"><div class="empty">Loading medicines...</div></div><div class="trust-strip"><div class="trust-icon">✓</div><div><b>100% Genuine Medicine</b><small>Buy with confidence from Wahed Pharmacy</small></div></div><div class="delivery-strip"><div class="delivery-icon">🛵</div><div><b>Home Delivery Available</b><small>In Kutubpur, Shariakandi & nearby areas</small></div></div></section>
 <section id="medicineView" class="medicine-view" hidden><button id="backToGroups" class="group-back" type="button">← All medicine groups</button><div class="group-heading"><div><h3 id="activeGroupTitle">Medicines</h3><p id="activeGroupDescription">Available products from Wahed Pharmacy.</p></div></div><div class="controls"><input id="search" class="search" placeholder="Search medicine, generic name or company..." aria-label="Search medicines"></div><div class="status"><span id="count">Loading medicines...</span></div><section id="products" class="grid"><div class="empty">Loading medicines...</div></section></section>
 </main>
 <section class="wrap" id="trackOrderPanel" style="padding:14px 16px 0">
@@ -215,28 +234,31 @@ async function trackOrder(){
  finally{btn.disabled=false;btn.textContent="Find Order"}
 }
 function medicineGroup(p){
- const raw=String(p.dosage_form||p.unit||p.category||"").toLowerCase();
- if(/tablet|tab\b/.test(raw))return "Tablets";
- if(/capsule|cap\b/.test(raw))return "Capsules";
- if(/syrup|suspension|solution|liquid/.test(raw))return "Syrups & Liquids";
- if(/injection|injectable|vial|ampoule/.test(raw))return "Injections";
- if(/drop/.test(raw))return "Drops";
- if(/cream|ointment|gel/.test(raw))return "Creams & Ointments";
- if(/powder|sachet/.test(raw))return "Powders";
- if(raw&&!["medicine","general medicine","সাধারণ ওষুধ"].includes(raw))return p.dosage_form||p.category;
+ const v=(String(p.generic_name||"")+" "+String(p.name||"")).toLowerCase();
+ if(/paracetamol|acetaminophen|tramadol/.test(v))return "Pain Relief & Fever";
+ if(/ciprofloxacin|amoxicillin|antibiotic/.test(v))return "Antibiotics";
+ if(/omeprazole|metronidazole/.test(v))return "Digestive Care";
+ if(/rupatadine|antihistamine/.test(v))return "Allergy Care";
+ if(/valsartan|amlodipine|losartan|atenolol/.test(v))return "Heart & BP";
  return "Other Medicines";
 }
-function groupIcon(g){return g==="Tablets"||g==="Capsules"?"💊":g==="Syrups & Liquids"?"🧴":g==="Injections"?"💉":g==="Drops"?"💧":g==="Creams & Ointments"?"🧴":g==="Powders"?"🧂":"＋";}
+function groupIcon(g){return g==="Pain Relief & Fever"?"💊":g==="Antibiotics"?"💊":g==="Digestive Care"?"🫃":g==="Allergy Care"?"🌿":g==="Heart & BP"?"❤️":"✣";}
 function renderGroups(){
  const counts={};medicines.forEach(p=>{const g=medicineGroup(p);counts[g]=(counts[g]||0)+1});
- const names=Object.keys(counts).sort((a,b)=>a==="Other Medicines"?1:b==="Other Medicines"?-1:a.localeCompare(b));
+ const order=["Pain Relief & Fever","Antibiotics","Digestive Care","Heart & BP","Allergy Care","Other Medicines"];const names=Object.keys(counts).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
  $("groupStatus").textContent=medicines.length+" allopathic medicines in "+names.length+" groups";
  $("groups").innerHTML=names.length?names.map(g=>'<button class="group-card" type="button" data-group="'+esc(g)+'"><span class="group-icon">'+groupIcon(g)+'</span><strong>'+esc(g)+'</strong><small>'+counts[g]+' '+(counts[g]===1?"medicine":"medicines")+'</small></button>').join(""):'<div class="empty">No medicines are available yet.</div>';
  document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.group;$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent=activeGroup;$("activeGroupDescription").textContent="All "+activeGroup.toLowerCase()+" available from Wahed Pharmacy.";$("search").value="";render()});
 }
+function renderPopular(){
+ const host=$("popularProducts");if(!host)return;const list=medicines.slice(0,6);
+ host.innerHTML=list.length?list.map(p=>'<article class="popular-card"><div class="product-photo"></div><div class="name">'+esc(p.name)+'</div><div class="meta">'+esc(p.company||"")+'</div><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"In Stock":"Out of Stock")+'</span><div class="price">'+money(p.sale_price)+'</div><button class="add" '+(!p.orderable?"disabled":"")+' data-popadd="'+p.id+'">'+(p.orderable?"🛒 Add to Cart":"Out of Stock")+'</button></article>').join(""):'<div class="empty">No medicines available.</div>';
+ const cards=[...host.querySelectorAll(".popular-card")];cards.forEach((card,i)=>{const p=list[i],box=card.querySelector(".product-photo"),src=String(p.image_url||"");if(/^https:\/\//i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name;img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const icon=document.createElement("span");icon.className="product-placeholder";icon.textContent="💊";box.appendChild(icon)}});
+ host.querySelectorAll("[data-popadd]").forEach(b=>b.onclick=()=>{const id=b.dataset.popadd,p=medicines.find(x=>x.id===id);if(p?.orderable){cart[id]=(cart[id]||0)+1;updateCart()}});
+}
 function render(){
  const q=$("search").value.trim().toLowerCase();
- const list=medicines.filter(p=>medicineGroup(p)===activeGroup&&[p.name,p.generic_name,p.company,p.strength].some(v=>String(v||"").toLowerCase().includes(q)));
+ const list=medicines.filter(p=>(activeGroup==="All Medicines"||medicineGroup(p)===activeGroup)&&[p.name,p.generic_name,p.company,p.strength].some(v=>String(v||"").toLowerCase().includes(q)));
  $("count").textContent=list.length+" "+(list.length===1?"medicine":"medicines");
  $("products").innerHTML=list.length?list.map(p=>'<article class="card"><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"In Stock":"Stock Out")+'</span><div class="name">'+esc(p.name)+'</div><div class="meta">'+[p.generic_name&&("Generic: "+p.generic_name),p.strength&&("Strength: "+p.strength),p.dosage_form&&("Form: "+p.dosage_form),p.company&&("Manufacturer: "+p.company),p.pack_size&&("Pack: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean).map(esc).join("<br>")+'</div><div class="bottom"><div><div class="price">'+money(p.sale_price)+'</div><div class="meta">'+(p.in_stock?"Available: "+Number(p.available_quantity).toLocaleString("en-US"):"Currently unavailable")+'</div></div><button class="add" '+(!p.orderable?"disabled":"")+' data-add="'+p.id+'">Add to cart</button></div></article>').join(""):'<div class="empty">No medicines found. Try another search.</div>';
  // Product photos use the image URL already published by the POS; show a clean fallback if absent.
@@ -245,7 +267,7 @@ function render(){
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
 }
 function updateCart(){
- const n=Object.values(cart).reduce((a,b)=>a+b,0);$("cartCount").textContent=n;if($("navCartCount"))$("navCartCount").textContent=n;
+ const n=Object.values(cart).reduce((a,b)=>a+b,0);$("cartCount").textContent=n;if($("navCartCount"))$("navCartCount").textContent=n;if($("headerCartCount"))$("headerCartCount").textContent=n;
  const rows=Object.entries(cart).map(([id,qty])=>{const p=medicines.find(x=>x.id===id);return p?'<div class="cartrow"><div><b>'+esc(p.name)+'</b><div class="meta">'+money(p.sale_price)+' × '+qty+'</div></div><div class="qty"><button data-dec="'+id+'">−</button><b>'+qty+'</b><button data-inc="'+id+'">+</button></div></div>':''}).join("");
  $("cartItems").innerHTML=rows||'<p class="meta">Your cart is empty.</p>';
  updatePaymentPanel();
@@ -270,7 +292,7 @@ async function load(){
     available_quantity:quantity,sale_price:p.sale_price??null,in_stock:inStock,
     orderable:inStock&&p.sale_price!=null};
   });
-  renderGroups();updateCart();
+  renderGroups();renderPopular();updateCart();
  }catch(error){
   console.error("Wahed POS medicine load failed:",error);
   $("count").textContent="Medicine list could not be loaded";
@@ -278,6 +300,9 @@ async function load(){
  }
 }
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const action=b.dataset.nav;if(action==="home"||action==="categories"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;window.scrollTo({top:0,behavior:"smooth"});}else if(action==="cart"){$("modal").classList.add("open");}else if(action==="orders"){$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="account"){let saved=null;try{saved=JSON.parse(localStorage.getItem(CUSTOMER_SESSION_KEY)||"null")}catch{}$("loginCustomerName").value=saved?.name||"";$("loginCustomerPhone").value=saved?.phone||"";$("customerLoginGate").classList.add("show");}}));
+$("headerCart").onclick=()=>$("modal").classList.add("open");$("headerAccount").onclick=()=>{$("customerLoginGate").classList.add("show")};
+$("seeAllMedicines").onclick=()=>{activeGroup="All Medicines";$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent="All Medicines";$("activeGroupDescription").textContent="Browse all medicines available from Wahed Pharmacy.";$("search").value="";render()};
+$("homeSearch").addEventListener("input",e=>{const q=e.target.value.trim();if(q){activeGroup="All Medicines";$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent="Search Results";$("search").value=q;render()}else if(activeGroup==="All Medicines"){$("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null}});
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener("change",updatePaymentPanel));
 $("copyBkash").onclick=async()=>{try{await navigator.clipboard.writeText("01902322241");alert("bKash number copied.")}catch(e){alert("bKash নম্বর: 01902322241")}};
 $("trackOrderBtn").onclick=trackOrder;$("trackOrderRef").addEventListener("keydown",e=>{if(e.key==="Enter")trackOrder()});$("trackMobile").addEventListener("keydown",e=>{if(e.key==="Enter")trackOrder()});
