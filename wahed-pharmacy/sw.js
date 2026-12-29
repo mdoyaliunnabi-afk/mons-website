@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v338-login-fallback-apikey";
+const CACHE="wahed-pos-v339-auth-lock-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
