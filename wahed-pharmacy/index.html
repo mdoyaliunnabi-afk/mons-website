@@ -1667,7 +1667,7 @@ async function seedOfflineCatalogue(){
      const existing=new Set(keysReq.result.map(String));
      rows.forEach(row=>{
       if(!row||!row.id||!row.name||existing.has(String(row.id)))return;
-      store.put({...row,local_only:true,offline_catalogue:true,is_active:true});
+      store.put({...row,offline_catalogue:true,is_active:true});
      });
     };
     keysReq.onerror=()=>reject(keysReq.error||Error("Offline catalogue keys could not be read"));
