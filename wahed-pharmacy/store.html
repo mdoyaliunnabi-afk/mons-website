@@ -140,7 +140,7 @@ main.wrap{max-width:650px;padding:0 14px!important}
 </section>
 <nav class="app-bottom-nav" aria-label="Main navigation"><button type="button" class="active" data-nav="home"><span class="nav-icon">⌂</span><span>Home</span></button><button type="button" data-nav="categories"><span class="nav-icon">▦</span><span>Categories</span></button><button type="button" data-nav="cart"><span class="nav-icon">🛒</span><span>Cart</span><span class="nav-count" id="navCartCount">0</span></button><button type="button" data-nav="orders"><span class="nav-icon">▤</span><span>Orders</span></button><button type="button" data-nav="account"><span class="nav-icon">♙</span><span>Account</span></button></nav><footer class="foot">Wahed Pharmacy · Kutubpur Bazar, Shariakandi, Bogura, Bangladesh<br>Stock and prices will be verified by the pharmacy before your order is confirmed.<br><a href="tel:01980706869">01980706869</a> · <a href="tel:01748413247">01748413247</a></footer>
 <button id="cartBtn" class="float" type="button">Cart <span id="cartCount">0</span></button>
-<div id="modal" class="modal"><div class="sheet"><button id="close" class="close" type="button">Close ✕</button><h3>Your Cart</h3><div id="cartItems"></div><label>Your Name</label><input id="customerName" class="field" placeholder="Enter your name"><label>মোবাইল নম্বর</label><input id="customerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX"><label>Delivery Address</label><input id="customerAddress" class="field" placeholder="Area / House / Village"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button id="getCustomerLocation" class="add" type="button">📍 Use My Current Location</button><span id="customerLocationStatus" class="meta">ডেলিভারির সঠিক জায়গা পাঠাতে লোকেশন দিন</span></div><label>Google Maps Location Link (Optional)</label><input id="customerMapLink" class="field" placeholder="Google Maps link এখানে পেস্ট করুন"><label>Additional Note (Optional)</label><input id="customerNote" class="field" placeholder="e.g. Please suggest an alternative brand"><section style="border:1px solid var(--line);background:#fff;border-radius:14px;padding:13px;margin:10px 0">
+<div id="modal" class="modal"><div class="sheet"><button id="close" class="close" type="button">Close ✕</button><h3>Your Cart</h3><div id="cartItems"></div><label>Your Name</label><input id="customerName" class="field" placeholder="Enter your name"><label>Mobile Number</label><input id="customerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX"><label>Delivery Address</label><input id="customerAddress" class="field" placeholder="Area / House / Village"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button id="getCustomerLocation" class="add" type="button">📍 Use My Current Location</button><span id="customerLocationStatus" class="meta">Add your location for accurate delivery</span></div><label>Google Maps Location Link (Optional)</label><input id="customerMapLink" class="field" placeholder="Paste Google Maps link here"><label>Additional Note (Optional)</label><input id="customerNote" class="field" placeholder="e.g. Please suggest an alternative brand"><section style="border:1px solid var(--line);background:#fff;border-radius:14px;padding:13px;margin:10px 0">
 <b>Select Payment Method</b>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0">
 <label style="border:1px solid #e2136e;border-radius:10px;padding:11px;display:flex;gap:7px;align-items:center"><input type="radio" name="paymentMethod" value="bKash" checked> <b style="color:#b10d55">bKash</b></label>
@@ -155,10 +155,10 @@ main.wrap{max-width:650px;padding:0 14px!important}
 <label>Transaction ID (TrxID)</label><input id="paymentTrx" class="field" autocapitalize="characters" placeholder="bKash TrxID">
 <label>Payment Screenshot (JPG / PNG / WEBP, max 5 MB)</label><input id="paymentProof" class="field" type="file" accept="image/jpeg,image/png,image/webp">
 </div>
-<p id="codInfo" class="meta" style="display:none;background:#effaf3;padding:10px;border-radius:10px">Cash on Delivery নির্বাচন করেছেন। পণ্য হাতে পেয়ে টাকা পরিশোধ করবেন। এখন bKash নম্বর, TrxID বা স্ক্রিনশট লাগবে না।</p>
+<p id="codInfo" class="meta" style="display:none;background:#effaf3;padding:10px;border-radius:10px">Cash on Delivery selected. Pay when your order arrives. No bKash number, TrxID or screenshot is required.</p>
 </section>
 <div id="orderTotals" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0"></div>
-<button id="sendOrder" class="send" type="button">Place Order with bKash Details</button><p class="meta">এটি অর্ডারের অনুরোধ; দোকান স্টক ও মূল্য নিশ্চিত করে অর্ডার গ্রহণ করবে। প্রেসক্রিপশন-নির্ভর ওষুধের ক্ষেত্রে বৈধ প্রেসক্রিপশন প্রয়োজন।</p></div></div>
+<button id="sendOrder" class="send" type="button">Place Order with bKash Details</button><p class="meta">This is an order request. The pharmacy will confirm stock and prices before accepting it. A valid prescription is required for prescription-only medicines.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
@@ -168,18 +168,18 @@ const WHATSAPP="8801980706869";
 const $=id=>document.getElementById(id);
 let customerLocationUrl="";
 const validMapUrl=value=>{try{const u=new URL(value);return u.hostname==="maps.app.goo.gl"||u.hostname==="goo.gl"||u.hostname.endsWith("google.com")}catch{return false}};
-const setCustomerLocation=url=>{customerLocationUrl=url;const status=$("customerLocationStatus");if(status)status.textContent=url?"লোকেশন যুক্ত হয়েছে ✓":"লোকেশন দেওয়া হয়নি";};
+const setCustomerLocation=url=>{customerLocationUrl=url;const status=$("customerLocationStatus");if(status)status.textContent=url?"Location added ✓":"Location not provided";};
 const db=window.supabase?.createClient?window.supabase.createClient(SB_URL,SB_KEY):null;
 let medicines=[],cart={},activeGroup=null;
 const selectedPaymentMethod=()=>document.querySelector('input[name="paymentMethod"]:checked')?.value||"bKash";
-document.addEventListener("click",e=>{if(e.target?.id==="getCustomerLocation"){const b=e.target;if(!navigator.geolocation){alert("এই ব্রাউজারে লোকেশন সুবিধা নেই। Google Maps লিংক পেস্ট করুন।");return}b.disabled=true;b.textContent="লোকেশন নেওয়া হচ্ছে…";navigator.geolocation.getCurrentPosition(pos=>{const url="https://www.google.com/maps?q="+pos.coords.latitude+","+pos.coords.longitude;setCustomerLocation(url);$("customerMapLink").value=url;b.disabled=false;b.textContent="📍 লোকেশন নেওয়া হয়েছে ✓"},err=>{b.disabled=false;b.textContent="📍 আবার লোকেশন নিন";alert("লোকেশন পাওয়া যায়নি। ব্রাউজারের Location permission চালু করুন অথবা Google Maps লিংক পেস্ট করুন।")},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}});
-$("customerMapLink").addEventListener("change",()=>{const url=$("customerMapLink").value.trim();if(url&&validMapUrl(url))setCustomerLocation(url);else if(url){setCustomerLocation("");alert("সঠিক Google Maps লিংক দিন।")}});
+document.addEventListener("click",e=>{if(e.target?.id==="getCustomerLocation"){const b=e.target;if(!navigator.geolocation){alert("Location is not available in this browser. Paste a Google Maps link instead.");return}b.disabled=true;b.textContent="Getting location…";navigator.geolocation.getCurrentPosition(pos=>{const url="https://www.google.com/maps?q="+pos.coords.latitude+","+pos.coords.longitude;setCustomerLocation(url);$("customerMapLink").value=url;b.disabled=false;b.textContent="📍 Location added ✓"},err=>{b.disabled=false;b.textContent="📍 Try Location Again";alert("Could not get your location. Enable location permission or paste a Google Maps link.")},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}});
+$("customerMapLink").addEventListener("change",()=>{const url=$("customerMapLink").value.trim();if(url&&validMapUrl(url))setCustomerLocation(url);else if(url){setCustomerLocation("");alert("Enter a valid Google Maps link.")}});
 const cartSubtotal=()=>Object.entries(cart).reduce((sum,[id,qty])=>{const p=medicines.find(x=>x.id===id);return sum+(p?Number(p.sale_price||0)*qty:0)},0);
 const cashoutFee=()=>0;
 function updatePaymentPanel(){
  const bk=selectedPaymentMethod()==="bKash";
  $("bkashFields").style.display=bk?"block":"none";$("codInfo").style.display=bk?"none":"block";
- $("sendOrder").textContent=bk?"bKash Payment তথ্যসহ অর্ডার জমা দিন":"Cash on Delivery অর্ডার জমা দিন";
+ $("sendOrder").textContent=bk?"Place Order with bKash Details":"Place Cash on Delivery Order";
  const sub=cartSubtotal(),fee=0;
  $("orderTotals").innerHTML='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Medicine Subtotal</span><b>'+money(sub)+'</b></div>'+(bk?'':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery Fee</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>Grand Total</b><b>'+money(sub+fee)+'</b></div>';
 }
@@ -191,7 +191,7 @@ function showCustomerLogin(){
 }
 $("customerLoginBtn").addEventListener("click",()=>{
   const name=$("loginCustomerName").value.trim(),phone=$("loginCustomerPhone").value.replace(/[\s-]/g,"");
-  if(!name||!/^01[3-9]\d{8}$/.test(phone)){$("loginError").textContent="সঠিক নাম ও ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।";return}
+  if(!name||!/^01[3-9]\d{8}$/.test(phone)){$("loginError").textContent="Enter your name and a valid 11-digit Bangladesh mobile number.";return}
  localStorage.setItem(CUSTOMER_SESSION_KEY,JSON.stringify({name,phone}));
  $("customerName").value=name;$("customerPhone").value=phone;$("customerLoginGate").classList.remove("show");
 });
@@ -200,19 +200,19 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const money=n=>n==null?"Contact for price":"৳ "+Number(n).toFixed(2);
 async function trackOrder(){
  const ref=$("trackOrderRef").value.trim().toUpperCase(),phone=$("trackMobile").value.trim(),box=$("trackResult"),btn=$("trackOrderBtn");
- if(!ref||!phone){box.innerHTML='<p style="color:var(--red)">অর্ডার নম্বর ও মোবাইল নম্বর লিখুন।</p>';return}
- btn.disabled=true;btn.textContent="খোঁজা হচ্ছে…";box.innerHTML='<p class="meta">অর্ডারের তথ্য খোঁজা হচ্ছে…</p>';
+ if(!ref||!phone){box.innerHTML='<p style="color:var(--red)">Enter your order number and mobile number.</p>';return}
+ btn.disabled=true;btn.textContent="Searching…";box.innerHTML='<p class="meta">অর্ডারের তথ্য Searching…</p>';
  try{
   const {data,error}=await db.rpc("wahed_track_website_order",{p_order_ref:ref,p_mobile:phone});
   if(error)throw error;
-  if(!data){box.innerHTML='<p style="color:var(--red);font-weight:700">অর্ডার পাওয়া যায়নি। অর্ডার নম্বর ও মোবাইল নম্বর মিলিয়ে আবার চেষ্টা করুন।</p>';return}
+  if(!data){box.innerHTML='<p style="color:var(--red);font-weight:700">Order not found. Check your order number and mobile number and try again.</p>';return}
   const steps=["Confirmed","Preparing","Ready","Delivered"],idx=steps.indexOf(data.status),cancelled=data.status==="Cancelled";
-  const progress=cancelled?'<p style="color:var(--red);font-weight:800">এই অর্ডারটি বাতিল করা হয়েছে।</p>':'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0">'+steps.map((st,i)=>'<div class="track-step '+(idx>=i?'done':i===idx+1?'current':'')+'">'+(idx>=i?'✓ ':'')+st+'</div>').join("")+'</div>';
+  const progress=cancelled?'<p style="color:var(--red);font-weight:800">This order has been cancelled.</p>':'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0">'+steps.map((st,i)=>'<div class="track-step '+(idx>=i?'done':i===idx+1?'current':'')+'">'+(idx>=i?'✓ ':'')+st+'</div>').join("")+'</div>';
   const items=Array.isArray(data.items)?data.items:[];
   const addressParts=String(data.address||"").split("\\nলোকেশন: ");const address=addressParts[0].trim();const mapUrl=(addressParts[1]||"").trim();
-  box.innerHTML='<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(data.order_ref)+'</b><b>'+money(data.payment_amount||data.total)+'</b></div><p><b>অর্ডারের অবস্থা:</b> '+esc(data.status)+'</p>'+progress+'<p><b>পেমেন্ট:</b> '+esc(data.payment_method||"—")+' · '+esc(data.payment_status||"—")+'</p><p><b>ঠিকানা:</b> '+esc(address||"দেওয়া হয়নি")+'</p>'+(mapUrl?'<p><a href="'+esc(mapUrl)+'" target="_blank" rel="noopener">📍 Google Maps-এ লোকেশন দেখুন</a></p>':'')+'<b>পণ্যের বিবরণ</b>'+items.map(it=>'<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:7px 0"><span>'+esc(it.name)+' × '+esc(it.quantity)+'</span><b>'+money(it.line_total)+'</b></div>').join("")+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:9px;font-size:17px"><b>সর্বমোট</b><b>'+money(data.payment_amount||data.total)+'</b></div><p class="meta">সর্বশেষ আপডেট: '+esc(new Date(data.updated_at||data.created_at).toLocaleString("bn-BD"))+'</p></div>';
- }catch(e){box.innerHTML='<p style="color:var(--red)">অর্ডার খোঁজা যায়নি: '+esc(e.message||"আবার চেষ্টা করুন")+'</p>'}
- finally{btn.disabled=false;btn.textContent="অর্ডার খুঁজুন"}
+  box.innerHTML='<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(data.order_ref)+'</b><b>'+money(data.payment_amount||data.total)+'</b></div><p><b>Order Status:</b> '+esc(data.status)+'</p>'+progress+'<p><b>Payment:</b> '+esc(data.payment_method||"—")+' · '+esc(data.payment_status||"—")+'</p><p><b>Address:</b> '+esc(address||"Not provided")+'</p>'+(mapUrl?'<p><a href="'+esc(mapUrl)+'" target="_blank" rel="noopener">📍 View Location on Google Maps</a></p>':'')+'<b>Order Items</b>'+items.map(it=>'<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:7px 0"><span>'+esc(it.name)+' × '+esc(it.quantity)+'</span><b>'+money(it.line_total)+'</b></div>').join("")+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:9px;font-size:17px"><b>সর্বমোট</b><b>'+money(data.payment_amount||data.total)+'</b></div><p class="meta">Last Updated: '+esc(new Date(data.updated_at||data.created_at).toLocaleString("bn-BD"))+'</p></div>';
+ }catch(e){box.innerHTML='<p style="color:var(--red)">Could not look up order: '+esc(e.message||"Please try again")+'</p>'}
+ finally{btn.disabled=false;btn.textContent="Find Order"}
 }
 function medicineGroup(p){
  const raw=String(p.dosage_form||p.unit||p.category||"").toLowerCase();
@@ -247,7 +247,7 @@ function render(){
 function updateCart(){
  const n=Object.values(cart).reduce((a,b)=>a+b,0);$("cartCount").textContent=n;if($("navCartCount"))$("navCartCount").textContent=n;
  const rows=Object.entries(cart).map(([id,qty])=>{const p=medicines.find(x=>x.id===id);return p?'<div class="cartrow"><div><b>'+esc(p.name)+'</b><div class="meta">'+money(p.sale_price)+' × '+qty+'</div></div><div class="qty"><button data-dec="'+id+'">−</button><b>'+qty+'</b><button data-inc="'+id+'">+</button></div></div>':''}).join("");
- $("cartItems").innerHTML=rows||'<p class="meta">অর্ডার তালিকা খালি।</p>';
+ $("cartItems").innerHTML=rows||'<p class="meta">Your cart is empty.</p>';
  updatePaymentPanel();
  document.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const id=b.dataset.dec;cart[id]--;if(cart[id]<=0)delete cart[id];updateCart()});
  document.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{const id=b.dataset.inc,p=medicines.find(x=>x.id===id);if(p&&p.orderable&&cart[id]<Number(p.available_quantity)){cart[id]++;updateCart()}});
@@ -274,30 +274,30 @@ async function load(){
  }catch(error){
   console.error("Wahed POS medicine load failed:",error);
   $("count").textContent="Medicine list could not be loaded";
-  $("products").innerHTML='<div class="empty">POS থেকে ওষুধ আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে রিফ্রেশ করুন।<br><small>'+esc(error?.message||"অজানা সমস্যা")+'</small></div>';
+  $("products").innerHTML='<div class="empty">Could not load medicines from POS. Check your internet connection and refresh.<br><small>'+esc(error?.message||"Unknown error")+'</small></div>';
  }
 }
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const action=b.dataset.nav;if(action==="home"||action==="categories"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;window.scrollTo({top:0,behavior:"smooth"});}else if(action==="cart"){$("modal").classList.add("open");}else if(action==="orders"){$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="account"){let saved=null;try{saved=JSON.parse(localStorage.getItem(CUSTOMER_SESSION_KEY)||"null")}catch{}$("loginCustomerName").value=saved?.name||"";$("loginCustomerPhone").value=saved?.phone||"";$("customerLoginGate").classList.add("show");}}));
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener("change",updatePaymentPanel));
-$("copyBkash").onclick=async()=>{try{await navigator.clipboard.writeText("01902322241");alert("bKash নম্বর কপি হয়েছে।")}catch(e){alert("bKash নম্বর: 01902322241")}};
+$("copyBkash").onclick=async()=>{try{await navigator.clipboard.writeText("01902322241");alert("bKash number copied.")}catch(e){alert("bKash নম্বর: 01902322241")}};
 $("trackOrderBtn").onclick=trackOrder;$("trackOrderRef").addEventListener("keydown",e=>{if(e.key==="Enter")trackOrder()});$("trackMobile").addEventListener("keydown",e=>{if(e.key==="Enter")trackOrder()});
 $("search").addEventListener("input",render);$("backToGroups").onclick=()=>{$("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null};$("refresh").onclick=load;
 $("cartBtn").onclick=()=>$("modal").classList.add("open");$("close").onclick=()=>$("modal").classList.remove("open");
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("open")});
 $("sendOrder").onclick=async()=>{
  const items=Object.entries(cart).map(([id,qty])=>{const p=medicines.find(x=>x.id===id);return p?{p,qty}:null}).filter(Boolean);
- if(!items.length){alert("আগে ওষুধ অর্ডার তালিকায় যোগ করুন।");return}
+ if(!items.length){alert("Add medicines to your cart first.");return}
  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim();
- if(!name||!phone){alert("নাম ও মোবাইল নম্বর লিখুন।");return}
+ if(!name||!phone){alert("Enter your name and mobile number.");return}
  const waWindow=window.open("about:blank","_blank");
- $("sendOrder").disabled=true;$("sendOrder").textContent="অর্ডার জমা হচ্ছে…";
+ $("sendOrder").disabled=true;$("sendOrder").textContent="Submitting order…";
  try{
   const payload=items.map(({p,qty})=>({product_id:p.id,quantity:qty}));
   const method=selectedPaymentMethod(),paymentSender=$("paymentSender").value.trim(),paymentTrx=$("paymentTrx").value.trim(),proof=$("paymentProof").files?.[0]||null;
   if(method==="bKash"){
    if(!paymentSender||!paymentTrx){if(waWindow)waWindow.close();throw new Error("bKash পাঠানো নম্বর ও Transaction ID লিখুন।")}
-   if(!proof){if(waWindow)waWindow.close();throw new Error("bKash পেমেন্টের স্ক্রিনশট আপলোড করুন।")}
-   if(!["image/jpeg","image/png","image/webp"].includes(proof.type)||proof.size>5*1024*1024){if(waWindow)waWindow.close();throw new Error("JPG, PNG বা WEBP ছবি দিন; সর্বোচ্চ ৫ MB।")}
+   if(!proof){if(waWindow)waWindow.close();throw new Error("Upload your bKash payment screenshot.")}
+   if(!["image/jpeg","image/png","image/webp"].includes(proof.type)||proof.size>5*1024*1024){if(waWindow)waWindow.close();throw new Error("Upload a JPG, PNG or WEBP image up to 5 MB.")}
   }
   const {data,error}=await db.rpc("wahed_submit_website_order",{p_customer_name:name,p_mobile:phone,p_address:$("customerAddress").value.trim()+(customerLocationUrl?"\nলোকেশন: "+customerLocationUrl:""),p_note:$("customerNote").value.trim(),p_items:payload,p_payment_method:method,p_payment_sender:method==="bKash"?paymentSender:"",p_payment_trx:method==="bKash"?paymentTrx:""});
   if(error)throw error;
@@ -306,21 +306,21 @@ $("sendOrder").onclick=async()=>{
    const safeName=proof.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80)||"payment-proof";
    const proofPath=data.id+"/"+Date.now()+"-"+safeName;
    const {error:uploadError}=await db.storage.from("wahed-order-payment-proofs").upload(proofPath,proof,{contentType:proof.type,upsert:false});
-   if(uploadError)throw new Error("অর্ডার "+orderRef+" জমা হয়েছে, কিন্তু স্ক্রিনশট আপলোড হয়নি: "+uploadError.message+"। WhatsApp-এ স্ক্রিনশট পাঠান।");
+   if(uploadError)throw new Error("Order "+orderRef+" was submitted, but the screenshot could not be uploaded: "+uploadError.message+". Please send the screenshot via WhatsApp.");
    const {error:attachError}=await db.rpc("wahed_attach_order_payment_proof",{p_order_id:data.id,p_path:proofPath});
-   if(attachError)throw new Error("অর্ডার "+orderRef+" জমা হয়েছে, কিন্তু স্ক্রিনশট যুক্ত হয়নি: "+attachError.message+"। WhatsApp-এ স্ক্রিনশট পাঠান।");
+   if(attachError)throw new Error("Order "+orderRef+" was submitted, but the screenshot could not be attached: "+attachError.message+". Please send the screenshot via WhatsApp.");
   }
-  let msg="আসসালামু আলাইকুম, Wahed Pharmacy-তে অর্ডার করতে চাই।%0Aঅর্ডার নম্বর: "+encodeURIComponent(orderRef)+"%0A%0A";
-  msg+="নাম: "+encodeURIComponent(name)+"%0Aমোবাইল: "+encodeURIComponent(phone)+"%0Aঠিকানা: "+encodeURIComponent($("customerAddress").value.trim()||"দেওয়া হয়নি")+(customerLocationUrl?"%0AGoogle Maps লোকেশন: "+encodeURIComponent(customerLocationUrl):"")+"%0A%0Aওষুধের তালিকা:%0A";
+  let msg="আসসালামু আলাইকুম, Wahed Pharmacy-তে Order করতে চাই।%0AOrder নম্বর: "+encodeURIComponent(orderRef)+"%0A%0A";
+  msg+="নাম: "+encodeURIComponent(name)+"%0Aমোবাইল: "+encodeURIComponent(phone)+"%0AAddress: "+encodeURIComponent($("customerAddress").value.trim()||"Not provided")+(customerLocationUrl?"%0AGoogle Maps লোকেশন: "+encodeURIComponent(customerLocationUrl):"")+"%0A%0AMedicine List:%0A";
   let total=0;items.forEach(({p,qty},i)=>{const line=Number(p.sale_price)*qty;total+=line;msg+=(i+1)+". "+encodeURIComponent(p.name)+" — "+qty+" × ৳"+Number(p.sale_price).toFixed(2)+" = ৳"+line.toFixed(2)+"%0A"});
   const fee=Number(data.cashout_fee||0),payable=Number(data.payment_amount||data.total||total);
   msg+="%0Aপেমেন্ট পদ্ধতি: "+encodeURIComponent(method==="bKash"?"bKash":"Cash on Delivery")+"%0A";
   if(method==="bKash")msg+="bKash নম্বর: 01902322241%0ACash Out চার্জ: ৳"+fee.toFixed(2)+"%0Aপেমেন্ট পাঠানো নম্বর: "+encodeURIComponent(paymentSender)+"%0ATrxID: "+encodeURIComponent(paymentTrx)+"%0Aস্ক্রিনশট: POS-এ আপলোড করা হয়েছে%0A";
-  msg+="ওষুধের মোট: ৳"+Number(data.total||total).toFixed(2)+"%0Aসর্বমোট: ৳"+payable.toFixed(2)+"%0Aনোট: "+encodeURIComponent($("customerNote").value.trim()||"নেই")+"%0A%0Aদয়া করে অর্ডার নিশ্চিত করবেন।";
+  msg+="ওষুধের মোট: ৳"+Number(data.total||total).toFixed(2)+"%0Aসর্বমোট: ৳"+payable.toFixed(2)+"%0Aনোট: "+encodeURIComponent($("customerNote").value.trim()||"নেই")+"%0A%0Aদয়া করে Order নিশ্চিত করবেন।";
   if(waWindow)waWindow.location.href="https://wa.me/"+WHATSAPP+"?text="+msg;
-  $("trackOrderRef").value=orderRef;$("trackMobile").value=phone;$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});await trackOrder();alert("আপনার অর্ডার জমা হয়েছে। অর্ডার নম্বর: "+orderRef+"। এই নম্বর ও মোবাইল দিয়ে পরে যেকোনো সময় অর্ডার ট্র্যাক করতে পারবেন।");
+  $("trackOrderRef").value=orderRef;$("trackMobile").value=phone;$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});await trackOrder();alert("আপনার Order জমা হয়েছে। Order নম্বর: "+orderRef+"। এই নম্বর ও মোবাইল দিয়ে পরে যেকোনো সময় Order ট্র্যাক করতে পারবেন।");
   cart={};updateCart();$("modal").classList.remove("open");$("customerName").value="";$("customerPhone").value="";$("customerAddress").value="";$("customerMapLink").value="";setCustomerLocation("");$("customerNote").value="";$("paymentSender").value="";$("paymentTrx").value="";$("paymentProof").value="";
- }catch(e){if(waWindow)waWindow.close();const message=e.message||"Internet সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";alert(message.startsWith("অর্ডার WH-")?message:"অর্ডার জমা হয়নি: "+message);}
+ }catch(e){if(waWindow)waWindow.close();const message=e.message||"Internet সংযোগ পরীক্ষা করে Please try again।";alert(message.startsWith("Order WH-")?message:"Order was not submitted: "+message);}
  finally{$("sendOrder").disabled=false;updatePaymentPanel()}
 };
 showCustomerLogin();load();
