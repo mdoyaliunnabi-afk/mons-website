@@ -112,6 +112,7 @@ body{background:linear-gradient(180deg,#f4f8ff 0,#f7f9fc 360px);color:var(--ink)
 const SB_URL="https://qgnkitvtfyeyfokggimr.supabase.co";
 const SB_KEY="sb_publishable_NSZJjX9Rln4Q6wyR5dkYdg_7qNiOgAS";
 const WHATSAPP="8801980706869";
+const $=id=>document.getElementById(id);
 let customerLocationUrl="";
 const validMapUrl=value=>{try{const u=new URL(value);return u.hostname==="maps.app.goo.gl"||u.hostname==="goo.gl"||u.hostname.endsWith("google.com")}catch{return false}};
 const setCustomerLocation=url=>{customerLocationUrl=url;const status=$("customerLocationStatus");if(status)status.textContent=url?"লোকেশন যুক্ত হয়েছে ✓":"লোকেশন দেওয়া হয়নি";};
@@ -129,7 +130,6 @@ function updatePaymentPanel(){
  const sub=cartSubtotal(),fee=0;
  $("orderTotals").innerHTML='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>ওষুধের মোট দাম</span><b>'+money(sub)+'</b></div>'+(bk?'':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery চার্জ</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>সর্বমোট</b><b>'+money(sub+fee)+'</b></div>';
 }
-const $=id=>document.getElementById(id);
 const CUSTOMER_SESSION_KEY="wahed_customer_session_v1";
 function showCustomerLogin(){
  let saved=null;try{saved=JSON.parse(localStorage.getItem(CUSTOMER_SESSION_KEY)||"null")}catch{}
