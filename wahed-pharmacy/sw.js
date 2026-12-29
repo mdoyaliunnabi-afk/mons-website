@@ -1,5 +1,5 @@
 const CACHE="wahed-pos-v340-auth-storage-v2";
-const FILES=["./","./manifest.webmanifest","./icon.svg"];
+const FILES=["./","./manifest.webmanifest","./icon.svg","./offline-catalogue.json"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
