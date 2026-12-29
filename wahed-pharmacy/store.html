@@ -103,8 +103,8 @@ function showCustomerLogin(){
  $("customerLoginGate").classList.add("show");
 }
 $("customerLoginBtn").addEventListener("click",()=>{
- const name=$("loginCustomerName").value.trim(),phone=$("loginCustomerPhone").value.replace(/[\\s-]/g,"");
- if(!name||!/^01[3-9]\\d{8}$/.test(phone)){$("loginError").textContent="সঠিক নাম ও ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।";return}
+  const name=$("loginCustomerName").value.trim(),phone=$("loginCustomerPhone").value.replace(/[\s-]/g,"");
+  if(!name||!/^01[3-9]\d{8}$/.test(phone)){$("loginError").textContent="সঠিক নাম ও ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।";return}
  localStorage.setItem(CUSTOMER_SESSION_KEY,JSON.stringify({name,phone}));
  $("customerName").value=name;$("customerPhone").value=phone;$("customerLoginGate").classList.remove("show");
 });
