@@ -1682,18 +1682,35 @@ async function wahedMakeReceiptPdf(markup,filename,format="a4"){
  if(!window.html2pdf){
   let loaded=false;
   for(const url of urls){try{await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src=url;sc.onload=resolve;sc.onerror=()=>{sc.remove();reject(Error("PDF library load failed"))};document.head.appendChild(sc)});if(window.html2pdf){loaded=true;break}}catch(e){}}
-  if(!loaded)throw Error("PDF তৈরির লাইব্রেরি লোড হয়নি। Internet সংযোগ পরীক্ষা করুন।");
+  if(!loaded)throw Error("PDF লাইব্রেরি লোড হয়নি। Internet সংযোগ পরীক্ষা করুন।");
  }
  const host=document.createElement("div");
- host.style.cssText="position:fixed;left:0;top:0;width:760px;min-height:20px;background:#fff;color:#111;z-index:2147483647;pointer-events:none;display:block;visibility:visible;opacity:1;overflow:visible;isolation:isolate";
- host.innerHTML=markup;document.body.appendChild(host);
+ host.setAttribute("aria-hidden","true");
+ host.style.cssText="position:absolute!important;left:0!important;top:0!important;width:760px!important;min-height:40px!important;padding:0!important;margin:0!important;background:#fff!important;color:#111!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;overflow:visible!important;transform:none!important;filter:none!important;contain:none!important;isolation:isolate!important;box-sizing:border-box!important";
+ host.innerHTML=markup;
+ document.body.appendChild(host);
  try{
+  if(!host.innerText||host.innerText.trim().length<10)throw Error("রসিদের লেখা পাওয়া যায়নি। আবার রসিদ খুলে চেষ্টা করুন।");
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const worker=window.html2pdf().set({margin:8,filename,image:{type:"jpeg",quality:.97},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff",logging:false,windowWidth:900,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format,orientation:"portrait",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr"]}}).from(host).toPdf();
-  const pdf=await worker.get("pdf");
+  const options={margin:8,image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format,orientation:"portrait",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr"]}};
+  const worker=window.html2pdf().set(options).from(host).toCanvas();
+  const canvas=await worker.get("canvas");
+  if(!canvas||canvas.width<10||canvas.height<10)throw Error("রসিদের ছবি তৈরি হয়নি।");
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  let ink=0;
+  for(let y=0;y<canvas.height;y+=Math.max(1,Math.floor(canvas.height/90))){
+   for(let x=0;x<canvas.width;x+=Math.max(1,Math.floor(canvas.width/90))){
+    const i=(y*canvas.width+x)*4;
+    if(pixels[i]<238||pixels[i+1]<238||pixels[i+2]<238){ink++;if(ink>8)break;}
+   }
+   if(ink>8)break;
+  }
+  if(ink<=8)throw Error("রসিদের লেখা PDF-এ ধরা পড়ছে না। এইবার সাদা PDF সেভ করা হয়নি।");
+  const pdf=await worker.toPdf().get("pdf");
   const blob=pdf.output("blob");
-  if(!(blob instanceof Blob)||blob.size<500)throw Error("PDF ফাইল তৈরি হয়নি বা ফাঁকা হয়েছে। আবার চেষ্টা করুন।");
+  if(!(blob instanceof Blob)||blob.size<500)throw Error("PDF ফাইল তৈরি হয়নি। আবার চেষ্টা করুন।");
   return blob;
  }finally{host.remove()}
 }
