@@ -1685,11 +1685,15 @@ async function wahedMakeReceiptPdf(markup,filename,format="a4"){
   if(!loaded)throw Error("PDF তৈরির লাইব্রেরি লোড হয়নি। Internet সংযোগ পরীক্ষা করুন।");
  }
  const host=document.createElement("div");
- host.style.cssText="position:fixed;left:-100000px;top:0;width:760px;background:#fff;color:#111;z-index:-1";
+ host.style.cssText="position:absolute;left:0;top:0;width:760px;min-height:20px;background:#fff;color:#111;z-index:1;pointer-events:none;display:block;visibility:visible;opacity:1;overflow:visible";
  host.innerHTML=markup;document.body.appendChild(host);
  try{
-  const blob=await window.html2pdf().set({margin:8,filename,image:{type:"jpeg",quality:.97},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff",logging:false},jsPDF:{unit:"mm",format,orientation:"portrait",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr"]}}).from(host).outputPdf("blob");
-  if(!(blob instanceof Blob)||blob.size<100)throw Error("PDF ফাইল তৈরি হয়নি।");
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const worker=window.html2pdf().set({margin:8,filename,image:{type:"jpeg",quality:.97},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff",logging:false,windowWidth:900,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format,orientation:"portrait",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr"]}}).from(host).toPdf();
+  const pdf=await worker.get("pdf");
+  const blob=pdf.output("blob");
+  if(!(blob instanceof Blob)||blob.size<500)throw Error("PDF ফাইল তৈরি হয়নি বা ফাঁকা হয়েছে। আবার চেষ্টা করুন।");
   return blob;
  }finally{host.remove()}
 }
