@@ -62,16 +62,26 @@ async function load(){
 $("search").addEventListener("input",render);$("category").addEventListener("change",render);$("refresh").onclick=load;
 $("cartBtn").onclick=()=>$("modal").classList.add("open");$("close").onclick=()=>$("modal").classList.remove("open");
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("open")});
-$("sendOrder").onclick=()=>{
+$("sendOrder").onclick=async()=>{
  const items=Object.entries(cart).map(([id,qty])=>{const p=medicines.find(x=>x.id===id);return p?{p,qty}:null}).filter(Boolean);
  if(!items.length){alert("আগে ওষুধ অর্ডার তালিকায় যোগ করুন।");return}
  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim();
  if(!name||!phone){alert("নাম ও মোবাইল নম্বর লিখুন।");return}
- let msg="আসসালামু আলাইকুম, Wahed Pharmacy-তে অর্ডার করতে চাই।%0A%0A";
- msg+="নাম: "+encodeURIComponent(name)+"%0Aমোবাইল: "+encodeURIComponent(phone)+"%0Aঠিকানা: "+encodeURIComponent($("customerAddress").value.trim()||"দেওয়া হয়নি")+"%0A%0Aওষুধের তালিকা:%0A";
- let total=0;items.forEach(({p,qty},i)=>{const line=Number(p.sale_price)*qty;total+=line;msg+=(i+1)+". "+encodeURIComponent(p.name)+" — "+qty+" × ৳"+Number(p.sale_price).toFixed(2)+" = ৳"+line.toFixed(2)+"%0A"});
- msg+="%0Aআনুমানিক মোট: ৳"+total.toFixed(2)+"%0Aনোট: "+encodeURIComponent($("customerNote").value.trim()||"নেই")+"%0A%0Aদয়া করে স্টক ও চূড়ান্ত মূল্য নিশ্চিত করবেন।";
- window.open("https://wa.me/"+WHATSAPP+"?text="+msg,"_blank","noopener");
+ $("sendOrder").disabled=true;$("sendOrder").textContent="অর্ডার জমা হচ্ছে…";
+ try{
+  const payload=items.map(({p,qty})=>({product_id:p.id,quantity:qty}));
+  const {data,error}=await db.rpc("wahed_submit_website_order",{p_customer_name:name,p_mobile:phone,p_address:$("customerAddress").value.trim(),p_note:$("customerNote").value.trim(),p_items:payload});
+  if(error)throw error;
+  const orderRef=data?.order_ref||"WH-ORDER";
+  let msg="আসসালামু আলাইকুম, Wahed Pharmacy-তে অর্ডার করতে চাই।%0Aঅর্ডার নম্বর: "+encodeURIComponent(orderRef)+"%0A%0A";
+  msg+="নাম: "+encodeURIComponent(name)+"%0Aমোবাইল: "+encodeURIComponent(phone)+"%0Aঠিকানা: "+encodeURIComponent($("customerAddress").value.trim()||"দেওয়া হয়নি")+"%0A%0Aওষুধের তালিকা:%0A";
+  let total=0;items.forEach(({p,qty},i)=>{const line=Number(p.sale_price)*qty;total+=line;msg+=(i+1)+". "+encodeURIComponent(p.name)+" — "+qty+" × ৳"+Number(p.sale_price).toFixed(2)+" = ৳"+line.toFixed(2)+"%0A"});
+  msg+="%0Aআনুমানিক মোট: ৳"+total.toFixed(2)+"%0Aনোট: "+encodeURIComponent($("customerNote").value.trim()||"নেই")+"%0A%0Aদয়া করে স্টক ও চূড়ান্ত মূল্য নিশ্চিত করবেন।";
+  window.open("https://wa.me/"+WHATSAPP+"?text="+msg,"_blank","noopener");
+  alert("আপনার অর্ডার POS-এ জমা হয়েছে। অর্ডার নম্বর: "+orderRef+"। দোকান থেকে নিশ্চিত করা হবে।");
+  cart={};updateCart();$("modal").classList.remove("open");$("customerName").value="";$("customerPhone").value="";$("customerAddress").value="";$("customerNote").value="";
+ }catch(e){alert("অর্ডার জমা হয়নি: "+(e.message||"Internet সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"));}
+ finally{$("sendOrder").disabled=false;$("sendOrder").textContent="WhatsApp-এ অর্ডার পাঠান"}
 };
 load();
 </script>
