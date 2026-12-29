@@ -1654,7 +1654,30 @@ async function getLocalMedicines(){
  try{return await new Promise((resolve,reject)=>{const tx=dbx.transaction("products","readonly"),req=tx.objectStore("products").getAll();req.onsuccess=()=>resolve(Array.isArray(req.result)?req.result:[]);req.onerror=()=>reject(req.error||Error("Offline Medicine পড়া যায়নি"))})}
  finally{dbx.close()}
 }
+async function seedOfflineCatalogue(){
+ try{
+  const response=await fetch("./offline-catalogue.json",{cache:"force-cache"});
+  if(!response.ok)throw Error("Offline catalogue file unavailable");
+  const rows=await response.json();if(!Array.isArray(rows))throw Error("Offline catalogue format invalid");
+  const dbx=await openLocalMedicineDB();
+  try{
+   await new Promise((resolve,reject)=>{
+    const tx=dbx.transaction("products","readwrite"),store=tx.objectStore("products"),keysReq=store.getAllKeys();
+    keysReq.onsuccess=()=>{
+     const existing=new Set(keysReq.result.map(String));
+     rows.forEach(row=>{
+      if(!row||!row.id||!row.name||existing.has(String(row.id)))return;
+      store.put({...row,local_only:true,offline_catalogue:true,is_active:true});
+     });
+    };
+    keysReq.onerror=()=>reject(keysReq.error||Error("Offline catalogue keys could not be read"));
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline catalogue save failed"));tx.onabort=()=>reject(tx.error||Error("Offline catalogue save aborted"));
+   });
+  }finally{dbx.close()}
+ }catch(e){console.warn("Offline medicine catalogue seed skipped",e)}
+}
 async function mergeLocalMedicines(){
+ await seedOfflineCatalogue();
  try{const local=await getLocalMedicines(),ids=new Set(local.map(p=>String(p.id)));products=(products||[]).filter(p=>!ids.has(String(p.id))).concat(local)}
  catch(e){console.warn("Offline medicine database unavailable",e)}
 }
