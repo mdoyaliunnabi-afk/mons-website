@@ -1966,6 +1966,7 @@ html body:not(.theme-light) #saleDiscountModal .wahed-discount-types button.acti
 }
 html body:not(.theme-light) #saleDiscountModal .wahed-discount-types button:not(.active)::after{color:#c3ccd8!important}
 </style>
+<style id="wahed-emergency-login-visible">/* Always render login as a safe fallback if startup JavaScript or network fails. */body #auth{display:block!important;visibility:visible!important;opacity:1!important}body #auth.hidden{display:block!important}body #auth:not(.hidden){display:block!important}</style>
 </body></html>`;
   w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500);
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
