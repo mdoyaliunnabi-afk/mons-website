@@ -1669,19 +1669,25 @@ async function seedOfflineCatalogue(){
  let dbx=null;
  try{
   dbx=await openLocalMedicineDB();
-  const seeded=await new Promise((resolve,reject)=>{const tx=dbx.transaction("meta","readonly"),req=tx.objectStore("meta").get("bd-allopathic-catalogue-v1");req.onsuccess=()=>resolve(!!req.result);req.onerror=()=>reject(req.error)});
-  if(seeded)return;
-  const files=["./offline-catalogue-1.json","./offline-catalogue-2.json","./offline-catalogue-3.json"];
-  const parts=await Promise.all(files.map(async file=>{const response=await fetch(file,{cache:"force-cache"});if(!response.ok)throw Error("Offline catalogue file unavailable: "+file);const rows=await response.json();if(!Array.isArray(rows))throw Error("Offline catalogue format invalid: "+file);return rows}));
-  for(const rows of parts){
-   await new Promise((resolve,reject)=>{
-    const tx=dbx.transaction("products","readwrite"),store=tx.objectStore("products"),keysReq=store.getAllKeys();
-    keysReq.onsuccess=()=>{const existing=new Set(keysReq.result.map(String));rows.forEach(row=>{if(row&&row.id&&row.name&&!existing.has(String(row.id)))store.put({...row,offline_catalogue:true,is_active:true})})};
-    keysReq.onerror=()=>reject(keysReq.error||Error("Offline catalogue keys could not be read"));
-    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline catalogue save failed"));tx.onabort=()=>reject(tx.error||Error("Offline catalogue save aborted"));
-   });
-  }
-  await new Promise((resolve,reject)=>{const tx=dbx.transaction("meta","readwrite");tx.objectStore("meta").put({key:"bd-allopathic-catalogue-v1",count:9839,seeded_at:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline catalogue marker save failed"))});
+  const response=await fetch("./offline-catalogue.json",{cache:"no-store"});
+  if(!response.ok)throw Error("Offline catalogue file unavailable");
+  const rows=await response.json();
+  if(!Array.isArray(rows)||rows.length!==110)throw Error("Expected 110 offline medicines; received "+(Array.isArray(rows)?rows.length:"invalid data"));
+  const keep=new Set(rows.map(row=>String(row.id)));
+  await new Promise((resolve,reject)=>{
+   const tx=dbx.transaction("products","readwrite"),store=tx.objectStore("products"),req=store.getAll();
+   req.onsuccess=()=>{
+    for(const old of req.result||[])if(old&&old.offline_catalogue&&!keep.has(String(old.id)))store.delete(old.id);
+    for(const row of rows)if(row&&row.id&&row.name)store.put({...row,offline_catalogue:true,is_active:true});
+   };
+   req.onerror=()=>reject(req.error||Error("Offline catalogue cleanup failed"));
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline catalogue save failed"));tx.onabort=()=>reject(tx.error||Error("Offline catalogue save aborted"));
+  });
+  await new Promise((resolve,reject)=>{
+   const tx=dbx.transaction("meta","readwrite");
+   tx.objectStore("meta").put({key:"bd-allopathic-catalogue-v2",count:rows.length,seeded_at:new Date().toISOString()});
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline catalogue marker save failed"));
+  });
  }catch(e){console.warn("Offline medicine catalogue seed skipped",e)}
  finally{if(dbx)dbx.close()}
 }
