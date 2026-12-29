@@ -1351,7 +1351,7 @@ function addProductPage(v){
  <p id="barcodeLookupStatus" class="muted" aria-live="polite"></p><p id="notice"></p>
 </div>`;
  const packInput=$("ppack"),stockPack=$("pstockpack");if(packInput&&stockPack){stockPack.value=packInput.value;packInput.addEventListener("input",()=>stockPack.value=packInput.value)}
- restoreProductDraft();if(stockPack&&packInput)stockPack.value=packInput.value;
+ restoreProductDraft();if(stockPack&&packInput)stockPack.value=packInput.value;const barcodeInput=$("pbar");if(barcodeInput&&!barcodeInput.dataset.localLookupBound){barcodeInput.dataset.localLookupBound="1";barcodeInput.addEventListener("change",()=>lookupBarcode(barcodeInput.value));barcodeInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupBarcode(barcodeInput.value)}})}
 }
 function saveProductDraft(){try{const ids=["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pstockunit","pexpiry","pct","pbatch","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
 function updateInitialStockUnitLabel(){const unit=$("pstockunit")?.value||"boxes",label=$("pstockqtylabel");if(label)label.textContent=unit==="pieces"?"Quantity (Piece)":"Quantity (Box)"}
@@ -1422,9 +1422,20 @@ function reuseExistingMedicineImage(){
 async function lookupBarcode(value,targetId="pbar"){
  const code=String(value||"").replace(/[\\s-]/g,"").trim(),status=$("barcodeLookupStatus");
  if(!code)return;
- if(status)status.textContent="Barcode দিয়ে ওষুধের নাম ও কোম্পানির তথ্য খোঁজা হচ্ছে…";
- const set=(id,val)=>{const el=$(id);if(el&&val&&!String(el.value||"").trim())el.value=val};
+ if(status)status.textContent="আপনার সংরক্ষিত ওষুধের তথ্য খোঁজা হচ্ছে…";
+ const set=(id,val)=>{const el=$(id);if(el&&val!==undefined&&val!==null&&String(val)!=="")el.value=val};
  const setImage=url=>{if(!url)return;const el=$("pimageurl"),preview=$("pimagepreview");if(el)el.value=url;if(preview){preview.src=url;preview.style.display="block"} };
+ const normalized=code.replace(/[^a-z0-9]/gi,"").toUpperCase();
+ const saved=(products||[]).find(p=>[p.barcode,p.pack_barcode,p.unit_barcode].some(v=>String(v||"").replace(/[^a-z0-9]/gi,"").toUpperCase()===normalized));
+ if(saved){
+  set("pn",saved.name);set("pg",saved.generic_name);set("pc",saved.company);set("pct",saved.category);set("ppack",saved.pack_size||1);setImage(saved.image_url);
+  const stockPack=$("pstockpack");if(stockPack)stockPack.value=saved.pack_size||1;
+  const savedBatch=(batches||[]).filter(b=>String(b.product_id)===String(saved.id)).sort((a,b)=>String(b.created_at||b.updated_at||"").localeCompare(String(a.created_at||a.updated_at||"")))[0];
+  if(savedBatch){const pack=Number(saved.pack_size||1);set("ppricebuy",Number(savedBatch.cost_price||0)*pack);set("ppricesell",Number(savedBatch.sale_price||0)*pack)}
+  if(status)status.textContent="আগে Save করা ওষুধ পাওয়া গেছে। নাম, Generic, Company, Category, Pack Size, ছবি ও সংরক্ষিত দাম বসানো হয়েছে। নতুন Batch/Expiry/Stock আলাদাভাবে দিন।";
+  saveProductDraft();return;
+ }
+ if(status)status.textContent="নিজের তালিকায় নেই—অনলাইন Barcode তথ্য খোঁজা হচ্ছে…";
  try{
   // General UPC/EAN/GTIN catalogue. Free tier has a daily request limit.
   try{
