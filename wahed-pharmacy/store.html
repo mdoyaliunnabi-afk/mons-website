@@ -29,7 +29,7 @@ body{background:#f5f8fd;color:var(--ink)}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.controls{grid-template-columns:1fr}.card{min-height:286px;padding:11px}.product-photo{height:116px}.name{font-size:14px;min-height:40px}.bottom{align-items:center;flex-wrap:wrap}}
 @media(max-width:390px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-photo{height:100px}.card{padding:9px}.name{font-size:13px}.price{font-size:15px}.add{font-size:12px;padding:8px}}
 
-/* Wahed Pharmacy modern Ayurvedic-first catalogue presentation */
+/* Wahed Pharmacy live POS medicine catalogue */
 :root{--blue:#1559b7;--blue-dark:#103f82;--ink:#152b49;--muted:#64758c;--line:#e3ebf5;--bg:#f4f7fc;--soft:#eaf2ff}
 body{background:linear-gradient(180deg,#f4f8ff 0,#f7f9fc 360px);color:var(--ink)}
 .top{background:radial-gradient(circle at 85% 10%,#4b9cff 0,transparent 32%),linear-gradient(125deg,#0b3470,#1559b7 58%,#287de0);padding:20px 18px 34px}
@@ -67,7 +67,7 @@ body{background:linear-gradient(180deg,#f4f8ff 0,#f7f9fc 360px);color:var(--ink)
 
 <header class="top"><div class="wrap">
 <div class="brand"><div class="logo">W</div><div><h1>Wahed Pharmacy</h1><p>কুতুবপুর বাজার, শারিয়াকান্দি, বগুড়া</p></div></div>
-<div class="hero"><h2>আয়ুর্বেদিক ওষুধের সংগ্রহ</h2><p>ওষুধের নাম, প্রস্তুতকারক ও প্যাকের তথ্য খুঁজুন। স্টক ও দাম POS থেকে আপডেট হবে।</p></div>
+<div class="hero"><h2>ওষুধের তালিকা</h2><p>Wahed Pharmacy POS-এ থাকা ওষুধ দেখুন। দাম ও স্টক POS থেকে আপডেট হবে।</p></div>
 </div></header>
 
 <main class="wrap" style="padding:0 16px">
@@ -168,7 +168,7 @@ function render(){
  $("products").innerHTML=list.length?list.map(p=>'<article class="card"><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"স্টকে আছে":"স্টক আউট")+'</span><div class="name">'+esc(p.name)+'</div><div class="meta">'+[p.generic_name&&("উপাদান: "+p.generic_name),p.strength&&("শক্তি: "+p.strength),p.dosage_form&&("ধরন: "+p.dosage_form),p.company&&("প্রস্তুতকারক: "+p.company),p.pack_size&&("প্যাক: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean).map(esc).join("<br>")+'</div><div class="bottom"><div><div class="price">'+money(p.sale_price)+'</div><div class="meta">'+(p.in_stock?"প্রাপ্য: "+Number(p.available_quantity).toLocaleString("en-US"):"বর্তমানে পাওয়া যাচ্ছে না")+'</div></div><button class="add" '+(!p.orderable?"disabled":"")+' data-add="'+p.id+'">যোগ করুন</button></div></article>').join(""):'<div class="empty">কোনো ওষুধ পাওয়া যায়নি। অন্য নামে খুঁজুন।</div>';
  // Product photos use the image URL already published by the POS; show a clean fallback if absent.
  const cards=[...$("products").querySelectorAll(".card")];
- cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const fallback=document.createElement("span");fallback.className="product-placeholder";const form=String(p?.dosage_form||"").toLowerCase();fallback.textContent=/syrup|liquid|arishta|asava/.test(form)?"⚗️":/oil|taila/.test(form)?"💧":/powder|churna/.test(form)?"🌿":/capsule/.test(form)?"💊":/tablet|pill/.test(form)?"🌱":"🌿";box.appendChild(fallback)}card.insertBefore(box,card.firstChild)});
+ cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const fallback=document.createElement("span");fallback.className="product-placeholder";const form=String(p?.dosage_form||"").toLowerCase();fallback.textContent=/syrup|liquid|arishta|asava/.test(form)?"⚗️":/oil|taila/.test(form)?"💧":/powder|churna/.test(form)?"🌿":/capsule/.test(form)?"💊":/tablet|pill/.test(form)?"🌱":"🌿";box.appendChild(fallback)}card.insertBefore(box,card.firstChild)});
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
 }
 function updateCart(){
@@ -180,34 +180,30 @@ function updateCart(){
  document.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{const id=b.dataset.inc,p=medicines.find(x=>x.id===id);if(p&&p.orderable&&cart[id]<Number(p.available_quantity)){cart[id]++;updateCart()}});
 }
 async function load(){
- $("count").textContent="আয়ুর্বেদিক ওষুধের তালিকা আপডেট হচ্ছে...";
- $("products").innerHTML='<div class="empty">আয়ুর্বেদিক ওষুধের তালিকা আপডেট হচ্ছে...</div>';
+ $("count").textContent="POS-এর ওষুধের তালিকা আপডেট হচ্ছে...";
+ $("products").innerHTML='<div class="empty">POS-এর ওষুধের তালিকা আপডেট হচ্ছে...</div>';
  try{
   if(!window.supabase||!window.supabase.createClient)throw new Error("ওষুধের ডেটা সংযোগ চালু হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
-  const [catRes,posRes]=await Promise.all([
-   db.from("medicine_catalogue").select("id,brand_name,generic_name,strength,dosage_form,manufacturer,source_reference").eq("medicine_system","ayurvedic").order("brand_name"),
-   db.from("wahed_public_medicines").select("id,name,generic_name,company,category,unit,strength,dosage_form,manufacturer,pack_size,pack_unit,piece_unit,image_url,available_quantity,sale_price,in_stock").order("name")
-  ]);
-  if(catRes.error)throw catRes.error;
-  const catalog=catRes.data||[],pos=posRes.error?[]:(posRes.data||[]);
-  medicines=catalog.map(m=>{
-   const match=pos.find(p=>String(p.name||"").trim().toLowerCase()===String(m.brand_name||"").trim().toLowerCase() &&
-    String(p.manufacturer||p.company||"").trim().toLowerCase()===String(m.manufacturer||"").trim().toLowerCase());
-   return {id:match?.id||("catalog-"+m.id),catalog_id:m.id,name:m.brand_name,generic_name:m.generic_name||match?.generic_name||null,
-    strength:m.strength||match?.strength||null,dosage_form:m.dosage_form||match?.dosage_form||null,
-    company:m.manufacturer||match?.company||"",manufacturer:m.manufacturer||"",category:"আয়ুর্বেদিক",
-    pack_size:match?.pack_size||null,pack_unit:match?.pack_unit||null,image_url:match?.image_url||null,
-    available_quantity:match?.available_quantity||0,sale_price:match?.sale_price??null,in_stock:!!match?.in_stock&&!!match?.sale_price,
-    source_reference:m.source_reference,orderable:!!match?.in_stock&&match?.sale_price!=null};
+  const {data:pos,error:posError}=await db.from("wahed_public_medicines")
+   .select("id,name,generic_name,company,category,unit,strength,dosage_form,manufacturer,pack_size,pack_unit,piece_unit,image_url,available_quantity,sale_price,in_stock")
+   .order("name");
+  if(posError)throw posError;
+  medicines=(pos||[]).map(p=>{
+   const quantity=Number(p.available_quantity||0),inStock=!!p.in_stock&&quantity>0;
+   return {id:p.id,name:p.name,generic_name:p.generic_name||null,strength:p.strength||null,
+    dosage_form:p.dosage_form||null,company:p.company||p.manufacturer||"",
+    manufacturer:p.manufacturer||p.company||"",category:(p.category&&String(p.category).toLowerCase()!=="medicine")?p.category:"সাধারণ ওষুধ",
+    pack_size:p.pack_size||null,pack_unit:p.pack_unit||null,image_url:p.image_url||null,
+    available_quantity:quantity,sale_price:p.sale_price??null,in_stock:inStock,
+    orderable:inStock&&p.sale_price!=null};
   });
-  const cats=["আয়ুর্বেদিক"];
+  const cats=[...new Set(medicines.map(p=>p.category))].sort();
   $("category").innerHTML='<option value="">সব ক্যাটাগরি</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
   render();updateCart();
-  if(posRes.error)$("count").textContent="ওষুধের তালিকা এসেছে; POS স্টক সাময়িকভাবে পাওয়া যায়নি";
  }catch(error){
-  console.error("Wahed catalogue load failed:",error);
+  console.error("Wahed POS medicine load failed:",error);
   $("count").textContent="ওষুধের তালিকা লোড হয়নি";
-  $("products").innerHTML='<div class="empty">ওষুধের তালিকা আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে রিফ্রেশ করুন।<br><small>'+esc(error?.message||"অজানা সমস্যা")+'</small></div>';
+  $("products").innerHTML='<div class="empty">POS থেকে ওষুধ আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে রিফ্রেশ করুন।<br><small>'+esc(error?.message||"অজানা সমস্যা")+'</small></div>';
  }
 }
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener("change",updatePaymentPanel));
