@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v340-auth-storage-v2";
+const CACHE="wahed-pos-v341-quota-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg","./offline-catalogue.json"];
 
 self.addEventListener("install",event=>{
