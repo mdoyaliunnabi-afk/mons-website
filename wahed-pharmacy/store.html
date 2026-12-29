@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ওষুধের তালিকা ও অর্ডার | Wahed Pharmacy Bogura</title>
-<meta name="description" content="Wahed Pharmacy, Kutubpur Bazar, Shariakandi, Bogura. ওষুধ খুঁজুন, দাম ও স্টক দেখুন এবং WhatsApp-এ অর্ডার পাঠান।">
+<title>Shop Medicines | Wahed Pharmacy Bogura</title>
+<meta name="description" content="Shop allopathic medicines from Wahed Pharmacy, Kutubpur Bazar, Shariakandi, Bogura. View live POS prices and stock and place an order.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/store.html">
 <meta name="theme-color" content="#0b6b55">
@@ -60,20 +60,21 @@ body{background:linear-gradient(180deg,#f4f8ff 0,#f7f9fc 360px);color:var(--ink)
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{min-height:295px}.product-photo{height:112px}}
 @media(max-width:390px){.card{padding:9px;min-height:280px}.product-photo{height:96px}.name{font-size:14px}}
 
+
+.group-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 14px}.group-heading h3{margin:0;color:#17365f;font-size:22px}.group-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}.group-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:4px 0 34px}.group-card{border:1px solid #e1eaf6;background:#fff;border-radius:18px;padding:17px;text-align:left;box-shadow:0 6px 20px #1a477c0c;min-height:142px;color:var(--ink);transition:.18s}.group-card:hover{transform:translateY(-3px);border-color:#9fc4f3}.group-icon{width:48px;height:48px;border-radius:15px;background:#eaf2ff;color:#1769d2;display:grid;place-items:center;font-size:25px;margin-bottom:12px}.group-card strong{display:block;font-size:15px;color:#17365f}.group-card small{display:block;color:var(--muted);margin-top:5px}.group-back{border:1px solid #dce6f3;background:#fff;color:#1456ad;border-radius:11px;padding:10px 13px;font-weight:750;margin:18px 0 4px}.group-view[hidden],.medicine-view[hidden]{display:none!important}@media(max-width:760px){.group-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.group-card{min-height:132px;padding:14px}}
 </style>
 </head>
 <body>
 <div id="customerLoginGate" class="login-gate"><div class="login-card"><h2>Wahed Pharmacy</h2><p>ওষুধ দেখতে ও অর্ডার করতে আপনার নাম ও মোবাইল নম্বর দিয়ে প্রবেশ করুন।</p><label>আপনার নাম</label><input id="loginCustomerName" class="field" placeholder="আপনার নাম" autocomplete="name"><label>মোবাইল নম্বর</label><input id="loginCustomerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"><button id="customerLoginBtn" type="button">প্রবেশ করুন</button><p id="loginError" style="color:#c0392b;margin-bottom:0"></p></div></div>
 
 <header class="top"><div class="wrap">
-<div class="brand"><div class="logo">W</div><div><h1>Wahed Pharmacy</h1><p>কুতুবপুর বাজার, শারিয়াকান্দি, বগুড়া</p></div></div>
-<div class="hero"><h2>ওষুধের তালিকা</h2><p>Wahed Pharmacy POS-এ থাকা ওষুধ দেখুন। দাম ও স্টক POS থেকে আপডেট হবে।</p></div>
+<div class="brand"><div class="logo">W</div><div><h1>Wahed Pharmacy</h1><p>Kutubpur Bazar, Shariakandi, Bogura</p></div></div>
+<div class="hero"><h2>Find the Right Medicine</h2><p>Browse allopathic medicines by type. Product prices and availability are updated from our pharmacy POS.</p></div>
 </div></header>
 
 <main class="wrap" style="padding:0 16px">
-<div class="controls"><input id="search" class="search" placeholder="ওষুধের নাম / জেনেরিক / কোম্পানি লিখুন..." aria-label="ওষুধ খুঁজুন"><select id="category" class="category"><option value="">সব ক্যাটাগরি</option></select></div>
-<div class="status"><span id="count">ওষুধের তালিকা লোড হচ্ছে...</span><button id="refresh" class="add" type="button">রিফ্রেশ</button></div>
-<section id="products" class="grid"><div class="empty">ওষুধের তালিকা লোড হচ্ছে...</div></section>
+<section id="groupView" class="group-view"><div class="group-heading"><div><h3>Shop by Medicine Type</h3><p>Select a group to see all medicines in it.</p></div><button id="refresh" class="add" type="button">Refresh</button></div><div id="groupStatus" class="status">Loading medicine groups...</div><section id="groups" class="group-grid"><div class="empty">Loading medicine groups...</div></section></section>
+<section id="medicineView" class="medicine-view" hidden><button id="backToGroups" class="group-back" type="button">← All medicine groups</button><div class="group-heading"><div><h3 id="activeGroupTitle">Medicines</h3><p id="activeGroupDescription">Available products from Wahed Pharmacy.</p></div></div><div class="controls"><input id="search" class="search" placeholder="Search medicine, generic name or company..." aria-label="Search medicines"></div><div class="status"><span id="count">Loading medicines...</span></div><section id="products" class="grid"><div class="empty">Loading medicines...</div></section></section>
 </main>
 <section class="wrap" id="trackOrderPanel" style="padding:14px 16px 0">
  <div style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 2px 10px #0b4d3b08">
@@ -116,8 +117,8 @@ const $=id=>document.getElementById(id);
 let customerLocationUrl="";
 const validMapUrl=value=>{try{const u=new URL(value);return u.hostname==="maps.app.goo.gl"||u.hostname==="goo.gl"||u.hostname.endsWith("google.com")}catch{return false}};
 const setCustomerLocation=url=>{customerLocationUrl=url;const status=$("customerLocationStatus");if(status)status.textContent=url?"লোকেশন যুক্ত হয়েছে ✓":"লোকেশন দেওয়া হয়নি";};
-const db=window.supabase.createClient(SB_URL,SB_KEY);
-let medicines=[],cart={};
+const db=window.supabase?.createClient?window.supabase.createClient(SB_URL,SB_KEY):null;
+let medicines=[],cart={},activeGroup=null;
 const selectedPaymentMethod=()=>document.querySelector('input[name="paymentMethod"]:checked')?.value||"bKash";
 document.addEventListener("click",e=>{if(e.target?.id==="getCustomerLocation"){const b=e.target;if(!navigator.geolocation){alert("এই ব্রাউজারে লোকেশন সুবিধা নেই। Google Maps লিংক পেস্ট করুন।");return}b.disabled=true;b.textContent="লোকেশন নেওয়া হচ্ছে…";navigator.geolocation.getCurrentPosition(pos=>{const url="https://www.google.com/maps?q="+pos.coords.latitude+","+pos.coords.longitude;setCustomerLocation(url);$("customerMapLink").value=url;b.disabled=false;b.textContent="📍 লোকেশন নেওয়া হয়েছে ✓"},err=>{b.disabled=false;b.textContent="📍 আবার লোকেশন নিন";alert("লোকেশন পাওয়া যায়নি। ব্রাউজারের Location permission চালু করুন অথবা Google Maps লিংক পেস্ট করুন।")},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}});
 $("customerMapLink").addEventListener("change",()=>{const url=$("customerMapLink").value.trim();if(url&&validMapUrl(url))setCustomerLocation(url);else if(url){setCustomerLocation("");alert("সঠিক Google Maps লিংক দিন।")}});
@@ -144,7 +145,7 @@ $("customerLoginBtn").addEventListener("click",()=>{
 });
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=n=>n==null?"দাম জানতে যোগাযোগ করুন":"৳ "+Number(n).toFixed(2);
+const money=n=>n==null?"Contact for price":"৳ "+Number(n).toFixed(2);
 async function trackOrder(){
  const ref=$("trackOrderRef").value.trim().toUpperCase(),phone=$("trackMobile").value.trim(),box=$("trackResult"),btn=$("trackOrderBtn");
  if(!ref||!phone){box.innerHTML='<p style="color:var(--red)">অর্ডার নম্বর ও মোবাইল নম্বর লিখুন।</p>';return}
@@ -161,11 +162,31 @@ async function trackOrder(){
  }catch(e){box.innerHTML='<p style="color:var(--red)">অর্ডার খোঁজা যায়নি: '+esc(e.message||"আবার চেষ্টা করুন")+'</p>'}
  finally{btn.disabled=false;btn.textContent="অর্ডার খুঁজুন"}
 }
+function medicineGroup(p){
+ const raw=String(p.dosage_form||p.category||"").toLowerCase();
+ if(/tablet|tab\b/.test(raw))return "Tablets";
+ if(/capsule|cap\b/.test(raw))return "Capsules";
+ if(/syrup|suspension|solution|liquid/.test(raw))return "Syrups & Liquids";
+ if(/injection|injectable|vial|ampoule/.test(raw))return "Injections";
+ if(/drop/.test(raw))return "Drops";
+ if(/cream|ointment|gel/.test(raw))return "Creams & Ointments";
+ if(/powder|sachet/.test(raw))return "Powders";
+ if(raw&&!["medicine","general medicine","সাধারণ ওষুধ"].includes(raw))return p.dosage_form||p.category;
+ return "Other Medicines";
+}
+function groupIcon(g){return g==="Tablets"||g==="Capsules"?"💊":g==="Syrups & Liquids"?"🧴":g==="Injections"?"💉":g==="Drops"?"💧":g==="Creams & Ointments"?"🧴":g==="Powders"?"🧂":"＋";}
+function renderGroups(){
+ const counts={};medicines.forEach(p=>{const g=medicineGroup(p);counts[g]=(counts[g]||0)+1});
+ const names=Object.keys(counts).sort((a,b)=>a==="Other Medicines"?1:b==="Other Medicines"?-1:a.localeCompare(b));
+ $("groupStatus").textContent=medicines.length+" allopathic medicines in "+names.length+" groups";
+ $("groups").innerHTML=names.length?names.map(g=>'<button class="group-card" type="button" data-group="'+esc(g)+'"><span class="group-icon">'+groupIcon(g)+'</span><strong>'+esc(g)+'</strong><small>'+counts[g]+' '+(counts[g]===1?"medicine":"medicines")+'</small></button>').join(""):'<div class="empty">No medicines are available yet.</div>';
+ document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.group;$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent=activeGroup;$("activeGroupDescription").textContent="All "+activeGroup.toLowerCase()+" available from Wahed Pharmacy.";$("search").value="";render()});
+}
 function render(){
- const q=$("search").value.trim().toLowerCase(),cat=$("category").value;
- const list=medicines.filter(p=>(!cat||p.category===cat)&&[p.name,p.generic_name,p.company,p.strength].some(v=>String(v||"").toLowerCase().includes(q)));
- $("count").textContent=list.length+"টি ওষুধ";
- $("products").innerHTML=list.length?list.map(p=>'<article class="card"><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"স্টকে আছে":"স্টক আউট")+'</span><div class="name">'+esc(p.name)+'</div><div class="meta">'+[p.generic_name&&("উপাদান: "+p.generic_name),p.strength&&("শক্তি: "+p.strength),p.dosage_form&&("ধরন: "+p.dosage_form),p.company&&("প্রস্তুতকারক: "+p.company),p.pack_size&&("প্যাক: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean).map(esc).join("<br>")+'</div><div class="bottom"><div><div class="price">'+money(p.sale_price)+'</div><div class="meta">'+(p.in_stock?"প্রাপ্য: "+Number(p.available_quantity).toLocaleString("en-US"):"বর্তমানে পাওয়া যাচ্ছে না")+'</div></div><button class="add" '+(!p.orderable?"disabled":"")+' data-add="'+p.id+'">যোগ করুন</button></div></article>').join(""):'<div class="empty">কোনো ওষুধ পাওয়া যায়নি। অন্য নামে খুঁজুন।</div>';
+ const q=$("search").value.trim().toLowerCase();
+ const list=medicines.filter(p=>medicineGroup(p)===activeGroup&&[p.name,p.generic_name,p.company,p.strength].some(v=>String(v||"").toLowerCase().includes(q)));
+ $("count").textContent=list.length+" "+(list.length===1?"medicine":"medicines");
+ $("products").innerHTML=list.length?list.map(p=>'<article class="card"><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"In Stock":"Stock Out")+'</span><div class="name">'+esc(p.name)+'</div><div class="meta">'+[p.generic_name&&("Generic: "+p.generic_name),p.strength&&("Strength: "+p.strength),p.dosage_form&&("Form: "+p.dosage_form),p.company&&("Manufacturer: "+p.company),p.pack_size&&("Pack: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean).map(esc).join("<br>")+'</div><div class="bottom"><div><div class="price">'+money(p.sale_price)+'</div><div class="meta">'+(p.in_stock?"Available: "+Number(p.available_quantity).toLocaleString("en-US"):"Currently unavailable")+'</div></div><button class="add" '+(!p.orderable?"disabled":"")+' data-add="'+p.id+'">Add to cart</button></div></article>').join(""):'<div class="empty">No medicines found. Try another search.</div>';
  // Product photos use the image URL already published by the POS; show a clean fallback if absent.
  const cards=[...$("products").querySelectorAll(".card")];
  cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const fallback=document.createElement("span");fallback.className="product-placeholder";const form=String(p?.dosage_form||"").toLowerCase();fallback.textContent=/syrup|liquid|arishta|asava/.test(form)?"⚗️":/oil|taila/.test(form)?"💧":/powder|churna/.test(form)?"🌿":/capsule/.test(form)?"💊":/tablet|pill/.test(form)?"🌱":"🌿";box.appendChild(fallback)}card.insertBefore(box,card.firstChild)});
@@ -183,7 +204,7 @@ async function load(){
  $("count").textContent="POS-এর ওষুধের তালিকা আপডেট হচ্ছে...";
  $("products").innerHTML='<div class="empty">POS-এর ওষুধের তালিকা আপডেট হচ্ছে...</div>';
  try{
-  if(!window.supabase||!window.supabase.createClient)throw new Error("ওষুধের ডেটা সংযোগ চালু হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
+  if(!db)throw new Error("Medicine data connection is unavailable. Check your internet connection and refresh.");
   const {data:pos,error:posError}=await db.from("wahed_public_medicines")
    .select("id,name,generic_name,company,category,unit,strength,dosage_form,manufacturer,pack_size,pack_unit,piece_unit,image_url,available_quantity,sale_price,in_stock")
    .order("name");
@@ -192,14 +213,12 @@ async function load(){
    const quantity=Number(p.available_quantity||0),inStock=!!p.in_stock&&quantity>0;
    return {id:p.id,name:p.name,generic_name:p.generic_name||null,strength:p.strength||null,
     dosage_form:p.dosage_form||null,company:p.company||p.manufacturer||"",
-    manufacturer:p.manufacturer||p.company||"",category:(p.category&&String(p.category).toLowerCase()!=="medicine")?p.category:"সাধারণ ওষুধ",
+    manufacturer:p.manufacturer||p.company||"",category:(p.category&&String(p.category).toLowerCase()!=="medicine")?p.category:"General Medicine",
     pack_size:p.pack_size||null,pack_unit:p.pack_unit||null,image_url:p.image_url||null,
     available_quantity:quantity,sale_price:p.sale_price??null,in_stock:inStock,
     orderable:inStock&&p.sale_price!=null};
   });
-  const cats=[...new Set(medicines.map(p=>p.category))].sort();
-  $("category").innerHTML='<option value="">সব ক্যাটাগরি</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
-  render();updateCart();
+  renderGroups();updateCart();
  }catch(error){
   console.error("Wahed POS medicine load failed:",error);
   $("count").textContent="ওষুধের তালিকা লোড হয়নি";
@@ -209,7 +228,7 @@ async function load(){
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener("change",updatePaymentPanel));
 $("copyBkash").onclick=async()=>{try{await navigator.clipboard.writeText("01902322241");alert("bKash নম্বর কপি হয়েছে।")}catch(e){alert("bKash নম্বর: 01902322241")}};
 $("trackOrderBtn").onclick=trackOrder;$("trackOrderRef").addEventListener("keydown",e=>{if(e.key==="Enter")trackOrder()});$("trackMobile").addEventListener("keydown",e=>{if(e.key==="Enter")trackOrder()});
-$("search").addEventListener("input",render);$("category").addEventListener("change",render);$("refresh").onclick=load;
+$("search").addEventListener("input",render);$("backToGroups").onclick=()=>{$("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null};$("refresh").onclick=load;
 $("cartBtn").onclick=()=>$("modal").classList.add("open");$("close").onclick=()=>$("modal").classList.remove("open");
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("open")});
 $("sendOrder").onclick=async()=>{
