@@ -1125,8 +1125,8 @@ async function load(){
  if(!user)return;
  try{
   let hasLocal=false;
-  try{hasLocal=await wahedRestoreSyncCache();if(hasLocal)render()}catch(cacheError){console.warn("Local sync cache could not be restored",cacheError);wahedSyncCursor=0;wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=false;wahedSyncCacheExists=false}
-  if(!navigator.onLine){if(hasLocal){cloudStatus="Offline · saved data";$("net").textContent=cloudStatus;syncHeaderCloudStatus();render()}else msg("আপনি Offline আছেন—প্রথমবার Cloud Sync করতে Internet প্রয়োজন।",true);return}
+  try{hasLocal=await wahedRestoreSyncCache();if(hasLocal&&wahedAccountsSynced)render()}catch(cacheError){console.warn("Local sync cache could not be restored",cacheError);wahedSyncCursor=0;wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=false;wahedSyncCacheExists=false}
+  if(!navigator.onLine){if(hasLocal&&wahedAccountsSynced){cloudStatus="Offline · saved data";$("net").textContent=cloudStatus;syncHeaderCloudStatus();render()}else msg(hasLocal?"Product cache হয়েছে, কিন্তু Stock ও হিসাবের প্রথম sync বাকি—Internet চালু করে Sync করুন।":"আপনি Offline আছেন—প্রথমবার Cloud Sync করতে Internet প্রয়োজন।",true);return}
   cloudStatus="Cloud syncing…";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
   let shouldRender=!hasLocal;
   const names=["pharmacy_batches","pharmacy_customers","pharmacy_suppliers","pharmacy_sales","pharmacy_sale_items","pharmacy_purchases","pharmacy_expenses","pharmacy_customer_payments","pharmacy_supplier_payments","pharmacy_supplier_manual_entries","pharmacy_stock_adjustments","pharmacy_returns","pharmacy_return_items","wahed_web_orders"];
