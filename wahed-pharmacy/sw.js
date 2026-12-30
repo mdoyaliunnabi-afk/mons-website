@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v348-cloud-products-only";
+const CACHE="wahed-pos-v349-auto-stock-purchase";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
