@@ -1669,7 +1669,14 @@ async function seedOfflineCatalogue(){
  let dbx=null;
  try{
   dbx=await openLocalMedicineDB();
-  const response=await fetch("./offline-catalogue.json",{cache:"no-store"});
+  // Seed the bundled catalogue only once; repeating 110 IndexedDB writes on every launch slows startup.
+  const marker=await new Promise((resolve,reject)=>{
+   const tx=dbx.transaction("meta","readonly"),req=tx.objectStore("meta").get("bd-allopathic-catalogue-v2");
+   req.onsuccess=()=>resolve(req.result||null);
+   req.onerror=()=>reject(req.error||Error("Offline catalogue status check failed"));
+  });
+  if(marker&&Number(marker.count)===110)return;
+  const response=await fetch("./offline-catalogue.json",{cache:"force-cache"});
   if(!response.ok)throw Error("Offline catalogue file unavailable");
   const rows=await response.json();
   if(!Array.isArray(rows)||rows.length!==110)throw Error("Expected 110 offline medicines; received "+(Array.isArray(rows)?rows.length:"invalid data"));
