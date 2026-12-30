@@ -169,6 +169,51 @@ main.wrap{padding-top:13px!important}
  #cartItems{padding:3px 10px}
  #orderTotals{font-size:14px}
 }
+
+/* Laptop/desktop layout: use the available screen instead of the narrow phone shell */
+@media (min-width: 900px) {
+  body { padding-bottom: 0; }
+  .top { padding: 16px 32px; border-radius: 0 0 20px 20px; }
+  .top .wrap, main.wrap, #trackOrderPanel, .foot { max-width: 1440px; }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+  .home-search { width: min(42vw, 560px); margin: 0; flex: 0 1 560px; }
+  main.wrap { padding: 24px 32px 32px !important; }
+  .promo-banner { height: 190px; padding: 26px 34px; margin-bottom: 26px; }
+  .promo-banner b { font-size: 32px; }
+  .promo-banner strong { font-size: 15px; }
+  .promo-banner small { font-size: 12px; }
+  .group-heading { margin: 24px 0 14px; }
+  .group-heading h3 { font-size: 21px; }
+  .group-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; padding-bottom: 24px; }
+  .group-card { min-height: 140px; padding: 16px 10px; border-radius: 17px; }
+  .group-icon { width: 54px; height: 54px; font-size: 30px; margin-bottom: 10px; }
+  .group-card strong { font-size: 14px; }
+  .group-card small { font-size: 11px; }
+  .popular-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+  .popular-card { padding: 13px; border-radius: 17px; }
+  .popular-card .product-photo { height: 112px; }
+  .popular-card .name { font-size: 14px; }
+  .popular-card .meta { font-size: 11px; }
+  .popular-card .price { font-size: 15px; }
+  .popular-card .add { font-size: 12px; }
+  #medicineView .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  #medicineView .card { min-height: 300px; padding: 14px; }
+  #medicineView .product-photo { height: 135px; }
+  #medicineView .name { font-size: 16px; }
+  #medicineView .meta { font-size: 12px; }
+  #medicineView .price { font-size: 18px; }
+  #medicineView .add { font-size: 12px; padding: 10px 12px; }
+  #trackOrderPanel { padding: 24px 32px 30px !important; }
+  #trackOrderPanel > div { max-width: 760px; margin: 0 auto; }
+  .foot { padding: 22px 32px 30px; }
+  .app-bottom-nav { display: none !important; }
+  .modal { align-items: center; padding: 24px; }
+  .sheet { width: min(760px, 92vw); max-height: 88vh; border-radius: 22px; }
+}
+@media (min-width: 1400px) {
+  #medicineView .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
 </style>
 </head>
 <body>
