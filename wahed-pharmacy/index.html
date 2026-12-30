@@ -1507,7 +1507,7 @@ function reuseExistingMedicineImage(){
  return true;
 }
 async function lookupBarcode(value,targetId="pbar"){
- const code=String(value||"").replace(/[\\s-]/g,"").trim(),status=$("barcodeLookupStatus");if(!code)return;if(status)status.textContent="Searching saved products and Waiting List…";
+ const code=String(value||"").replace(/[\s-]/g,"").trim(),status=$("barcodeLookupStatus");if(!code)return;if(status)status.textContent="Searching saved products and Waiting List…";
  const set=(id,val)=>{const el=$(id);if(el&&val!==undefined&&val!==null&&String(val)!=="")el.value=val};
  const normalized=code.replace(/[^a-z0-9]/gi,"").toUpperCase();
  const saved=(products||[]).find(p=>[p.barcode,p.pack_barcode,p.unit_barcode].some(v=>String(v||"").replace(/[^a-z0-9]/gi,"").toUpperCase()===normalized));
