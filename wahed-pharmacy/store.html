@@ -121,7 +121,7 @@ main.wrap{max-width:650px;padding:0 14px!important}
 .top{background:linear-gradient(125deg,#0755a9,#1474d2);padding:12px 14px 13px;border-radius:0 0 18px 18px;color:#fff}
 .top .wrap{max-width:650px}.brand{gap:9px}.logo{width:42px;height:42px;background:#fff;color:#16854c;border-radius:13px;font-size:27px}
 .brand-copy{min-width:0;flex:1}.brand h1{color:#fff;font-size:18px;white-space:nowrap}.brand p{color:#e1efff;font-size:10px;white-space:nowrap}
-.head-actions{display:flex;gap:9px;align-items:center}.head-actions button{position:relative;border:0;background:#ffffff20;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
+.head-actions{display:flex;gap:9px;align-items:center}.head-actions button{position:relative;border:0;background:#ffffff20;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}#installCustomerApp{font-size:19px;font-weight:900}#installCustomerApp[hidden]{display:none}
 #headerCartCount{position:absolute;right:-3px;top:-4px;background:#ef3340;color:#fff;border-radius:20px;min-width:17px;height:17px;font-size:10px;display:grid;place-items:center}
 .home-search{height:46px;background:#fff;border-radius:13px;margin-top:12px;display:flex;align-items:center;gap:9px;padding:0 13px;color:#1769d2}.home-search>span:first-child{font-size:25px}
 .home-search input{border:0;outline:0;flex:1;min-width:0;font-size:14px;color:#172b4d;background:transparent}.scan-mark{font-size:21px;font-weight:900}.hero{display:none}
@@ -174,7 +174,7 @@ main.wrap{padding-top:13px!important}
 <body>
 <div id="customerLoginGate" class="login-gate"><div class="login-card"><h2>Wahed Pharmacy</h2><p>Sign in with your name and mobile number to browse and order medicines.</p><label>Your Name</label><input id="loginCustomerName" class="field" placeholder="Enter your name" autocomplete="name"><label>Mobile Number</label><input id="loginCustomerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"><button id="customerLoginBtn" type="button">Continue</button><p id="loginError" style="color:#c0392b;margin-bottom:0"></p></div></div>
 
-<header class="top"><div class="wrap"><div class="brand"><div class="logo">✚</div><div class="brand-copy"><h1>Wahed Pharmacy</h1><p>Kutubpur Bazar, Shariakandi, Bogura</p></div><div class="head-actions"><button type="button" id="headerCart" aria-label="Cart">🛒<span id="headerCartCount">0</span></button><button type="button" id="headerAccount" aria-label="Account">●</button></div></div><div class="home-search"><span>⌕</span><input id="homeSearch" placeholder="Search medicine..." aria-label="Search medicine"><span class="scan-mark">▦</span></div></div></header>
+<header class="top"><div class="wrap"><div class="brand"><div class="logo">✚</div><div class="brand-copy"><h1>Wahed Pharmacy</h1><p>Kutubpur Bazar, Shariakandi, Bogura</p></div><div class="head-actions"><button type="button" id="headerCart" aria-label="Cart">🛒<span id="headerCartCount">0</span></button><button type="button" id="headerAccount" aria-label="Account">●</button><button type="button" id="installCustomerApp" aria-label="Install app" title="Install app">⬇</button></div></div><div class="home-search"><span>⌕</span><input id="homeSearch" placeholder="Search medicine..." aria-label="Search medicine"><span class="scan-mark">▦</span></div></div></header>
 
 <main class="wrap" style="padding:0 16px">
 <section id="groupView" class="group-view"><div class="promo-banner"><div><b>CARE CLOSE<br><em>TO HOME</em></b><strong>Your Health. Our Priority</strong><small>✓ Genuine Medicine<br>✓ Best Service<br>✓ Home Delivery</small></div><div class="promo-art">✚<span>💊</span></div></div><div class="group-heading"><div class="heading-label"><span class="heading-symbol">▦</span><div><h3>Medicine Categories</h3><p>Choose a category to explore</p></div></div><button id="refresh" class="text-action" type="button">Refresh ↻</button></div><div id="groupStatus" class="status">Loading medicine groups...</div><section id="groups" class="group-grid"><div class="empty">Loading medicine groups...</div></section><div class="group-heading popular-heading"><div class="heading-label"><span class="heading-symbol">★</span><div><h3>Popular Medicines</h3><p>Browse medicines available at our pharmacy</p></div></div><button id="seeAllMedicines" class="text-action" type="button">See All →</button></div><div id="popularProducts" class="popular-grid"><div class="empty">Loading medicines...</div></div><div class="trust-strip"><div class="trust-icon">✓</div><div><b>100% Genuine Medicine</b><small>Buy with confidence from Wahed Pharmacy</small></div></div><div class="delivery-strip"><div class="delivery-icon">🛵</div><div><b>Home Delivery Available</b><small>In Kutubpur, Shariakandi & nearby areas</small></div></div></section>
@@ -400,9 +400,31 @@ $("sendOrder").onclick=async()=>{
 showCustomerLogin();load();
 </script>
 <script>
+let wahedInstallPrompt = null;
+const wahedInstallButton = document.getElementById("installCustomerApp");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  wahedInstallPrompt = event;
+  if (wahedInstallButton) wahedInstallButton.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  wahedInstallPrompt = null;
+  if (wahedInstallButton) wahedInstallButton.hidden = true;
+});
+if (wahedInstallButton) {
+  wahedInstallButton.addEventListener("click", async () => {
+    if (!wahedInstallPrompt) {
+      alert("Chrome-এর তিন ডট মেনু থেকে Install app চাপুন। যদি Install app চাপলে শুধু পেজ খোলে, Chrome-এর Site settings থেকে এই সাইটের data clear করে পেজটি আবার খুলুন।");
+      return;
+    }
+    wahedInstallPrompt.prompt();
+    await wahedInstallPrompt.userChoice;
+    wahedInstallPrompt = null;
+  });
+}
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./store-app-sw.js", { scope: "./" }).catch(error => console.error("Customer app install setup failed:", error));
+    navigator.serviceWorker.register("./store-app-sw.js?v=3", { scope: "./" }).catch(error => console.error("Customer app install setup failed:", error));
   });
 }
 </script>
