@@ -1,5 +1,10 @@
-const CACHE = "wahed-store-app-v1";
-const SHELL = ["./store.html", "./customer-store.webmanifest", "./customer-icon.svg"];
+const CACHE = "wahed-store-app-v2";
+const SHELL = [
+  "./store.html",
+  "./customer-store.webmanifest",
+  "./customer-icon-192.png",
+  "./customer-icon-512.png"
+];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
   self.skipWaiting();
@@ -27,7 +32,7 @@ self.addEventListener("fetch", event => {
     })());
     return;
   }
-  if (url.pathname.endsWith("/customer-store.webmanifest") || url.pathname.endsWith("/customer-icon.svg")) {
+  if (url.pathname.endsWith("/customer-store.webmanifest") || /\/customer-icon-(192|512)\.png$/.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
