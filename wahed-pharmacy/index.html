@@ -1039,7 +1039,7 @@ async function fetchAllRows(tableName,orderColumn){
 }
 
 
-let wahedSyncCacheOwner="",wahedSyncCursor=0;
+let wahedSyncCacheOwner="",wahedSyncCursor=0,wahedSyncCacheLoaded=false;
 const WAhedSyncArrays={
  pharmacy_products:()=>products,pharmacy_batches:()=>batches,pharmacy_customers:()=>customers,
  pharmacy_suppliers:()=>suppliers,pharmacy_sales:()=>sales,pharmacy_sale_items:()=>saleItems,
@@ -1068,12 +1068,12 @@ async function wahedWriteSyncCache(){
  finally{dbx.close()}
 }
 async function wahedRestoreSyncCache(){
- if(wahedSyncCacheOwner===String(tenantOwnerId))return wahedSyncCursor>0;
+ if(wahedSyncCacheOwner===String(tenantOwnerId)&&wahedSyncCacheLoaded)return true;
  const snap=await wahedReadSyncCache();
- wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCursor=Number(snap?.cursor||0);
+ wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=true;wahedSyncCursor=Number(snap?.cursor||0);
  if(!snap)return false;
- for(const k of ["products","batches","customers","suppliers","sales","saleItems","purchases","expenses","customerPayments","supplierPayments","supplierManualEntries","stockAdjustments","returns","returnItems","websiteOrders"])if(Array.isArray(snap[k]))window[k]=snap[k];
- return wahedSyncCursor>0;
+ if(Array.isArray(snap.products))products=snap.products;if(Array.isArray(snap.batches))batches=snap.batches;if(Array.isArray(snap.customers))customers=snap.customers;if(Array.isArray(snap.suppliers))suppliers=snap.suppliers;if(Array.isArray(snap.sales))sales=snap.sales;if(Array.isArray(snap.saleItems))saleItems=snap.saleItems;if(Array.isArray(snap.purchases))purchases=snap.purchases;if(Array.isArray(snap.expenses))expenses=snap.expenses;if(Array.isArray(snap.customerPayments))customerPayments=snap.customerPayments;if(Array.isArray(snap.supplierPayments))supplierPayments=snap.supplierPayments;if(Array.isArray(snap.supplierManualEntries))supplierManualEntries=snap.supplierManualEntries;if(Array.isArray(snap.stockAdjustments))stockAdjustments=snap.stockAdjustments;if(Array.isArray(snap.returns))returns=snap.returns;if(Array.isArray(snap.returnItems))returnItems=snap.returnItems;if(Array.isArray(snap.websiteOrders))websiteOrders=snap.websiteOrders;
+ return true;
 }
 function wahedApplySyncChange(change){
  const get=WAhedSyncArrays[change.table_name];if(!get)return;
@@ -1084,15 +1084,15 @@ function wahedApplySyncChange(change){
  if(i>=0)arr[i]=change.row_data;else arr.push(change.row_data);
 }
 async function wahedApplyCloudChanges(afterId){
- let cursor=Number(afterId||0),offset=0,total=0;
+ let cursor=Number(afterId||0),total=0;
  while(true){
-  const {data,error}=await db.from("wahed_sync_changes").select("id,table_name,record_id,operation,row_data").eq("owner_id",tenantOwnerId).gt("id",cursor).order("id",{ascending:true}).range(offset,offset+499);
+  const {data,error}=await db.from("wahed_sync_changes").select("id,table_name,record_id,operation,row_data").eq("owner_id",tenantOwnerId).gt("id",cursor).order("id",{ascending:true}).range(0,499);
   if(error)throw error;
   const rows=data||[];
   for(const change of rows){wahedApplySyncChange(change);cursor=Math.max(cursor,Number(change.id)||cursor)}
   total+=rows.length;
   if(rows.length<500)break;
-  offset+=500;
+
  }
  wahedSyncCursor=cursor;
  return total;
