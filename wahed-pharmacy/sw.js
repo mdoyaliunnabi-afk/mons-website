@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v346-restored-stable";
+const CACHE="wahed-pos-v347-startup-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg","./offline-catalogue.json"];
 
 self.addEventListener("install",event=>{
@@ -41,13 +41,17 @@ self.addEventListener("fetch",event=>{
   }
 
   event.respondWith((async()=>{
-    const cached=await caches.match(request);
+    const cache=await caches.open(CACHE);
+    try{
+      const response=await fetch(request,{cache:"no-store"});
+      if(response && response.ok){
+        const copy=response.clone();
+        event.waitUntil(cache.put(request,copy));
+        return response;
+      }
+    }catch(e){}
+    const cached=await cache.match(request);
     if(cached)return cached;
-    const response=await fetch(request);
-    if(response.ok){
-      const copy=response.clone();
-      event.waitUntil(caches.open(CACHE).then(cache=>cache.put(request,copy)));
-    }
-    return response;
+    return new Response("এই ফাইলটি Offline-এ পাওয়া যাচ্ছে না। Internet চালু করে আবার চেষ্টা করুন।",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
   })());
 });
