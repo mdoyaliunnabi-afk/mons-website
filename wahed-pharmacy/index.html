@@ -1371,7 +1371,7 @@ function appBack(fallback="Dashboard"){
  if(backExitAt&&now-backExitAt<=2000){backExitAt=0;history.go(-1);return;}
  backExitAt=now;if(appHistoryReady)history.pushState(currentAppHistoryState(),"",location.href);
 }
-function go(t){
+function go(t){const catalogueOverlay=document.querySelector('.wahed-catalogue-backdrop');if(catalogueOverlay)catalogueOverlay.remove();
  if(t===page){window.scrollTo({top:0,behavior:"instant"});return;}
  backExitAt=0;
  if(t==="Dashboard"){
@@ -1608,6 +1608,7 @@ function medicineCataloguePage(v){
  .wahed-catalogue-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;border-top:1px solid #e5edf8;background:#fbfcff;color:#56708e;font-size:12px}.wahed-catalogue-foot button{border-radius:12px;background:#edf2fa!important;color:#304563!important;border:1px solid #d8e2f1!important}
  @media(max-width:600px){.wahed-catalogue-backdrop{padding:0;align-items:flex-end}.wahed-catalogue-modal{width:100%;max-height:94dvh;border-radius:22px 22px 0 0}.wahed-catalogue-head{padding:15px;gap:10px}.wahed-catalogue-mark{width:46px;height:46px;border-radius:14px;font-size:25px}.wahed-catalogue-heading p{font-size:11px}.wahed-catalogue-body{padding:14px}.wahed-catalogue-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.wahed-catalogue-filters button{min-height:43px;font-size:12px}.wahed-catalogue-search{gap:7px}.wahed-catalogue-search input{height:49px;font-size:14px;padding:0 10px}.wahed-catalogue-search button{min-width:88px;padding:0 10px;font-size:13px}.wahed-catalogue-card{grid-template-columns:1fr;gap:10px;padding:13px}.wahed-catalogue-add{width:100%;min-height:44px}.wahed-catalogue-foot{padding:11px 14px}.wahed-catalogue-foot span{max-width:72%;line-height:1.4}}
  </style>`;
+ const catalogueOverlay=v.querySelector('.wahed-catalogue-backdrop');if(catalogueOverlay)document.body.appendChild(catalogueOverlay);
  catalogueSearchField="brand_name";
 }
 function setCatalogueSearchField(field,button){catalogueSearchField=field;document.querySelectorAll(".wahed-catalogue-filters button").forEach(b=>b.classList.toggle("active",b===button));const input=$("catalogueSearchInput");if(input){input.placeholder=field==="brand_name"?"Brand name লিখুন — যেমন Napa":field==="generic_name"?"Generic লিখুন — যেমন Paracetamol":field==="manufacturer"?"Company লিখুন — যেমন ACI": "Strength লিখুন — যেমন 500mg";input.focus()}}
