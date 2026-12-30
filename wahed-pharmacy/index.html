@@ -1122,12 +1122,12 @@ async function refreshDashboard(){
 }
 async function load(){
  if(!user)return;
- if(!navigator.onLine){msg("আপনি Offline আছেন—Cloud Sync-এর জন্য Internet প্রয়োজন।",true);return}
  try{
-  cloudStatus="Cloud syncing…";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
   let hasLocal=false;
-  try{hasLocal=await wahedRestoreSyncCache();if(hasLocal)render()}catch(cacheError){console.warn("Local sync cache could not be restored",cacheError);wahedSyncCursor=0;wahedSyncCacheOwner=String(tenantOwnerId)}
-  if(wahedSyncCursor>0){
+  try{hasLocal=await wahedRestoreSyncCache();if(hasLocal)render()}catch(cacheError){console.warn("Local sync cache could not be restored",cacheError);wahedSyncCursor=0;wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=false}
+  if(!navigator.onLine){if(hasLocal){cloudStatus="Offline · saved data";$("net").textContent=cloudStatus;syncHeaderCloudStatus();render()}else msg("আপনি Offline আছেন—প্রথমবার Cloud Sync করতে Internet প্রয়োজন।",true);return}
+  cloudStatus="Cloud syncing…";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
+  if(hasLocal){
    const changed=await wahedApplyCloudChanges(wahedSyncCursor);
    if(changed)await mergeLocalMedicines();
    await wahedWriteSyncCache();
