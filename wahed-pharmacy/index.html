@@ -1039,7 +1039,7 @@ async function fetchAllRows(tableName,orderColumn){
 }
 
 
-let wahedSyncCacheOwner="",wahedSyncCursor=0,wahedSyncCacheLoaded=false;
+let wahedSyncCacheOwner="",wahedSyncCursor=0,wahedSyncCacheLoaded=false,wahedSyncCacheExists=false;
 const WAhedSyncArrays={
  pharmacy_products:()=>products,pharmacy_batches:()=>batches,pharmacy_customers:()=>customers,
  pharmacy_suppliers:()=>suppliers,pharmacy_sales:()=>sales,pharmacy_sale_items:()=>saleItems,
@@ -1066,11 +1066,12 @@ async function wahedWriteSyncCache(){
  const snapshot={owner_id:String(tenantOwnerId),cursor:wahedSyncCursor,products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders,saved_at:new Date().toISOString()};
  try{await new Promise((resolve,reject)=>{const tx=dbx.transaction("snapshots","readwrite");tx.objectStore("snapshots").put(snapshot);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("Cache save বাতিল হয়েছে"))})}
  finally{dbx.close()}
+ wahedSyncCacheExists=true;
 }
 async function wahedRestoreSyncCache(){
- if(wahedSyncCacheOwner===String(tenantOwnerId)&&wahedSyncCacheLoaded)return true;
+ if(wahedSyncCacheOwner===String(tenantOwnerId)&&wahedSyncCacheLoaded)return wahedSyncCacheExists;
  const snap=await wahedReadSyncCache();
- wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=true;wahedSyncCursor=Number(snap?.cursor||0);
+ wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=true;wahedSyncCacheExists=!!snap;wahedSyncCursor=Number(snap?.cursor||0);
  if(!snap)return false;
  if(Array.isArray(snap.products))products=snap.products;if(Array.isArray(snap.batches))batches=snap.batches;if(Array.isArray(snap.customers))customers=snap.customers;if(Array.isArray(snap.suppliers))suppliers=snap.suppliers;if(Array.isArray(snap.sales))sales=snap.sales;if(Array.isArray(snap.saleItems))saleItems=snap.saleItems;if(Array.isArray(snap.purchases))purchases=snap.purchases;if(Array.isArray(snap.expenses))expenses=snap.expenses;if(Array.isArray(snap.customerPayments))customerPayments=snap.customerPayments;if(Array.isArray(snap.supplierPayments))supplierPayments=snap.supplierPayments;if(Array.isArray(snap.supplierManualEntries))supplierManualEntries=snap.supplierManualEntries;if(Array.isArray(snap.stockAdjustments))stockAdjustments=snap.stockAdjustments;if(Array.isArray(snap.returns))returns=snap.returns;if(Array.isArray(snap.returnItems))returnItems=snap.returnItems;if(Array.isArray(snap.websiteOrders))websiteOrders=snap.websiteOrders;
  return true;
@@ -1124,7 +1125,7 @@ async function load(){
  if(!user)return;
  try{
   let hasLocal=false;
-  try{hasLocal=await wahedRestoreSyncCache();if(hasLocal)render()}catch(cacheError){console.warn("Local sync cache could not be restored",cacheError);wahedSyncCursor=0;wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=false}
+  try{hasLocal=await wahedRestoreSyncCache();if(hasLocal)render()}catch(cacheError){console.warn("Local sync cache could not be restored",cacheError);wahedSyncCursor=0;wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=false;wahedSyncCacheExists=false}
   if(!navigator.onLine){if(hasLocal){cloudStatus="Offline · saved data";$("net").textContent=cloudStatus;syncHeaderCloudStatus();render()}else msg("আপনি Offline আছেন—প্রথমবার Cloud Sync করতে Internet প্রয়োজন।",true);return}
   cloudStatus="Cloud syncing…";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
   if(hasLocal){
