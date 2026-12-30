@@ -1,5 +1,5 @@
-const CACHE="wahed-pos-v347-startup-fix";
-const FILES=["./","./manifest.webmanifest","./icon.svg","./offline-catalogue.json"];
+const CACHE="wahed-pos-v348-cloud-products-only";
+const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
