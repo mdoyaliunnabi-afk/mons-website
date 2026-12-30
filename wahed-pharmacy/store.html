@@ -138,6 +138,34 @@ main.wrap{padding-top:13px!important}
 .trust-strip b,.delivery-strip b{display:block;font-size:13px}.trust-strip small,.delivery-strip small{display:block;font-size:10px;margin-top:3px}
 @media(max-width:420px){.group-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.group-card{min-height:96px;padding:7px 3px}.group-icon{width:38px;height:38px;font-size:23px}.promo-banner{height:140px;padding:14px}.promo-banner b{font-size:21px}.popular-grid{gap:6px}.popular-card{padding:7px 5px}}/* Customer menu and customer-first navigation */
 .app-bottom-nav button{position:relative}.customer-menu{display:none;position:fixed;inset:0;background:#071b35a8;z-index:55;align-items:flex-end;justify-content:center;padding:14px}.customer-menu.open{display:flex}.customer-menu-card{width:min(100%,520px);background:#fff;border-radius:22px;padding:17px;box-shadow:0 15px 50px #071b3540}.menu-head{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 12px;font-size:18px;color:#17365f}.menu-head button{border:0;background:#eef4fc;border-radius:10px;padding:7px 10px}.customer-menu-card>button,.customer-menu-card>a{display:block;width:100%;text-align:left;text-decoration:none;color:#17365f;background:#f5f8fd;border:1px solid #e5edf8;border-radius:12px;padding:13px;margin:7px 0;font-weight:700;font-size:14px}
+
+/* Wahed Pharmacy order experience: cleaner checkout and readable form */
+:root{--checkout-blue:#1769d2;--checkout-ink:#17365f;--checkout-muted:#687891}
+.modal{align-items:center;padding:18px;background:rgba(9,28,55,.58);backdrop-filter:blur(5px)}
+.sheet{width:min(100%,680px);max-height:min(90vh,900px);border-radius:24px;padding:24px;box-shadow:0 22px 70px #071b3540}
+.sheet h3{font-size:23px;color:var(--checkout-ink);margin:2px 0 18px}
+.close{background:#edf3fb;color:#35516f;border:1px solid #e1eaf5;padding:8px 12px}
+#cartItems{background:#f7faff;border:1px solid #e7eef8;border-radius:15px;padding:4px 13px;margin-bottom:16px}
+.cartrow{align-items:center;padding:13px 2px}
+.cartrow b{color:var(--checkout-ink)}
+.sheet>label,.sheet section>label{display:block;font-size:13px;font-weight:750;color:#304b6b;margin:13px 0 5px}
+.sheet .field{display:block;width:100%;min-height:46px;margin:0 0 10px;border:1px solid #dce6f3;border-radius:12px;background:#fbfdff;padding:12px 13px;color:#17365f}
+.sheet .field:focus{outline:3px solid #1769d21c;border-color:#70a9ed}
+#bkashFields,#codInfo{margin-top:12px}
+#orderTotals{background:#f5f9ff;border-color:#dfeafa!important;border-radius:15px!important;padding:15px!important}
+#sendOrder{min-height:50px;border-radius:14px;font-size:15px;box-shadow:0 7px 18px #1769d226}
+#customerLocationStatus{align-self:center}
+#paymentProof{padding:10px;background:#fff}
+.sheet .meta{line-height:1.6}
+@media(max-width:600px){
+ .modal{align-items:flex-end;padding:0}
+ .sheet{width:100%;max-height:94dvh;border-radius:24px 24px 0 0;padding:19px 16px calc(20px + env(safe-area-inset-bottom));}
+ .sheet h3{font-size:21px;margin-bottom:15px}
+ .sheet>label,.sheet section>label{font-size:12px;margin-top:11px}
+ .sheet .field{min-height:45px;font-size:14px}
+ #cartItems{padding:3px 10px}
+ #orderTotals{font-size:14px}
+}
 </style>
 </head>
 <body>
