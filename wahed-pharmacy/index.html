@@ -1039,7 +1039,7 @@ async function fetchAllRows(tableName,orderColumn){
 }
 
 
-let wahedSyncCacheOwner="",wahedSyncCursor=0,wahedSyncCacheLoaded=false,wahedSyncCacheExists=false;
+let wahedSyncCacheOwner="",wahedSyncCursor=0,wahedSyncCacheLoaded=false,wahedSyncCacheExists=false,wahedProductsSynced=false,wahedAccountsSynced=false;
 const WAhedSyncArrays={
  pharmacy_products:()=>products,pharmacy_batches:()=>batches,pharmacy_customers:()=>customers,
  pharmacy_suppliers:()=>suppliers,pharmacy_sales:()=>sales,pharmacy_sale_items:()=>saleItems,
@@ -1063,7 +1063,7 @@ async function wahedReadSyncCache(){
 }
 async function wahedWriteSyncCache(){
  const dbx=await wahedSyncDb();
- const snapshot={owner_id:String(tenantOwnerId),cursor:wahedSyncCursor,products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders,saved_at:new Date().toISOString()};
+ const snapshot={owner_id:String(tenantOwnerId),cursor:wahedSyncCursor,products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders,productsSynced:wahedProductsSynced,accountsSynced:wahedAccountsSynced,saved_at:new Date().toISOString()};
  try{await new Promise((resolve,reject)=>{const tx=dbx.transaction("snapshots","readwrite");tx.objectStore("snapshots").put(snapshot);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("Cache save বাতিল হয়েছে"))})}
  finally{dbx.close()}
  wahedSyncCacheExists=true;
@@ -1071,7 +1071,7 @@ async function wahedWriteSyncCache(){
 async function wahedRestoreSyncCache(){
  if(wahedSyncCacheOwner===String(tenantOwnerId)&&wahedSyncCacheLoaded)return wahedSyncCacheExists;
  const snap=await wahedReadSyncCache();
- wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=true;wahedSyncCacheExists=!!snap;wahedSyncCursor=Number(snap?.cursor||0);
+ wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCacheLoaded=true;wahedSyncCacheExists=!!snap;wahedSyncCursor=Number(snap?.cursor||0);wahedProductsSynced=snap?snap.productsSynced!==false:false;wahedAccountsSynced=snap?snap.accountsSynced!==false:false;
  if(!snap)return false;
  if(Array.isArray(snap.products))products=snap.products;if(Array.isArray(snap.batches))batches=snap.batches;if(Array.isArray(snap.customers))customers=snap.customers;if(Array.isArray(snap.suppliers))suppliers=snap.suppliers;if(Array.isArray(snap.sales))sales=snap.sales;if(Array.isArray(snap.saleItems))saleItems=snap.saleItems;if(Array.isArray(snap.purchases))purchases=snap.purchases;if(Array.isArray(snap.expenses))expenses=snap.expenses;if(Array.isArray(snap.customerPayments))customerPayments=snap.customerPayments;if(Array.isArray(snap.supplierPayments))supplierPayments=snap.supplierPayments;if(Array.isArray(snap.supplierManualEntries))supplierManualEntries=snap.supplierManualEntries;if(Array.isArray(snap.stockAdjustments))stockAdjustments=snap.stockAdjustments;if(Array.isArray(snap.returns))returns=snap.returns;if(Array.isArray(snap.returnItems))returnItems=snap.returnItems;if(Array.isArray(snap.websiteOrders))websiteOrders=snap.websiteOrders;
  return true;
@@ -1129,32 +1129,29 @@ async function load(){
   if(!navigator.onLine){if(hasLocal){cloudStatus="Offline · saved data";$("net").textContent=cloudStatus;syncHeaderCloudStatus();render()}else msg("আপনি Offline আছেন—প্রথমবার Cloud Sync করতে Internet প্রয়োজন।",true);return}
   cloudStatus="Cloud syncing…";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
   let shouldRender=!hasLocal;
-  if(hasLocal){
-   const changed=await wahedApplyCloudChanges(wahedSyncCursor);
-   if(changed){await mergeLocalMedicines();await wahedWriteSyncCache();shouldRender=true;}
-   cloudStatus=changed?"Cloud updated ("+changed+" changes)":"Cloud up to date";
-  }else{
-   // First sync on this device: record a starting cursor, then download the complete snapshot once.
+  const names=["pharmacy_batches","pharmacy_customers","pharmacy_suppliers","pharmacy_sales","pharmacy_sale_items","pharmacy_purchases","pharmacy_expenses","pharmacy_customer_payments","pharmacy_supplier_payments","pharmacy_supplier_manual_entries","pharmacy_stock_adjustments","pharmacy_returns","pharmacy_return_items","wahed_web_orders"];
+  const order=["created_at","created_at","created_at","sold_at","id","purchased_at","expense_date","paid_at","paid_at","created_at","adjusted_at","returned_at","created_at","created_at"];
+  if(!wahedProductsSynced){
+   cloudStatus="প্রথম ধাপ: Product catalogue download হচ্ছে…";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
    const startingCursor=await wahedGetSyncCursor();
-   const names=["pharmacy_products","pharmacy_batches","pharmacy_customers","pharmacy_suppliers","pharmacy_sales","pharmacy_sale_items","pharmacy_purchases","pharmacy_expenses","pharmacy_customer_payments","pharmacy_supplier_payments","pharmacy_supplier_manual_entries","pharmacy_stock_adjustments","pharmacy_returns","pharmacy_return_items","wahed_web_orders"];
-   const order=["created_at","created_at","created_at","created_at","sold_at","id","purchased_at","expense_date","paid_at","paid_at","created_at","adjusted_at","returned_at","created_at","created_at"];
-   const [productResult,...otherRows]=await Promise.all([
-    db.rpc("wahed_get_all_products",{p_owner_id:tenantOwnerId}),
-    ...names.slice(1).map((n,i)=>fetchAllRows(n,order[i+1]))
-   ]);
+   const productResult=await db.rpc("wahed_get_all_products",{p_owner_id:tenantOwnerId});
    if(productResult.error)throw productResult.error;
-   const productRows=Array.isArray(productResult.data)?productResult.data:[];
-   productRows.sort((a,b)=>{
-    const rank=x=>x.is_active===true?0:x.is_active===false?1:2;
-    return rank(a)-rank(b)||(Date.parse(b.created_at||0)-Date.parse(a.created_at||0))||String(a.id).localeCompare(String(b.id));
-   });
-   [products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders]=[productRows,...otherRows];
-   wahedSyncCursor=startingCursor;
-   await wahedApplyCloudChanges(startingCursor);
-   await mergeLocalMedicines();
+   products=Array.isArray(productResult.data)?productResult.data:[];
+   products.sort((a,b)=>{const rank=x=>x.is_active===true?0:x.is_active===false?1:2;return rank(a)-rank(b)||(Date.parse(b.created_at||0)-Date.parse(a.created_at||0))||String(a.id).localeCompare(String(b.id))});
+   wahedSyncCursor=startingCursor;wahedProductsSynced=true;wahedAccountsSynced=false;
    await wahedWriteSyncCache();
-   cloudStatus="Initial Cloud sync complete";
+   shouldRender=true;
   }
+  if(!wahedAccountsSynced){
+   cloudStatus="দ্বিতীয় ধাপ: Stock ও হিসাব download হচ্ছে…";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
+   const otherRows=await Promise.all(names.map((n,i)=>fetchAllRows(n,order[i])));
+   [batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders]=otherRows;
+   wahedAccountsSynced=true;
+   shouldRender=true;
+  }
+  const changed=await wahedApplyCloudChanges(wahedSyncCursor);
+  if(changed||shouldRender){await mergeLocalMedicines();await wahedWriteSyncCache();}
+  cloudStatus=changed?"Cloud updated ("+changed+" changes)":(shouldRender?"Initial Cloud sync complete":"Cloud up to date");
   try{localStorage.removeItem("wahed_cache")}catch(cacheError){console.warn("Old cache cleanup skipped",cacheError)}
   cloudStatus=cloudStatus+" ✓";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
   if(shouldRender)render();
