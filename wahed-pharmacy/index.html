@@ -1640,8 +1640,8 @@ const WAHEd_LOCAL_DB="wahed-local-medicines-v1";
 function openLocalMedicineDB(){
  return new Promise((resolve,reject)=>{
   if(!("indexedDB" in window))return reject(Error("এই Browser-এ Offline Database সমর্থিত নয়।"));
-  const request=indexedDB.open(WAHEd_LOCAL_DB,2);
-  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("products"))db.createObjectStore("products",{keyPath:"id"});if(!db.objectStoreNames.contains("meta"))db.createObjectStore("meta",{keyPath:"key"})};
+  const request=indexedDB.open(WAHEd_LOCAL_DB,3);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("products"))db.createObjectStore("products",{keyPath:"id"});if(!db.objectStoreNames.contains("waiting"))db.createObjectStore("waiting",{keyPath:"id"});if(!db.objectStoreNames.contains("meta"))db.createObjectStore("meta",{keyPath:"key"})};
   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||Error("Offline Database খোলা যায়নি"));
  });
 }
