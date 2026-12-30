@@ -1655,6 +1655,31 @@ async function getLocalMedicines(){
  try{return await new Promise((resolve,reject)=>{const tx=dbx.transaction("products","readonly"),req=tx.objectStore("products").getAll();req.onsuccess=()=>resolve(Array.isArray(req.result)?req.result:[]);req.onerror=()=>reject(req.error||Error("Offline Medicine পড়া যায়নি"))})}
  finally{dbx.close()}
 }
+async function seedWaitingCatalogue(){
+ const dbx=await openLocalMedicineDB();
+ try{
+  const marker=await new Promise((resolve,reject)=>{const tx=dbx.transaction("meta","readonly"),r=tx.objectStore("meta").get("bd-waiting-list-v1");r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)});
+  if(marker&&Number(marker.count)>=9700)return Number(marker.count);
+  const files=["./waiting-list-1.json","./waiting-list-2.json","./waiting-list-3.json","./waiting-list-4.json"];
+  const responses=await Promise.all(files.map(u=>fetch(u,{cache:"no-store"})));
+  if(responses.some(r=>!r.ok))throw Error("Waiting List download failed");
+  const chunks=await Promise.all(responses.map(r=>r.json()));const rows=chunks.flat().filter(x=>x&&x.id&&x.name);
+  if(rows.length<9700)throw Error("Waiting List incomplete: "+rows.length);
+  for(let start=0;start<rows.length;start+=400){const part=rows.slice(start,start+400);await new Promise((resolve,reject)=>{const tx=dbx.transaction("waiting","readwrite"),store=tx.objectStore("waiting");part.forEach(row=>store.put(row));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Waiting List save failed"));tx.onabort=()=>reject(tx.error||Error("Waiting List save aborted"))})}
+  await new Promise((resolve,reject)=>{const tx=dbx.transaction("meta","readwrite");tx.objectStore("meta").put({key:"bd-waiting-list-v1",count:rows.length,seeded_at:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});return rows.length;
+ }finally{dbx.close()}
+}
+async function searchWaitingCatalogue(query,limit=30){
+ const q=String(query||"").trim().toLowerCase(),dbx=await openLocalMedicineDB();
+ try{return await new Promise((resolve,reject)=>{const tx=dbx.transaction("waiting","readonly"),req=tx.objectStore("waiting").openCursor(),found=[];req.onsuccess=()=>{const cur=req.result;if(!cur||found.length>=limit){resolve(found);return}const p=cur.value,hay=[p.name,p.generic_name,p.company,p.manufacturer,p.strength,p.dosage_form].join(" ").toLowerCase();if(!q||hay.includes(q))found.push(p);cur.continue()};req.onerror=()=>reject(req.error)})}finally{dbx.close()}
+}
+async function findWaitingByBarcode(code){
+ const key=String(code||"").replace(/[^a-z0-9]/gi,"").toUpperCase();if(!key)return null;const dbx=await openLocalMedicineDB();
+ try{return await new Promise((resolve,reject)=>{const tx=dbx.transaction("waiting","readonly"),req=tx.objectStore("waiting").openCursor();let found=null;req.onsuccess=()=>{const cur=req.result;if(!cur||found){resolve(found);return}const p=cur.value,vals=[p.barcode,p.pack_barcode,p.unit_barcode].map(v=>String(v||"").replace(/[^a-z0-9]/gi,"").toUpperCase());if(vals.includes(key)){found=p;resolve(found);return}cur.continue()};req.onerror=()=>reject(req.error)})}finally{dbx.close()}
+}
+let waitingSearchItems=[];
+async function searchWaitingListUI(){const input=$("waitingMedicineSearch"),out=$("waitingMedicineResults"),status=$("waitingListStatus");if(!input||!out)return;const q=input.value.trim();if(!q){out.innerHTML="";return}try{const rows=await searchWaitingCatalogue(q,30);waitingSearchItems=rows;out.innerHTML=rows.length?rows.map((p,i)=>'<button type="button" class="secondary" style="display:block;width:100%;text-align:left;margin:5px 0;white-space:normal" onclick="selectWaitingMedicine('+i+' )"><b>'+esc(p.name)+'</b><br><small>'+esc(p.generic_name||"")+' · '+esc(p.company||"")+' · '+esc(p.strength||"")+' '+esc(p.dosage_form||"")+'</small></button>').join(""):'<p class="muted">No medicine found in Waiting List.</p>';if(status)status.textContent=rows.length+" matching medicines"}catch(e){if(status)status.textContent=e.message||"Waiting List search failed"}}
+function selectWaitingMedicine(i){const p=waitingSearchItems[i];if(!p)return;const set=(id,val)=>{const el=$(id);if(el)el.value=val==null?"":String(val)};set("pn",p.name);set("pg",p.generic_name);set("pc",p.company||p.manufacturer);set("pct",p.category||"Medicine");set("pstrength",p.strength);set("pform",p.dosage_form);set("ppack",p.pack_size||1);const bar=$("pbar");if(bar&&!bar.value)bar.value=p.barcode||p.pack_barcode||p.unit_barcode||"";const sp=$("pstockpack");if(sp)sp.value=p.pack_size||1;const st=$("barcodeLookupStatus");if(st)st.textContent="Waiting List থেকে details বসানো হয়েছে। দাম ও Stock দিয়ে Add করুন।";saveProductDraft();const out=$("waitingMedicineResults");if(out)out.innerHTML=""}
 async function seedOfflineCatalogue(){
  let dbx=null;
  try{
