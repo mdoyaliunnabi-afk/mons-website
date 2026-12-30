@@ -1395,10 +1395,9 @@ let productListPage=0,productListFiltered=[];
 const PRODUCT_LIST_PAGE_SIZE=50;
 function renderProductList(){
  const box=$("plist");if(!box)return;
- const total=productListFiltered.length,pages=Math.max(1,Math.ceil(total/PRODUCT_LIST_PAGE_SIZE));
- productListPage=Math.min(productListPage,pages-1);
- const start=productListPage*PRODUCT_LIST_PAGE_SIZE;
- box.innerHTML='<div class="muted" style="padding:8px 2px">'+total.toLocaleString()+' medicines · Page '+(productListPage+1)+' of '+pages+'</div>'+productTable(productListFiltered.slice(start,start+PRODUCT_LIST_PAGE_SIZE),start)+'<div class="actions" style="justify-content:space-between;align-items:center;padding:12px 0"><button type="button" class="secondary" '+(productListPage===0?'disabled':'')+' onclick="changeProductListPage(-1)">← Previous</button><span class="muted">'+(total?start+1:0)+'–'+Math.min(start+PRODUCT_LIST_PAGE_SIZE,total)+' of '+total.toLocaleString()+'</span><button type="button" class="secondary" '+(productListPage>=pages-1?'disabled':'')+' onclick="changeProductListPage(1)">Next →</button></div>';
+  const total=productListFiltered.length;
+  productListPage=0;
+  box.innerHTML='<div class="muted" style="padding:8px 2px">'+total.toLocaleString()+' medicines</div>'+productTable(productListFiltered,0);
 }
 function changeProductListPage(delta){productListPage=Math.max(0,productListPage+delta);renderProductList();window.scrollTo({top:0,behavior:"smooth"})}
 function productPage(v){
