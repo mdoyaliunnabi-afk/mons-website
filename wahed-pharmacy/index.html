@@ -1412,13 +1412,9 @@ function addProductPage(v){
 </style>
 <div class="wahed-products-heading"><h2>Add Product</h2><button type="button" class="secondary" onclick="go('Products')">← Products</button></div>
 <div class="panel wahed-compact-product">
- <h3>Medicine Waiting List</h3>
- <p class="muted">Search the offline catalogue. Selecting a medicine fills the form only; it is added to Products only after you press Save.</p>
- <input id="waitingMedicineSearch" placeholder="Search medicine, generic or company" oninput="searchWaitingListUI()">
- <div id="waitingListStatus" class="muted">Preparing Waiting List…</div><div id="waitingMedicineResults"></div>
  <h3>Product Information</h3>
- <div class="wahed-product-grid">${formField("pn","Product Name")}${barcodeField("pbar","Barcode")}${formField("pg","Generic Name")}${formField("pc","Company")}${formField("pstrength","Strength")}${formField("pform","Dosage Form")}${categorySelectField("pct","Category")}</div>
- <div class="wahed-product-actions"><button type="button" class="save-product-btn" onclick="saveProduct()">Add to Products</button></div>
+ <div class="wahed-product-grid">${formField("pn","Product Name")}${barcodeField("pbar","Barcode")}${formField("pg","Generic Name")}${formField("pc","Company")}${categorySelectField("pct","Category")}</div>
+ <div class="wahed-product-actions"><button type="button" class="save-product-btn" onclick="saveProduct()">Save Product Information</button></div>
  <details class="wahed-product-more">
   <summary>More Details · Pack Size, Picture & Initial Stock</summary>
   <div style="padding-top:12px">
@@ -1438,9 +1434,9 @@ function addProductPage(v){
  <p id="barcodeLookupStatus" class="muted" aria-live="polite"></p><p id="notice"></p>
 </div>`;
  const packInput=$("ppack"),stockPack=$("pstockpack");if(packInput&&stockPack){stockPack.value=packInput.value;packInput.addEventListener("input",()=>stockPack.value=packInput.value)}
- restoreProductDraft();if(stockPack&&packInput)stockPack.value=packInput.value;seedWaitingCatalogue().then(n=>{const st=$("waitingListStatus");if(st)st.textContent=n.toLocaleString()+" medicines ready in offline Waiting List."}).catch(e=>{const st=$("waitingListStatus");if(st)st.textContent="Connect to Internet once to download Waiting List: "+(e.message||"")});const barcodeInput=$("pbar");if(barcodeInput&&!barcodeInput.dataset.localLookupBound){barcodeInput.dataset.localLookupBound="1";barcodeInput.addEventListener("change",()=>lookupBarcode(barcodeInput.value));barcodeInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupBarcode(barcodeInput.value)}})}
+ restoreProductDraft();if(stockPack&&packInput)stockPack.value=packInput.value;const barcodeInput=$("pbar");if(barcodeInput&&!barcodeInput.dataset.localLookupBound){barcodeInput.dataset.localLookupBound="1";barcodeInput.addEventListener("change",()=>lookupBarcode(barcodeInput.value));barcodeInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupBarcode(barcodeInput.value)}})}
 }
-function saveProductDraft(){try{const ids=["pn","pg","pc","pstrength","pform","pbar","ppricebuy","ppricesell","ppack","pstockbox","pstockunit","pexpiry","pct","pbatch","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
+function saveProductDraft(){try{const ids=["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pstockunit","pexpiry","pct","pbatch","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
 function updateInitialStockUnitLabel(){const unit=$("pstockunit")?.value||"boxes",label=$("pstockqtylabel");if(label)label.textContent=unit==="pieces"?"Quantity (Piece)":"Quantity (Box)"}
  function restoreProductDraft(){try{const raw=sessionStorage.getItem("wahedProductDraft");if(!raw)return;const draft=JSON.parse(raw);Object.keys(draft).forEach(id=>{const el=$(id);if(el&&draft[id]!=null)el.value=draft[id]});updateInitialStockUnitLabel();if(draft.pimageurl){const status=$("barcodeLookupStatus");if(status)status.textContent="আগের Product তথ্য ফিরিয়ে আনা হয়েছে।";} }catch(e){}}
 if(!window.wahedProductDraftBound){window.wahedProductDraftBound=true;document.addEventListener("input",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pstockunit","pexpiry","pct"].includes(e.target.id))saveProductDraft()});document.addEventListener("change",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pstockunit","pexpiry","pct"].includes(e.target.id))saveProductDraft()});}
@@ -1507,12 +1503,70 @@ function reuseExistingMedicineImage(){
  return true;
 }
 async function lookupBarcode(value,targetId="pbar"){
- const code=String(value||"").replace(/[\s-]/g,"").trim(),status=$("barcodeLookupStatus");if(!code)return;if(status)status.textContent="Searching saved products and Waiting List…";
+ const code=String(value||"").replace(/[\\s-]/g,"").trim(),status=$("barcodeLookupStatus");
+ if(!code)return;
+ if(status)status.textContent="আপনার সংরক্ষিত ওষুধের তথ্য খোঁজা হচ্ছে…";
  const set=(id,val)=>{const el=$(id);if(el&&val!==undefined&&val!==null&&String(val)!=="")el.value=val};
+ const setImage=url=>{if(!url)return;const el=$("pimageurl"),preview=$("pimagepreview");if(el)el.value=url;if(preview){preview.src=url;preview.style.display="block"} };
  const normalized=code.replace(/[^a-z0-9]/gi,"").toUpperCase();
  const saved=(products||[]).find(p=>[p.barcode,p.pack_barcode,p.unit_barcode].some(v=>String(v||"").replace(/[^a-z0-9]/gi,"").toUpperCase()===normalized));
- if(saved){set("pn",saved.name);set("pg",saved.generic_name);set("pc",saved.company);set("pct",saved.category);set("pstrength",saved.strength);set("pform",saved.dosage_form);set("ppack",saved.pack_size||1);const sp=$("pstockpack");if(sp)sp.value=saved.pack_size||1;if(status)status.textContent="Already added Product found. Details filled.";saveProductDraft();return}
- try{await seedWaitingCatalogue();const p=await findWaitingByBarcode(code);if(p){set("pn",p.name);set("pg",p.generic_name);set("pc",p.company||p.manufacturer);set("pct",p.category||"Medicine");set("pstrength",p.strength);set("pform",p.dosage_form);set("ppack",p.pack_size||1);set("pbar",code);const sp=$("pstockpack");if(sp)sp.value=p.pack_size||1;if(status)status.textContent="Barcode matched in Waiting List. Details filled—check prices/stock and press Add.";saveProductDraft();return}set("pbar",code);if(status)status.textContent="Barcode not mapped in catalogue. Search Waiting List by medicine name, select the correct medicine, and the scanned barcode will be saved with it."}catch(e){if(status)status.textContent="Waiting List not ready: "+(e.message||"Connect to Internet once and retry.")}
+ if(saved){
+  set("pn",saved.name);set("pg",saved.generic_name);set("pc",saved.company);set("pct",saved.category);set("ppack",saved.pack_size||1);setImage(saved.image_url);
+  const stockPack=$("pstockpack");if(stockPack)stockPack.value=saved.pack_size||1;
+  const savedBatch=(batches||[]).filter(b=>String(b.product_id)===String(saved.id)).sort((a,b)=>String(b.created_at||b.updated_at||"").localeCompare(String(a.created_at||a.updated_at||"")))[0];
+  if(savedBatch){const pack=Number(saved.pack_size||1);set("ppricebuy",Number(savedBatch.cost_price||0)*pack);set("ppricesell",Number(savedBatch.sale_price||0)*pack)}
+  if(status)status.textContent="আগে Save করা ওষুধ পাওয়া গেছে। নাম, Generic, Company, Category, Pack Size, ছবি ও সংরক্ষিত দাম বসানো হয়েছে। নতুন Batch/Expiry/Stock আলাদাভাবে দিন।";
+  saveProductDraft();return;
+ }
+ if(status)status.textContent="নিজের তালিকায় নেই—অনলাইন Barcode তথ্য খোঁজা হচ্ছে…";
+ try{
+  // General UPC/EAN/GTIN catalogue. Free tier has a daily request limit.
+  try{
+   const res=await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc="+encodeURIComponent(code),{headers:{Accept:"application/json"}});
+   if(res.ok){
+    const data=await res.json(),item=data.items?.[0];
+    if(item){
+     setImage(item.images?.[0]||item.image||"");
+     set("pn",item.title);set("pc",item.brand||item.manufacturer||item.brand_name||item.company||item.manufacturer_name||item.brand_owner);set("pct",item.category);set("pg",item.description);
+     set("psku","WH-"+code);
+     if(status)status.textContent="Barcode থেকে নাম পাওয়া গেছে। ডাটাবেজে কোম্পানির নাম না থাকলে হাতে লিখুন; ছবি Camera দিয়ে তুলুন।";
+     return;
+    }
+   }
+  }catch(e){}
+  for(const host of ["world.openproductsfacts.org","world.openfoodfacts.org","world.openbeautyfacts.org"]){
+   try{
+    const res=await fetch("https://"+host+"/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,categories,quantity,ingredients_text,ingredients_text_en,product_type,image_url,image_front_url");
+    if(!res.ok)continue;
+    const data=await res.json(),p=data.product;
+    if(data.status===1&&p?.product_name){
+     setImage(p.image_front_url||p.image_url||"");
+     set("pn",p.product_name);set("pc",String(p.brands||"").split(",")[0].trim());
+     set("pg",(p.ingredients_text_en||p.ingredients_text||"").slice(0,180));
+     const cats=String(p.categories||"").split(",").map(x=>x.trim()).filter(Boolean);
+     set("pct",cats.length?cats[cats.length-1].split(":").pop().trim():"");
+     set("psku","WH-"+code);
+     if(status)status.textContent="তথ্য পাওয়া গেছে ("+host+")। নাম/কোম্পানি মিলিয়ে নিন; Generic ও দাম না থাকলে হাতে পূরণ করুন।";
+     return;
+    }
+   }catch(e){}
+  }
+  // Supplementary US FDA medicine registry lookup.
+  try{
+   const res=await fetch("https://api.fda.gov/drug/ndc.json?search=packaging.package_ndc:"+encodeURIComponent(code)+"&limit=1");
+   if(res.ok){
+    const data=await res.json(),d=data.results?.[0];
+    if(d){
+     set("pn",d.brand_name||d.generic_name);set("pg",(d.active_ingredients||[]).map(x=>x.name).filter(Boolean).join(", "));
+     set("pc",d.labeler_name);set("pct",d.dosage_form);set("pu",d.dosage_form);set("psku","WH-"+code);
+     if(status)status.textContent="ওষুধের তথ্য FDA ডাটাবেজে পাওয়া গেছে। এটি US registry; বাংলাদেশি পণ্যের তথ্য নাও থাকতে পারে।";
+     return;
+    }
+   }
+  }catch(e){}
+  set("psku","WH-"+code);
+  if(status)status.textContent="এই Barcode-এর তথ্য ডাটাবেজে পাওয়া যায়নি। Barcode ও SKU রাখা হয়েছে—নাম ও কোম্পানি হাতে লিখুন, ছবি Camera দিয়ে তুলুন।";
+ }catch(e){if(status)status.textContent="তথ্য খোঁজা যায়নি। Internet সংযোগ পরীক্ষা করে আবার Scan করুন।"}
 }
 let selectedProductId=null;
 function openProductDetails(id){selectedProductId=String(id);go("Product Details")}
@@ -1586,8 +1640,8 @@ const WAHEd_LOCAL_DB="wahed-local-medicines-v1";
 function openLocalMedicineDB(){
  return new Promise((resolve,reject)=>{
   if(!("indexedDB" in window))return reject(Error("এই Browser-এ Offline Database সমর্থিত নয়।"));
-  const request=indexedDB.open(WAHEd_LOCAL_DB,3);
-  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("products"))db.createObjectStore("products",{keyPath:"id"});if(!db.objectStoreNames.contains("waiting"))db.createObjectStore("waiting",{keyPath:"id"});if(!db.objectStoreNames.contains("meta"))db.createObjectStore("meta",{keyPath:"key"})};
+  const request=indexedDB.open(WAHEd_LOCAL_DB,2);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("products"))db.createObjectStore("products",{keyPath:"id"});if(!db.objectStoreNames.contains("meta"))db.createObjectStore("meta",{keyPath:"key"})};
   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||Error("Offline Database খোলা যায়নি"));
  });
 }
@@ -1601,31 +1655,6 @@ async function getLocalMedicines(){
  try{return await new Promise((resolve,reject)=>{const tx=dbx.transaction("products","readonly"),req=tx.objectStore("products").getAll();req.onsuccess=()=>resolve(Array.isArray(req.result)?req.result:[]);req.onerror=()=>reject(req.error||Error("Offline Medicine পড়া যায়নি"))})}
  finally{dbx.close()}
 }
-async function seedWaitingCatalogue(){
- const dbx=await openLocalMedicineDB();
- try{
-  const marker=await new Promise((resolve,reject)=>{const tx=dbx.transaction("meta","readonly"),r=tx.objectStore("meta").get("bd-waiting-list-v1");r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)});
-  if(marker&&Number(marker.count)>=9700)return Number(marker.count);
-  const files=["./waiting-list-1.json","./waiting-list-2.json","./waiting-list-3.json","./waiting-list-4.json"];
-  const responses=await Promise.all(files.map(u=>fetch(u,{cache:"no-store"})));
-  if(responses.some(r=>!r.ok))throw Error("Waiting List download failed");
-  const chunks=await Promise.all(responses.map(r=>r.json()));const rows=chunks.flat().filter(x=>x&&x.id&&x.name);
-  if(rows.length<9700)throw Error("Waiting List incomplete: "+rows.length);
-  for(let start=0;start<rows.length;start+=400){const part=rows.slice(start,start+400);await new Promise((resolve,reject)=>{const tx=dbx.transaction("waiting","readwrite"),store=tx.objectStore("waiting");part.forEach(row=>store.put(row));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Waiting List save failed"));tx.onabort=()=>reject(tx.error||Error("Waiting List save aborted"))})}
-  await new Promise((resolve,reject)=>{const tx=dbx.transaction("meta","readwrite");tx.objectStore("meta").put({key:"bd-waiting-list-v1",count:rows.length,seeded_at:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});return rows.length;
- }finally{dbx.close()}
-}
-async function searchWaitingCatalogue(query,limit=30){
- const q=String(query||"").trim().toLowerCase(),dbx=await openLocalMedicineDB();
- try{return await new Promise((resolve,reject)=>{const tx=dbx.transaction("waiting","readonly"),req=tx.objectStore("waiting").openCursor(),found=[];req.onsuccess=()=>{const cur=req.result;if(!cur||found.length>=limit){resolve(found);return}const p=cur.value,hay=[p.name,p.generic_name,p.company,p.manufacturer,p.strength,p.dosage_form].join(" ").toLowerCase();if(!q||hay.includes(q))found.push(p);cur.continue()};req.onerror=()=>reject(req.error)})}finally{dbx.close()}
-}
-async function findWaitingByBarcode(code){
- const key=String(code||"").replace(/[^a-z0-9]/gi,"").toUpperCase();if(!key)return null;const dbx=await openLocalMedicineDB();
- try{return await new Promise((resolve,reject)=>{const tx=dbx.transaction("waiting","readonly"),req=tx.objectStore("waiting").openCursor();let found=null;req.onsuccess=()=>{const cur=req.result;if(!cur||found){resolve(found);return}const p=cur.value,vals=[p.barcode,p.pack_barcode,p.unit_barcode].map(v=>String(v||"").replace(/[^a-z0-9]/gi,"").toUpperCase());if(vals.includes(key)){found=p;resolve(found);return}cur.continue()};req.onerror=()=>reject(req.error)})}finally{dbx.close()}
-}
-let waitingSearchItems=[];
-async function searchWaitingListUI(){const input=$("waitingMedicineSearch"),out=$("waitingMedicineResults"),status=$("waitingListStatus");if(!input||!out)return;const q=input.value.trim();if(!q){out.innerHTML="";return}try{const rows=await searchWaitingCatalogue(q,30);waitingSearchItems=rows;out.innerHTML=rows.length?rows.map((p,i)=>'<button type="button" class="secondary" style="display:block;width:100%;text-align:left;margin:5px 0;white-space:normal" onclick="selectWaitingMedicine('+i+' )"><b>'+esc(p.name)+'</b><br><small>'+esc(p.generic_name||"")+' · '+esc(p.company||"")+' · '+esc(p.strength||"")+' '+esc(p.dosage_form||"")+'</small></button>').join(""):'<p class="muted">No medicine found in Waiting List.</p>';if(status)status.textContent=rows.length+" matching medicines"}catch(e){if(status)status.textContent=e.message||"Waiting List search failed"}}
-function selectWaitingMedicine(i){const p=waitingSearchItems[i];if(!p)return;const set=(id,val)=>{const el=$(id);if(el)el.value=val==null?"":String(val)};set("pn",p.name);set("pg",p.generic_name);set("pc",p.company||p.manufacturer);set("pct",p.category||"Medicine");set("pstrength",p.strength);set("pform",p.dosage_form);set("ppack",p.pack_size||1);const bar=$("pbar");if(bar&&!bar.value)bar.value=p.barcode||p.pack_barcode||p.unit_barcode||"";const sp=$("pstockpack");if(sp)sp.value=p.pack_size||1;const st=$("barcodeLookupStatus");if(st)st.textContent="Waiting List থেকে details বসানো হয়েছে। দাম ও Stock দিয়ে Add করুন।";saveProductDraft();const out=$("waitingMedicineResults");if(out)out.innerHTML=""}
 async function seedOfflineCatalogue(){
  let dbx=null;
  try{
@@ -1662,15 +1691,11 @@ async function saveProduct(){
   reuseExistingMedicineImage();
   const name=$("pn").value.trim(),pack=Number($("ppack").value||1),buyBox=Number($("ppricebuy").value||0),sellBox=Number($("ppricesell").value||0),buy=buyBox/pack,sell=sellBox/pack,stockAmount=Number($("pstockbox").value||0),stockUnit=$("pstockunit")?.value||"boxes";
   if(!name)throw Error("Product name লিখুন");
-  const normDup=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-  const barcodeKey=normDup($("pbar").value);
-  const duplicate=(products||[]).find(p=>(barcodeKey&&[p.barcode,p.pack_barcode,p.unit_barcode].some(v=>normDup(v)===barcodeKey))||(normDup(p.name)===normDup(name)&&normDup(p.company)===normDup($("pc").value)&&normDup(p.strength)===normDup($("pstrength")?.value)));
-  if(duplicate)throw Error("This medicine is already in Products: "+duplicate.name+". Do not add it twice.");
   if(!Number.isInteger(pack)||pack<1)throw Error("এক বক্সে পিসের সংখ্যা ১ বা তার বেশি পূর্ণসংখ্যা দিন");
   if(!Number.isFinite(buyBox)||buyBox<0||!Number.isFinite(sellBox)||sellBox<0)throw Error("Buy Price / Box ও Sell Price / Box সঠিকভাবে লিখুন");
   if(!Number.isInteger(stockAmount)||stockAmount<0)throw Error(stockUnit==="pieces"?"Quantity (Piece) সঠিকভাবে লিখুন":"Quantity (Box) সঠিকভাবে লিখুন");
   if(!user||!["owner","seller"].includes(userRole))throw Error("আগে Owner account দিয়ে App খুলুন");
-  const product={name,generic_name:$("pg").value.trim()||null,company:$("pc").value.trim()||null,strength:$("pstrength")?.value.trim()||null,dosage_form:$("pform")?.value.trim()||null,barcode:$("pbar").value.trim()||null,category:$("pct").value.trim()||null,unit:"পিস",pack_size:pack,pack_unit:"বক্স",piece_unit:"পিস",pack_barcode:$("pbar").value.trim()||null,unit_barcode:null,image_url:$("pimageurl")?.value||null};
+  const product={name,generic_name:$("pg").value.trim()||null,company:$("pc").value.trim()||null,barcode:$("pbar").value.trim()||null,category:$("pct").value.trim()||null,unit:"পিস",pack_size:pack,pack_unit:"বক্স",piece_unit:"পিস",pack_barcode:$("pbar").value.trim()||null,unit_barcode:null,image_url:$("pimageurl")?.value||null};
   if(!navigator.onLine){
    if(stockAmount>0)throw Error("Offline-এ এখন শুধু Medicine Information যোগ হবে। Initial Stock পরে Internet থাকলে যোগ করুন।");
    const localProduct={...product,id:"local-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),owner_id:tenantOwnerId,is_active:true,local_only:true,created_at:new Date().toISOString(),offline_buy_price:buy,offline_sell_price:sell};
