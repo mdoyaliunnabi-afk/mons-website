@@ -2044,6 +2044,50 @@ html body:not(.theme-light) #saleDiscountModal .wahed-discount-types button.acti
 html body:not(.theme-light) #saleDiscountModal .wahed-discount-types button:not(.active)::after{color:#c3ccd8!important}
 </style>
 
+<script id="wahed-navigation-click-recovery-v1">
+/* Navigation click fallback: route taps reliably even if individual button handlers were lost. */
+(function(){
+ if(window.__wahedNavigationRecoveryInstalled)return;
+ window.__wahedNavigationRecoveryInstalled=true;
+ window.addEventListener("click",function(event){
+  var target=event.target;
+  if(!target||!target.closest)return;
+  var tab=target.closest("#nav button[data-tab]");
+  var bottom=target.closest("#bottomTools button[data-bottom]");
+  var menuItem=target.closest("#appMenu [data-menu]");
+  var menuToggle=target.closest("#menuToggle");
+  var backdrop=target.closest("#menuBackdrop");
+  if(tab||bottom){
+   var name=(tab||bottom).getAttribute(tab?"data-tab":"data-bottom");
+   if(name&&typeof window.go==="function"){
+    event.preventDefault();event.stopImmediatePropagation();
+    if(typeof window.closeWahedMenu==="function")window.closeWahedMenu();
+    window.go(name);
+   }
+   return;
+  }
+  if(menuToggle){
+   event.preventDefault();event.stopImmediatePropagation();
+   if(typeof window.toggleSettingsMenu==="function")window.toggleSettingsMenu();
+   return;
+  }
+  if(menuItem){
+   event.preventDefault();event.stopImmediatePropagation();
+   var item=menuItem.getAttribute("data-menu");
+   if(typeof window.closeWahedMenu==="function")window.closeWahedMenu();
+   if(item==="Logout"&&typeof window.logoutApp==="function")window.logoutApp();
+   else if(item==="Account"&&typeof window.openAccountProfile==="function")window.openAccountProfile();
+   else if(item==="Edit Account"&&typeof window.go==="function")window.go("Edit Account");
+   else if(typeof window.go==="function")window.go(item);
+   return;
+  }
+  if(backdrop){
+   event.preventDefault();event.stopImmediatePropagation();
+   if(typeof window.closeWahedMenu==="function")window.closeWahedMenu();
+  }
+ },true);
+})();
+</script>
 </body></html>`;
   w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500);
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
