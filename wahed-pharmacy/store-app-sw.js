@@ -1,20 +1,18 @@
-const CACHE = "wahed-store-app-v3";
+const CACHE = "wahed-store-app-v4";
 const SHELL = [
   "./store.html",
-  "./customer-store.webmanifest",
-  "./customer-icon-192.png",
-  "./customer-icon-512.png"
+  "./customer-store.webmanifest"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await Promise.all(SHELL.map(async path => {
+    for (const path of SHELL) {
       try {
         const response = await fetch(path, { cache: "reload" });
         if (response.ok) await cache.put(path, response);
       } catch (_) {}
-    }));
+    }
     await self.skipWaiting();
   })());
 });
@@ -53,7 +51,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (url.pathname.endsWith("/customer-store.webmanifest") || url.pathname.endsWith("/customer-icon-192.png") || url.pathname.endsWith("/customer-icon-512.png")) {
+  if (url.pathname.endsWith("/customer-store.webmanifest")) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
