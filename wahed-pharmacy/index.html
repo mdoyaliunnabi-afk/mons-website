@@ -2925,7 +2925,7 @@ async function start(){
   $("app").classList.remove("hidden");
   document.body.classList.remove("wahed-restoring");
   if(boot)boot.classList.add("hidden");
-  requestAnimationFrame(()=>{
+  setTimeout(()=>{
    try{
     cacheLoad();loadSaleCartDraft();loadPurchaseDraft();initAppHistory();render();
     if(window.__wahedFinishDashboardRestore)window.__wahedFinishDashboardRestore();
