@@ -1084,7 +1084,7 @@ async function loadMonthlyReportArchive(){
   box.innerHTML=items.join("");
  }catch(e){box.textContent="মাসিক PDF লোড হয়নি: "+(e.message||"Unknown error")}
 }
-function cacheLoad(){try{const x=JSON.parse(localStorage.getItem("wahed_cache")||"{}");if(x.owner_id&&user&&x.owner_id!==user.id){localStorage.removeItem("wahed_cache");return}products=x.products||[];batches=x.batches||[];customers=x.customers||[];suppliers=x.suppliers||[];sales=x.sales||[];saleItems=x.saleItems||[];purchases=x.purchases||[];expenses=x.expenses||[];customerPayments=x.customerPayments||[];supplierPayments=x.supplierPayments||[];supplierManualEntries=x.supplierManualEntries||[];stockAdjustments=x.stockAdjustments||[];returns=x.returns||[];returnItems=x.returnItems||[]}catch{localStorage.removeItem("wahed_cache")}}
+function cacheLoad(){try{const x=JSON.parse(localStorage.getItem("wahed_cache")||"{}");if(x.owner_id&&user&&x.owner_id!==user.id){localStorage.removeItem("wahed_cache");return}products=[];if(Array.isArray(x.products)&&x.products.length){x.products=[];try{localStorage.setItem("wahed_cache",JSON.stringify(x))}catch(cacheError){localStorage.removeItem("wahed_cache")}}clearLocalMedicineStore().catch(e=>console.warn("Offline Product cleanup skipped",e));batches=x.batches||[];customers=x.customers||[];suppliers=x.suppliers||[];sales=x.sales||[];saleItems=x.saleItems||[];purchases=x.purchases||[];expenses=x.expenses||[];customerPayments=x.customerPayments||[];supplierPayments=x.supplierPayments||[];supplierManualEntries=x.supplierManualEntries||[];stockAdjustments=x.stockAdjustments||[];returns=x.returns||[];returnItems=x.returnItems||[]}catch{localStorage.removeItem("wahed_cache")}}
 async function logoutApp(){if(!confirm("আপনি কি Wahed Pharmacy থেকে Log out করতে চান?"))return;try{const {error}=await db.auth.signOut();if(error)throw error;localStorage.removeItem("wahed_cache");sessionStorage.clear();location.reload()}catch(e){msg("Logout হয়নি: "+(e.message||"সমস্যা হয়েছে"),true)}}
 function purchaseDraftKey(){return "wahed_purchase_cart_"+String(user?.id||"guest")}
 function savePurchaseDraft(){try{if(user?.id)localStorage.setItem(purchaseDraftKey(),JSON.stringify(purchaseCart))}catch(e){console.warn("Purchase cart draft could not be saved",e)}}
@@ -1655,51 +1655,15 @@ function openLocalMedicineDB(){
   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||Error("Offline Database খোলা যায়নি"));
  });
 }
-async function saveLocalMedicine(product){
+async function clearLocalMedicineStore(){
  const dbx=await openLocalMedicineDB();
- try{await new Promise((resolve,reject)=>{const tx=dbx.transaction("products","readwrite");tx.objectStore("products").put(product);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline Save হয়নি"));tx.onabort=()=>reject(tx.error||Error("Offline Save বাতিল হয়েছে"))})}
+ try{await new Promise((resolve,reject)=>{const tx=dbx.transaction(["products","meta"],"readwrite");tx.objectStore("products").clear();tx.objectStore("meta").clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline Product data clear হয়নি"));tx.onabort=()=>reject(tx.error||Error("Offline Product data clear বাতিল হয়েছে"))})}
  finally{dbx.close()}
-}
-async function getLocalMedicines(){
- const dbx=await openLocalMedicineDB();
- try{return await new Promise((resolve,reject)=>{const tx=dbx.transaction("products","readonly"),req=tx.objectStore("products").getAll();req.onsuccess=()=>resolve(Array.isArray(req.result)?req.result:[]);req.onerror=()=>reject(req.error||Error("Offline Medicine পড়া যায়নি"))})}
- finally{dbx.close()}
-}
-async function seedOfflineCatalogue(){
- let dbx=null;
- try{
-  dbx=await openLocalMedicineDB();
-  // Seed the bundled catalogue only once; repeating 110 IndexedDB writes on every launch slows startup.
-  const marker=await new Promise((resolve,reject)=>{
-   const tx=dbx.transaction("meta","readonly"),req=tx.objectStore("meta").get("bd-allopathic-catalogue-v2");
-   req.onsuccess=()=>resolve(req.result||null);
-   req.onerror=()=>reject(req.error||Error("Offline catalogue status check failed"));
-  });
-  if(marker&&Number(marker.count)===110)return;
-  const response=await fetch("./offline-catalogue.json",{cache:"force-cache"});
-  if(!response.ok)throw Error("Offline catalogue file unavailable");
-  const rows=await response.json();
-  if(!Array.isArray(rows)||rows.length!==110)throw Error("Expected 110 offline medicines; received "+(Array.isArray(rows)?rows.length:"invalid data"));
-  const keep=new Set(rows.map(row=>String(row.id)));
-  await new Promise((resolve,reject)=>{
-   const tx=dbx.transaction("products","readwrite"),store=tx.objectStore("products"),req=store.getAll();
-   req.onsuccess=()=>{
-    for(const old of req.result||[])if(old&&old.offline_catalogue&&!keep.has(String(old.id)))store.delete(old.id);
-    for(const row of rows)if(row&&row.id&&row.name)store.put({...row,offline_catalogue:true,is_active:true});
-   };
-   req.onerror=()=>reject(req.error||Error("Offline catalogue cleanup failed"));
-   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline catalogue save failed"));tx.onabort=()=>reject(tx.error||Error("Offline catalogue save aborted"));
-  });
-  await new Promise((resolve,reject)=>{
-   const tx=dbx.transaction("meta","readwrite");
-   tx.objectStore("meta").put({key:"bd-allopathic-catalogue-v2",count:rows.length,seeded_at:new Date().toISOString()});
-   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error("Offline catalogue marker save failed"));
-  });
- }catch(e){console.warn("Offline medicine catalogue seed skipped",e)}
- finally{if(dbx)dbx.close()}
 }
 async function mergeLocalMedicines(){
- // Catalogue entries and offline-only records stay outside the shop Products list.
+ // Product and medicine catalogue data are cloud-only; remove legacy local copies.
+ try{await clearLocalMedicineStore()}
+ catch(e){console.warn("Legacy offline Product data cleanup skipped",e)}
 }
 async function saveProduct(){
  try{
@@ -1721,7 +1685,7 @@ async function saveProduct(){
 }
 function isShopProduct(p){const created=Date.parse(p?.created_at||"");return !p?.offline_catalogue&&!p?.local_only&&Number.isFinite(created)&&created>=Date.parse("2026-12-30T00:00:00Z");}
 function filterProducts(){const q=($("psearch")?.value||"").toLowerCase().trim();productListPage=0;productListFiltered=products.filter(p=>isShopProduct(p)&&p.is_active!==false&&[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode].join(" ").toLowerCase().includes(q));renderProductList()}
-async function setProductActive(id,active){if(userRole!=="owner"){msg("শুধু Owner পণ্য Delete বা Restore করতে পারবেন।",true);return}const pid=String(id),p=products.find(x=>String(x.id)===pid);if(!p){msg("পণ্যটি তালিকায় পাওয়া যায়নি—আগে Sync করুন।",true);return}if(p.local_only){if(!confirm(active?"এই Offline Medicine আবার Active করবেন?":"এই Offline Medicine Archive করবেন?"))return;p.is_active=active;await saveLocalMedicine(p);render();msg(active?"Offline Medicine restored":"Offline Medicine archived");return;}if(!navigator.onLine){msg("Product Delete করতে Internet connection প্রয়োজন।",true);return}if(!confirm(active?"এই পণ্যটি আবার Active করবেন?":"এই পণ্যটি Delete/Archive করবেন? পুরোনো Purchase ও Sales হিসাব অক্ষত থাকবে।"))return;try{const {data,error}=await db.from("pharmacy_products").update({is_active:active}).eq("id",pid).eq("owner_id",tenantOwnerId).select("id,is_active").maybeSingle();if(error)throw error;if(!data)throw Error("Database কোনো Product update করেনি। Owner account/permission বা Product owner_id মিলছে না।");if(String(data.id)!==pid||data.is_active!==active)throw Error("Database update নিশ্চিত করতে পারেনি।");await load();const current=products.find(x=>String(x.id)===pid);if(!current||current.is_active!==active)throw Error("Update হয়েছে, কিন্তু নতুন তালিকা Sync হয়নি। Sync Now চাপুন।");msg(active?"Product restored successfully":"Product archived successfully")}catch(e){msg("Product Delete/Archive হয়নি: "+(e.message||"Unknown error"),true)}}
+async function setProductActive(id,active){if(userRole!=="owner"){msg("শুধু Owner পণ্য Delete বা Restore করতে পারবেন।",true);return}const pid=String(id),p=products.find(x=>String(x.id)===pid);if(!p){msg("পণ্যটি তালিকায় পাওয়া যায়নি—আগে Sync করুন।",true);return}if(!navigator.onLine){msg("Product Delete করতে Internet connection প্রয়োজন।",true);return}if(!confirm(active?"এই পণ্যটি আবার Active করবেন?":"এই পণ্যটি Delete/Archive করবেন? পুরোনো Purchase ও Sales হিসাব অক্ষত থাকবে।"))return;try{const {data,error}=await db.from("pharmacy_products").update({is_active:active}).eq("id",pid).eq("owner_id",tenantOwnerId).select("id,is_active").maybeSingle();if(error)throw error;if(!data)throw Error("Database কোনো Product update করেনি। Owner account/permission বা Product owner_id মিলছে না।");if(String(data.id)!==pid||data.is_active!==active)throw Error("Database update নিশ্চিত করতে পারেনি।");await load();const current=products.find(x=>String(x.id)===pid);if(!current||current.is_active!==active)throw Error("Update হয়েছে, কিন্তু নতুন তালিকা Sync হয়নি। Sync Now চাপুন।");msg(active?"Product restored successfully":"Product archived successfully")}catch(e){msg("Product Delete/Archive হয়নি: "+(e.message||"Unknown error"),true)}}
 async function editProduct(id){if(!user||!["owner","seller"].includes(userRole)){msg("অনুমোদিত account প্রয়োজন।",true);return}selectedProductId=String(id);go("Edit Product")}
 function previewEditProductImage(input){const file=input?.files?.[0];if(!file)return;const allowed=["image/jpeg","image/png","image/webp"];if(!allowed.includes(file.type)){msg("JPG, PNG অথবা WebP ছবি নির্বাচন করুন।",true);input.value="";return}if(file.size>3*1024*1024){msg("ছবির আকার 3 MB-এর কম হতে হবে",true);input.value="";return}const preview=$("editProductImagePreview"),status=$("editProductImageStatus");if(preview){if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);preview.dataset.objectUrl=URL.createObjectURL(file);preview.src=preview.dataset.objectUrl;preview.style.display="block"}if(status)status.textContent="নতুন ছবি নির্বাচন করা হয়েছে। Save চাপলে Cloud-এ সংরক্ষণ হবে।"}
 async function saveProductEdits(){
