@@ -1038,6 +1038,69 @@ async function fetchAllRows(tableName,orderColumn){
  }
 }
 
+
+let wahedSyncCacheOwner="",wahedSyncCursor=0;
+const WAhedSyncArrays={
+ pharmacy_products:()=>products,pharmacy_batches:()=>batches,pharmacy_customers:()=>customers,
+ pharmacy_suppliers:()=>suppliers,pharmacy_sales:()=>sales,pharmacy_sale_items:()=>saleItems,
+ pharmacy_purchases:()=>purchases,pharmacy_expenses:()=>expenses,
+ pharmacy_customer_payments:()=>customerPayments,pharmacy_supplier_payments:()=>supplierPayments,
+ pharmacy_supplier_manual_entries:()=>supplierManualEntries,pharmacy_stock_adjustments:()=>stockAdjustments,
+ pharmacy_returns:()=>returns,pharmacy_return_items:()=>returnItems,wahed_web_orders:()=>websiteOrders
+};
+function wahedSyncDb(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB)return reject(new Error("এই Browser-এ IndexedDB নেই"));
+  const req=indexedDB.open("wahed-pos-sync-v1",1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("snapshots"))req.result.createObjectStore("snapshots",{keyPath:"owner_id"})};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("Local cache open হয়নি"));
+ });
+}
+async function wahedReadSyncCache(){
+ const dbx=await wahedSyncDb();
+ try{return await new Promise((resolve,reject)=>{const tx=dbx.transaction("snapshots","readonly"),r=tx.objectStore("snapshots").get(String(tenantOwnerId));r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
+ finally{dbx.close()}
+}
+async function wahedWriteSyncCache(){
+ const dbx=await wahedSyncDb();
+ const snapshot={owner_id:String(tenantOwnerId),cursor:wahedSyncCursor,products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders,saved_at:new Date().toISOString()};
+ try{await new Promise((resolve,reject)=>{const tx=dbx.transaction("snapshots","readwrite");tx.objectStore("snapshots").put(snapshot);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("Cache save বাতিল হয়েছে"))})}
+ finally{dbx.close()}
+}
+async function wahedRestoreSyncCache(){
+ if(wahedSyncCacheOwner===String(tenantOwnerId))return wahedSyncCursor>0;
+ const snap=await wahedReadSyncCache();
+ wahedSyncCacheOwner=String(tenantOwnerId);wahedSyncCursor=Number(snap?.cursor||0);
+ if(!snap)return false;
+ for(const k of ["products","batches","customers","suppliers","sales","saleItems","purchases","expenses","customerPayments","supplierPayments","supplierManualEntries","stockAdjustments","returns","returnItems","websiteOrders"])if(Array.isArray(snap[k]))window[k]=snap[k];
+ return wahedSyncCursor>0;
+}
+function wahedApplySyncChange(change){
+ const get=WAhedSyncArrays[change.table_name];if(!get)return;
+ const arr=get(),id=String(change.record_id||change.row_data?.id||"");
+ if(change.operation==="DELETE"){const i=arr.findIndex(x=>String(x.id)===id);if(i>=0)arr.splice(i,1);return}
+ if(!change.row_data)return;
+ const i=arr.findIndex(x=>String(x.id)===String(change.row_data.id));
+ if(i>=0)arr[i]=change.row_data;else arr.push(change.row_data);
+}
+async function wahedApplyCloudChanges(afterId){
+ let cursor=Number(afterId||0),offset=0,total=0;
+ while(true){
+  const {data,error}=await db.from("wahed_sync_changes").select("id,table_name,record_id,operation,row_data").eq("owner_id",tenantOwnerId).gt("id",cursor).order("id",{ascending:true}).range(offset,offset+499);
+  if(error)throw error;
+  const rows=data||[];
+  for(const change of rows){wahedApplySyncChange(change);cursor=Math.max(cursor,Number(change.id)||cursor)}
+  total+=rows.length;
+  if(rows.length<500)break;
+  offset+=500;
+ }
+ wahedSyncCursor=cursor;
+ return total;
+}
+async function wahedGetSyncCursor(){
+ const {data,error}=await db.from("wahed_sync_changes").select("id").eq("owner_id",tenantOwnerId).order("id",{ascending:false}).limit(1).maybeSingle();
+ if(error)throw error;return Number(data?.id||0);
+}
 function syncHeaderCloudStatus(){const el=document.getElementById("headerCloudStatus");if(!el)return;el.textContent=cloudStatus}
 function openCloudSyncPage(){go("Cloud Sync")}
 function cloudSyncPage(v){
@@ -1062,28 +1125,37 @@ async function load(){
  if(!navigator.onLine){msg("আপনি Offline আছেন—Cloud Sync-এর জন্য Internet প্রয়োজন।",true);return}
  try{
   cloudStatus="Cloud syncing…";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
-  const names=["pharmacy_products","pharmacy_batches","pharmacy_customers","pharmacy_suppliers","pharmacy_sales","pharmacy_sale_items","pharmacy_purchases","pharmacy_expenses","pharmacy_customer_payments","pharmacy_supplier_payments","pharmacy_supplier_manual_entries","pharmacy_stock_adjustments","pharmacy_returns","pharmacy_return_items","wahed_web_orders"];
-  const order=["created_at","created_at","created_at","created_at","sold_at","id","purchased_at","expense_date","paid_at","paid_at","created_at","adjusted_at","returned_at","created_at","created_at"];
-  // Fetch the full product set in one JSONB RPC. This avoids 20 round trips
-  // for the current ~9.8k rows while retaining every historical product record.
-  const [productResult,...otherRows]=await Promise.all([
-   db.rpc("wahed_get_all_products",{p_owner_id:tenantOwnerId}),
-   ...names.slice(1).map((n,i)=>fetchAllRows(n,order[i+1]))
-  ]);
-  if(productResult.error)throw productResult.error;
-  const productRows=Array.isArray(productResult.data)?productResult.data:[];
-  // Preserve the same ordering as the former paged RPC.
-  productRows.sort((a,b)=>{
-   const rank=x=>x.is_active===true?0:x.is_active===false?1:2;
-   return rank(a)-rank(b)||(Date.parse(b.created_at||0)-Date.parse(a.created_at||0))||String(a.id).localeCompare(String(b.id));
-  });
-  [products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders]=[
-   productRows,...otherRows
-  ];
-  await mergeLocalMedicines();
-  // Large medicine catalogues can exceed browser localStorage quota. Cloud data is authoritative; cache failure must never fail sync.
-  try{localStorage.removeItem("wahed_cache");}catch(cacheError){console.warn("Local cache cleanup skipped",cacheError)}
-  cloudStatus="Cloud synced";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
+  let hasLocal=false;
+  try{hasLocal=await wahedRestoreSyncCache();if(hasLocal)render()}catch(cacheError){console.warn("Local sync cache could not be restored",cacheError);wahedSyncCursor=0;wahedSyncCacheOwner=String(tenantOwnerId)}
+  if(wahedSyncCursor>0){
+   const changed=await wahedApplyCloudChanges(wahedSyncCursor);
+   if(changed)await mergeLocalMedicines();
+   await wahedWriteSyncCache();
+   cloudStatus=changed?"Cloud updated ("+changed+" changes)":"Cloud up to date";
+  }else{
+   // First sync on this device: record a starting cursor, then download the complete snapshot once.
+   const startingCursor=await wahedGetSyncCursor();
+   const names=["pharmacy_products","pharmacy_batches","pharmacy_customers","pharmacy_suppliers","pharmacy_sales","pharmacy_sale_items","pharmacy_purchases","pharmacy_expenses","pharmacy_customer_payments","pharmacy_supplier_payments","pharmacy_supplier_manual_entries","pharmacy_stock_adjustments","pharmacy_returns","pharmacy_return_items","wahed_web_orders"];
+   const order=["created_at","created_at","created_at","created_at","sold_at","id","purchased_at","expense_date","paid_at","paid_at","created_at","adjusted_at","returned_at","created_at","created_at"];
+   const [productResult,...otherRows]=await Promise.all([
+    db.rpc("wahed_get_all_products",{p_owner_id:tenantOwnerId}),
+    ...names.slice(1).map((n,i)=>fetchAllRows(n,order[i+1]))
+   ]);
+   if(productResult.error)throw productResult.error;
+   const productRows=Array.isArray(productResult.data)?productResult.data:[];
+   productRows.sort((a,b)=>{
+    const rank=x=>x.is_active===true?0:x.is_active===false?1:2;
+    return rank(a)-rank(b)||(Date.parse(b.created_at||0)-Date.parse(a.created_at||0))||String(a.id).localeCompare(String(b.id));
+   });
+   [products,batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders]=[productRows,...otherRows];
+   wahedSyncCursor=startingCursor;
+   await wahedApplyCloudChanges(startingCursor);
+   await mergeLocalMedicines();
+   await wahedWriteSyncCache();
+   cloudStatus="Initial Cloud sync complete";
+  }
+  try{localStorage.removeItem("wahed_cache")}catch(cacheError){console.warn("Old cache cleanup skipped",cacheError)}
+  cloudStatus=cloudStatus+" ✓";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
   render();
   ensureMonthlyReportArchive();
  }catch(err){
