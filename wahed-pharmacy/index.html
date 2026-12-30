@@ -1418,7 +1418,7 @@ function addProductPage(v){
  <div id="waitingListStatus" class="muted">Preparing Waiting List…</div><div id="waitingMedicineResults"></div>
  <h3>Product Information</h3>
  <div class="wahed-product-grid">${formField("pn","Product Name")}${barcodeField("pbar","Barcode")}${formField("pg","Generic Name")}${formField("pc","Company")}${formField("pstrength","Strength")}${formField("pform","Dosage Form")}${categorySelectField("pct","Category")}</div>
- <div class="wahed-product-actions"><button type="button" class="save-product-btn" onclick="saveProduct()">Save Product Information</button></div>
+ <div class="wahed-product-actions"><button type="button" class="save-product-btn" onclick="saveProduct()">Add to Products</button></div>
  <details class="wahed-product-more">
   <summary>More Details · Pack Size, Picture & Initial Stock</summary>
   <div style="padding-top:12px">
@@ -1662,11 +1662,15 @@ async function saveProduct(){
   reuseExistingMedicineImage();
   const name=$("pn").value.trim(),pack=Number($("ppack").value||1),buyBox=Number($("ppricebuy").value||0),sellBox=Number($("ppricesell").value||0),buy=buyBox/pack,sell=sellBox/pack,stockAmount=Number($("pstockbox").value||0),stockUnit=$("pstockunit")?.value||"boxes";
   if(!name)throw Error("Product name লিখুন");
+  const normDup=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const barcodeKey=normDup($("pbar").value);
+  const duplicate=(products||[]).find(p=>(barcodeKey&&[p.barcode,p.pack_barcode,p.unit_barcode].some(v=>normDup(v)===barcodeKey))||(normDup(p.name)===normDup(name)&&normDup(p.company)===normDup($("pc").value)&&normDup(p.strength)===normDup($("pstrength")?.value)));
+  if(duplicate)throw Error("This medicine is already in Products: "+duplicate.name+". Do not add it twice.");
   if(!Number.isInteger(pack)||pack<1)throw Error("এক বক্সে পিসের সংখ্যা ১ বা তার বেশি পূর্ণসংখ্যা দিন");
   if(!Number.isFinite(buyBox)||buyBox<0||!Number.isFinite(sellBox)||sellBox<0)throw Error("Buy Price / Box ও Sell Price / Box সঠিকভাবে লিখুন");
   if(!Number.isInteger(stockAmount)||stockAmount<0)throw Error(stockUnit==="pieces"?"Quantity (Piece) সঠিকভাবে লিখুন":"Quantity (Box) সঠিকভাবে লিখুন");
   if(!user||!["owner","seller"].includes(userRole))throw Error("আগে Owner account দিয়ে App খুলুন");
-  const product={name,generic_name:$("pg").value.trim()||null,company:$("pc").value.trim()||null,barcode:$("pbar").value.trim()||null,category:$("pct").value.trim()||null,unit:"পিস",pack_size:pack,pack_unit:"বক্স",piece_unit:"পিস",pack_barcode:$("pbar").value.trim()||null,unit_barcode:null,image_url:$("pimageurl")?.value||null};
+  const product={name,generic_name:$("pg").value.trim()||null,company:$("pc").value.trim()||null,strength:$("pstrength")?.value.trim()||null,dosage_form:$("pform")?.value.trim()||null,barcode:$("pbar").value.trim()||null,category:$("pct").value.trim()||null,unit:"পিস",pack_size:pack,pack_unit:"বক্স",piece_unit:"পিস",pack_barcode:$("pbar").value.trim()||null,unit_barcode:null,image_url:$("pimageurl")?.value||null};
   if(!navigator.onLine){
    if(stockAmount>0)throw Error("Offline-এ এখন শুধু Medicine Information যোগ হবে। Initial Stock পরে Internet থাকলে যোগ করুন।");
    const localProduct={...product,id:"local-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),owner_id:tenantOwnerId,is_active:true,local_only:true,created_at:new Date().toISOString(),offline_buy_price:buy,offline_sell_price:sell};
