@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v349-auto-stock-purchase";
+const CACHE="wahed-pos-v350-purchase-syntax-fix";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
