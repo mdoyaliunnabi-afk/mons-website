@@ -1412,8 +1412,12 @@ function addProductPage(v){
 </style>
 <div class="wahed-products-heading"><h2>Add Product</h2><button type="button" class="secondary" onclick="go('Products')">← Products</button></div>
 <div class="panel wahed-compact-product">
+ <h3>Medicine Waiting List</h3>
+ <p class="muted">Search the offline catalogue. Selecting a medicine fills the form only; it is added to Products only after you press Save.</p>
+ <input id="waitingMedicineSearch" placeholder="Search medicine, generic or company" oninput="searchWaitingListUI()">
+ <div id="waitingListStatus" class="muted">Preparing Waiting List…</div><div id="waitingMedicineResults"></div>
  <h3>Product Information</h3>
- <div class="wahed-product-grid">${formField("pn","Product Name")}${barcodeField("pbar","Barcode")}${formField("pg","Generic Name")}${formField("pc","Company")}${categorySelectField("pct","Category")}</div>
+ <div class="wahed-product-grid">${formField("pn","Product Name")}${barcodeField("pbar","Barcode")}${formField("pg","Generic Name")}${formField("pc","Company")}${formField("pstrength","Strength")}${formField("pform","Dosage Form")}${categorySelectField("pct","Category")}</div>
  <div class="wahed-product-actions"><button type="button" class="save-product-btn" onclick="saveProduct()">Save Product Information</button></div>
  <details class="wahed-product-more">
   <summary>More Details · Pack Size, Picture & Initial Stock</summary>
@@ -1434,9 +1438,9 @@ function addProductPage(v){
  <p id="barcodeLookupStatus" class="muted" aria-live="polite"></p><p id="notice"></p>
 </div>`;
  const packInput=$("ppack"),stockPack=$("pstockpack");if(packInput&&stockPack){stockPack.value=packInput.value;packInput.addEventListener("input",()=>stockPack.value=packInput.value)}
- restoreProductDraft();if(stockPack&&packInput)stockPack.value=packInput.value;const barcodeInput=$("pbar");if(barcodeInput&&!barcodeInput.dataset.localLookupBound){barcodeInput.dataset.localLookupBound="1";barcodeInput.addEventListener("change",()=>lookupBarcode(barcodeInput.value));barcodeInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupBarcode(barcodeInput.value)}})}
+ restoreProductDraft();if(stockPack&&packInput)stockPack.value=packInput.value;seedWaitingCatalogue().then(n=>{const st=$("waitingListStatus");if(st)st.textContent=n.toLocaleString()+" medicines ready in offline Waiting List."}).catch(e=>{const st=$("waitingListStatus");if(st)st.textContent="Connect to Internet once to download Waiting List: "+(e.message||"")});const barcodeInput=$("pbar");if(barcodeInput&&!barcodeInput.dataset.localLookupBound){barcodeInput.dataset.localLookupBound="1";barcodeInput.addEventListener("change",()=>lookupBarcode(barcodeInput.value));barcodeInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupBarcode(barcodeInput.value)}})}
 }
-function saveProductDraft(){try{const ids=["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pstockunit","pexpiry","pct","pbatch","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
+function saveProductDraft(){try{const ids=["pn","pg","pc","pstrength","pform","pbar","ppricebuy","ppricesell","ppack","pstockbox","pstockunit","pexpiry","pct","pbatch","pimageurl"];const draft={};ids.forEach(id=>{const el=$(id);if(el)draft[id]=el.value});sessionStorage.setItem("wahedProductDraft",JSON.stringify(draft))}catch(e){}}
 function updateInitialStockUnitLabel(){const unit=$("pstockunit")?.value||"boxes",label=$("pstockqtylabel");if(label)label.textContent=unit==="pieces"?"Quantity (Piece)":"Quantity (Box)"}
  function restoreProductDraft(){try{const raw=sessionStorage.getItem("wahedProductDraft");if(!raw)return;const draft=JSON.parse(raw);Object.keys(draft).forEach(id=>{const el=$(id);if(el&&draft[id]!=null)el.value=draft[id]});updateInitialStockUnitLabel();if(draft.pimageurl){const status=$("barcodeLookupStatus");if(status)status.textContent="আগের Product তথ্য ফিরিয়ে আনা হয়েছে।";} }catch(e){}}
 if(!window.wahedProductDraftBound){window.wahedProductDraftBound=true;document.addEventListener("input",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pstockunit","pexpiry","pct"].includes(e.target.id))saveProductDraft()});document.addEventListener("change",e=>{if(e.target&&["pn","pg","pc","pbar","ppricebuy","ppricesell","ppack","pstockbox","pstockunit","pexpiry","pct"].includes(e.target.id))saveProductDraft()});}
