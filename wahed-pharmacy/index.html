@@ -1557,6 +1557,12 @@ async function lookupBarcode(value,targetId="pbar"){
   if(status)status.textContent="আগে Save করা ওষুধ পাওয়া গেছে। নাম, Generic, Company, Category, Pack Size, ছবি ও সংরক্ষিত দাম বসানো হয়েছে। নতুন Batch/Expiry/Stock আলাদাভাবে দিন।";
   saveProductDraft();return;
  }
+ const network=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ if(network?.type!=="wifi"){
+  set("psku","WH-"+code);
+  if(status)status.textContent="এই Barcode আপনার নিজের তালিকায় নেই। মোবাইল ডাটা সাশ্রয়ের জন্য অনলাইন তথ্য খোঁজা বন্ধ রাখা হয়েছে—Wi-Fi-তে যুক্ত হলে আবার Scan করুন, অথবা নাম/কোম্পানি হাতে লিখুন।";
+  return;
+ }
  if(status)status.textContent="নিজের তালিকায় নেই—অনলাইন Barcode তথ্য খোঁজা হচ্ছে…";
  try{
   // General UPC/EAN/GTIN catalogue. Free tier has a daily request limit.
@@ -1855,36 +1861,25 @@ function saleAddSelected(){const q=String($("sScan")?.value||"").trim(),p=saleFi
 function scanAdd(){const q=$("sScan")?.value.trim().toLowerCase();if(!q)return msg("Barcode বা পণ্যের নাম লিখুন",true);const p=saleFindProduct(q);if(!p)return msg("Product পাওয়া যায়নি",true);const b=saleFindBatch(p);if(!b)return msg("এই পণ্যের sellable stock নেই",true);const isBox=[p.pack_barcode,p.barcode].some(z=>String(z||"").toLowerCase()===q)&&Number(p.pack_size||1)>1;const qty=isBox?Number(p.pack_size):1;if(qty>Number(b.quantity))return msg("স্টকে পর্যাপ্ত Quantity নেই",true);const old=cart.find(x=>x.batch_id===b.id);if(old)old.quantity+=qty;else cart.push({product_id:p.id,batch_id:b.id,batch_no:b.batch_no,quantity:qty,unit_price:saleUnitPriceFor(p,b)});saveSaleCartDraft();render();const input=$("sScan");if(input){input.value="";input.focus()}const qInput=$("saleEntryQty");if(qInput)qInput.value=""}
 
 async function cameraScan(targetId="sScan"){
- let stream=null,reader=null,controls=null,raf=0,closed=false,dlg=null,detector=null,busy=false;
- const stop=()=>{if(closed)return;closed=true;if(raf)cancelAnimationFrame(raf);try{controls?.stop()}catch{}try{reader?.reset()}catch{}try{stream?.getTracks().forEach(t=>t.stop())}catch{}dlg?.remove();window.removeEventListener("popstate",scannerBackHandler)};
- const scannerBackHandler=()=>{stop()};
+ let stream=null,raf=0,closed=false,dlg=null,detector=null,busy=false;
+ const scannerBackHandler=()=>stop();
+ const stop=()=>{if(closed)return;closed=true;if(raf)cancelAnimationFrame(raf);try{stream?.getTracks().forEach(t=>t.stop())}catch{}dlg?.remove();window.removeEventListener("popstate",scannerBackHandler)};
  try{
   if(!window.isSecureContext)throw Error("Camera চালাতে HTTPS link প্রয়োজন।");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Error("এই browser-এ camera access নেই। Android Chrome বা iPhone Safari দিয়ে HTTPS link খুলুন।");
+  if(!("BarcodeDetector" in window))throw Error("এই ফোনের Chrome-এ built-in barcode scanner নেই। ডাটা বাঁচাতে কোনো online scanner library ডাউনলোড করা হবে না। Chrome আপডেট করুন অথবা Barcode নম্বর হাতে লিখুন।");
   dlg=document.createElement("div");dlg.className="panel";dlg.style="position:fixed;inset:3%;z-index:99999;background:white;color:#111;overflow:auto;box-shadow:0 8px 40px #0005";
-  dlg.innerHTML='<h3>Barcode Scanner</h3><p id="scanStatus" class="muted">ক্যামেরার অনুমতি চাওয়া হচ্ছে…</p><video id="scanVideo" playsinline muted autoplay style="width:100%;max-height:65vh;object-fit:contain;background:#111;border-radius:12px"></video><div class="actions"><button type="button" id="scanClose" class="secondary">বন্ধ করুন</button></div><small>বারকোডটি পরিষ্কার আলোতে ক্যামেরার সামনে স্থিরভাবে ধরুন।</small>';
+  dlg.innerHTML='<h3>Barcode Scanner</h3><p id="scanStatus" class="muted">ক্যামেরার অনুমতি চাওয়া হচ্ছে…</p><video id="scanVideo" playsinline muted autoplay style="width:100%;max-height:65vh;object-fit:contain;background:#111;border-radius:12px"></video><div class="actions"><button type="button" id="scanClose" class="secondary">বন্ধ করুন</button></div><small>এই স্ক্যানার ফোনের built-in scanner ব্যবহার করে—কোনো online library বা mobile data লাগে না।</small>';
   document.body.append(dlg);dlg.querySelector("#scanClose").onclick=stop;window.addEventListener("popstate",scannerBackHandler);
   const video=dlg.querySelector("#scanVideo"),status=dlg.querySelector("#scanStatus");
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
   if(closed)return;
   video.srcObject=stream;await video.play();
-  if("BarcodeDetector" in window){
-   let formats=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"];
-   try{const supported=await BarcodeDetector.getSupportedFormats();formats=formats.filter(x=>supported.includes(x));detector=new BarcodeDetector({formats})}catch{detector=new BarcodeDetector()}
-   status.textContent="ক্যামেরা চালু—বারকোড স্ক্যান হচ্ছে…";
-   const tick=async()=>{if(closed)return;if(!busy&&video.readyState>=2){busy=true;try{const found=await detector.detect(video);if(found?.length){const value=found[0].rawValue;if(value){const input=$(targetId);if(input)input.value=value;stop();if(targetId==="sScan")scanAdd();else if(targetId==="homeStockSearch")searchHomeStock();else if(targetId==="pbar")lookupBarcode(value,targetId);else msg("Barcode scan হয়েছে: "+value);return}}}catch{}finally{busy=false}}if(!closed)raf=requestAnimationFrame(tick)};
-   raf=requestAnimationFrame(tick);return;
-  }
-  status.textContent="Scanner library লোড হচ্ছে…";
-  if(!window.ZXingBrowser?.BrowserMultiFormatReader){
-   const urls=["https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js","https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"];
-   let loaded=false;
-   for(const url of urls){try{await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=url;script.onload=resolve;script.onerror=()=>reject(Error("load failed"));document.head.append(script)});if(window.ZXingBrowser?.BrowserMultiFormatReader){loaded=true;break}}catch{}}
-   if(!loaded)throw Error("এই browser-এ built-in scanner নেই এবং scanner library-ও লোড হয়নি। Internet চালু করে আবার চেষ্টা করুন।");
-  }
-  if(closed)return;
-  reader=new ZXingBrowser.BrowserMultiFormatReader();status.textContent="Scanner প্রস্তুত—বারকোড ক্যামেরার সামনে ধরুন।";
-  controls=await reader.decodeFromVideoElement(video,(result)=>{if(closed||!result)return;const value=result.getText();if(!value)return;const input=$(targetId);if(input)input.value=value;stop();if(targetId==="sScan")scanAdd();else if(targetId==="homeStockSearch")searchHomeStock();else if(targetId==="pbar")lookupBarcode(value,targetId);else msg("Barcode scan হয়েছে: "+value)});
+  const formats=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"];
+  try{const supported=await BarcodeDetector.getSupportedFormats();detector=new BarcodeDetector({formats:formats.filter(x=>supported.includes(x))})}catch{detector=new BarcodeDetector()}
+  status.textContent="ক্যামেরা চালু—বারকোড স্ক্যান হচ্ছে…";
+  const tick=async()=>{if(closed)return;if(!busy&&video.readyState>=2){busy=true;try{const found=await detector.detect(video);if(found?.length){const value=found[0].rawValue;if(value){const input=$(targetId);if(input)input.value=value;stop();if(targetId==="sScan")scanAdd();else if(targetId==="homeStockSearch")searchHomeStock();else if(targetId==="pbar")lookupBarcode(value,targetId);else msg("Barcode scan হয়েছে: "+value);return}}}catch{}finally{busy=false}}if(!closed)raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
  }catch(e){stop();msg("Camera scanner চালু হয়নি: "+(e.message||e),true)}
 }
 function setupSaleDiscountModal(){const modal=$("saleDiscountModal"),open=$("openSaleDiscount"),close=$("closeSaleDiscount"),cancel=$("cancelSaleDiscount"),apply=$("applySaleDiscount"),value=$("saleDiscountValue");if(!modal||!open||!value)return;const hide=()=>modal.style.display="none";open.addEventListener("click",()=>{value.value=(Number($("sdiscount")?.value||0)>0)?$("sdiscount").value:"";setSaleDiscountType($("sdiscountType")?.value||"percent");modal.style.display="flex";value.focus()});close?.addEventListener("click",hide);cancel?.addEventListener("click",hide);modal.addEventListener("click",e=>{if(e.target===modal)hide()});modal.querySelectorAll("[data-discount-type]").forEach(b=>b.addEventListener("click",()=>setSaleDiscountType(b.dataset.discountType)));value.addEventListener("input",()=>{const input=$("sdiscount");if(input)input.value=value.value;updateSaleSummary();refreshSaleDiscountBadge()});apply?.addEventListener("click",()=>{const input=$("sdiscount");if(input)input.value=value.value;updateSaleSummary();refreshSaleDiscountBadge();hide()});refreshSaleDiscountBadge()}function setSaleDiscountType(next){const type=$("sdiscountType"),unit=$("saleDiscountUnit"),hint=$("saleDiscountHint");if(!type)return;type.value=next==="amount"?"amount":"percent";if(unit)unit.textContent=type.value==="percent"?"%":"৳";if(hint)hint.textContent=type.value==="percent"?"Enter a percentage from 0 to 100.":"Enter a fixed discount amount in Taka.";document.querySelectorAll("[data-discount-type]").forEach(b=>b.classList.toggle("active",b.dataset.discountType===type.value));const input=$("sdiscount");if(input){if(type.value==="percent")input.max="100";else input.removeAttribute("max")}refreshSaleDiscountBadge();updateSaleSummary()}function refreshSaleDiscountBadge(){const badge=$("saleDiscountBadge"),input=$("sdiscount"),type=$("sdiscountType");if(badge&&input&&type)badge.textContent=type.value==="percent"?(Number(input.value||0)+"%"):"৳ "+Number(input.value||0).toFixed(2)}function saleSubtotal(){return cart.reduce((sum,x)=>sum+Number(x.quantity||0)*Number(x.unit_price||0),0)}
