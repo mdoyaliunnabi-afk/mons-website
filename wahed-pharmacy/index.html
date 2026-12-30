@@ -988,7 +988,13 @@ window.__wahedBootWatchdog=setTimeout(()=>{
 const SB_URL="https://qgnkitvtfyeyfokggimr.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnbmtpdHZ0ZnlleWZva2dnaW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkwNjc3OTcsImV4cCI6MjEwNDY0Mzc5N30.QEPpHIOlIIaPjzz_WOLl5_zgZtRvAEhk0CxeVciwu6U";
 const OWNER_USER_ID="420a7f93-8b68-49c3-b8d6-fcdf0ba98568";
-const db=window.supabase?.createClient(SB_URL,SB_KEY,{global:{headers:{apikey:SB_KEY}},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"wahed-pharmacy-auth-v2"}})||null;
+function isWifiOnlyNetwork(){
+ const n=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ return !!(n&&String(n.type||"").toLowerCase()==="wifi");
+}
+const WIFI_ONLY_ERROR="Wi-Fi সংযোগ ছাড়া Cloud ব্যবহার বন্ধ। Wi-Fi চালু করে আবার চেষ্টা করুন।";
+const wifiOnlyFetch=(input,init)=>isWifiOnlyNetwork()?window.fetch(input,init):Promise.reject(new Error(WIFI_ONLY_ERROR));
+const db=window.supabase?.createClient(SB_URL,SB_KEY,{global:{headers:{apikey:SB_KEY},fetch:wifiOnlyFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"wahed-pharmacy-auth-v2"}})||null;
 const $=id=>document.getElementById(id);
 function applyAppTheme(theme){
  const light=theme==="light";
@@ -3002,7 +3008,18 @@ window.addEventListener("touchend",async e=>{
 },{passive:true});
 window.addEventListener("touchcancel",()=>{pullTracking=false;pullStartY=0;pullStartX=0;resetPullScreen();pullHint.style.display="none"},{passive:true});
 // Auth is initialized once by start(); avoid calling getSession() from inside the auth callback.
-window.addEventListener("online",()=>{if(user){cloudStatus="Reconnecting…";load()}$("offline").classList.add("hidden");$("net").textContent="Reconnecting…"});window.addEventListener("offline",()=>{$("offline").classList.remove("hidden");$("net").textContent="Offline"});
+function updateWifiOnlyStatus(){
+ const allowed=isWifiOnlyNetwork();
+ const off=$("offline"),net=$("net");
+ if(!allowed){if(off)off.classList.remove("hidden");if(net)net.textContent="Wi-Fi ছাড়া Cloud বন্ধ";}
+ else{if(off)off.classList.add("hidden");if(net)net.textContent=cloudStatus||"Wi-Fi connected"}
+}
+window.addEventListener("online",()=>{updateWifiOnlyStatus();if(user&&isWifiOnlyNetwork()){cloudStatus="Wi-Fi Reconnecting…";load()}});
+window.addEventListener("offline",updateWifiOnlyStatus);
+const wifiInfo=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+if(wifiInfo&&wifiInfo.addEventListener)wifiInfo.addEventListener("change",()=>{const wasWifi=window.__wahedWasWifi===true;const nowWifi=isWifiOnlyNetwork();window.__wahedWasWifi=nowWifi;updateWifiOnlyStatus();if(nowWifi&&!wasWifi&&user){cloudStatus="Wi-Fi Reconnecting…";load()}});
+window.__wahedWasWifi=isWifiOnlyNetwork();
+updateWifiOnlyStatus();
 /* Product bin actions use delegated clicks after table re-renders. */
 document.addEventListener("click",function(event){
  const link=event.target&&event.target.closest?event.target.closest("button[data-product-open]"):null;
