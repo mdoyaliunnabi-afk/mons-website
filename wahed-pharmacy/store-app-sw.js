@@ -53,7 +53,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (url.pathname.endsWith("/customer-store.webmanifest") || /\\/customer-icon-(192|512)\\.png$/.test(url.pathname)) {
+  if (url.pathname.endsWith("/customer-store.webmanifest") || url.pathname.endsWith("/customer-icon-192.png") || url.pathname.endsWith("/customer-icon-512.png")) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
