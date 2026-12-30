@@ -893,7 +893,7 @@ body.wahed-restoring #app{opacity:1!important;visibility:visible!important}
  }catch(e){try{sessionStorage.removeItem(KEY)}catch(_){}}
  window.addEventListener("pagehide",()=>{
   try{
-   if(window.__wahedAppReady&&window.page==="Dashboard"&&view&&nav){
+   if(window.__wahedAppReady&&page==="Dashboard"&&view&&nav){
     sessionStorage.setItem(KEY,JSON.stringify({page:"Dashboard",view:view.innerHTML,nav:nav.innerHTML}));
    }
   }catch(e){}
