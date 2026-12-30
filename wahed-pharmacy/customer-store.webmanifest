@@ -11,10 +11,10 @@
   "description": "Order medicines from Wahed Pharmacy, Kutubpur Bazar, Shariakandi, Bogura.",
   "icons": [
     {
-      "src": "./customer-icon.svg?v=2",
-      "sizes": "any",
+      "src": "./customer-icon.svg?v=3",
+      "sizes": "192x192 512x512",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
