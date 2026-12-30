@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v343-offline-110";
+const CACHE="wahed-pos-v344-waiting-list";
 const FILES=["./","./manifest.webmanifest","./icon.svg","./offline-catalogue.json"];
 
 self.addEventListener("install",event=>{
