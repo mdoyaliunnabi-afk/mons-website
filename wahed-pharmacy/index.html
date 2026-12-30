@@ -962,7 +962,7 @@ window.__wahedBootWatchdog=setTimeout(()=>{
  if(app)app.classList.add("hidden");
  document.body.classList.add("auth-ready");
  if(auth){auth.classList.remove("hidden");const login=document.getElementById("loginPanel");if(login)login.classList.remove("hidden");const signup=document.getElementById("signupPanel");if(signup)signup.classList.add("hidden");const m=document.getElementById("loginMsg");if(m&&!m.textContent){m.textContent="App startup timeout: Login service response পাওয়া যায়নি। পেজ Refresh করে আবার চেষ্টা করুন।";m.className="error";}}
-},45000);
+},25000);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.57.0'"></script>
 
@@ -2868,7 +2868,8 @@ if(db)db.auth.onAuthStateChange((event)=>{if(event!=="PASSWORD_RECOVERY")return;
 $("togglePassword").onclick=()=>{const p=$("password"),show=p.type==="password";p.type=show?"text":"password";$("togglePassword").textContent=show?"Hide":"Show"};
 $("toggleSignupPassword").onclick=()=>{const p=$("signupPassword"),show=p.type==="password";p.type=show?"text":"password";$("toggleSignupPassword").textContent=show?"Hide":"Show"};
 async function start(){
- if(window.__wahedBootWatchdog)clearTimeout(window.__wahedBootWatchdog);
+ const clearBootWatchdog=()=>{if(window.__wahedBootWatchdog){clearTimeout(window.__wahedBootWatchdog);window.__wahedBootWatchdog=null}};
+ const setBootStage=t=>{const el=document.querySelector("#boot .boot-card > span");if(el)el.textContent=t};
  if(recoveryMode)return;
  const boot=$("boot"),auth=$("auth");
  if(boot)boot.classList.remove("hidden");
@@ -2877,11 +2878,13 @@ async function start(){
  const withTimeout=(promise,ms,message)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(Error(message)),ms))]);
  try{
   if(!db)throw Error("Supabase Login library load হয়নি। Internet/CDN connection পরীক্ষা করে Refresh করুন।");
+  setBootStage("Login session যাচাই হচ্ছে…");
   const sessionResult=await withTimeout(db.auth.getSession(),20000,"Session check timeout: Supabase থেকে ২০ সেকেন্ডেও উত্তর আসেনি। Internet/VPN পরিবর্তন করে আবার চেষ্টা করুন।");
   const {data,error}=sessionResult;
   if(error)throw error;
   user=data.session?.user;
   if(!user){
+   clearBootWatchdog();
    if(window.__wahedFinishDashboardRestore)window.__wahedFinishDashboardRestore();
    $("app").classList.add("hidden");
    document.body.classList.remove("auth-checking");
@@ -2890,6 +2893,7 @@ async function start(){
    showAuthPanel("login");
    return;
   }
+  setBootStage("Account permission যাচাই হচ্ছে…");
   const roleResult=await withTimeout(db.rpc("pharmacy_my_role"),20000,"Account role যাচাই করতে সময় বেশি লাগছে। Internet সংযোগ পরীক্ষা করে Refresh করুন।");
   const {data:roleData,error:roleError}=roleResult;
   if(roleError)throw Error("Account role যাচাই হয়নি: "+roleError.message);
@@ -2902,17 +2906,20 @@ async function start(){
    userRole=req||"seller_pending";
   }
   if(userRole==="seller_pending"){
+   clearBootWatchdog();
    auth.classList.remove("hidden");showAuthPanel("login");
    authMessage("আপনার Seller account request Owner-এর অনুমোদনের অপেক্ষায় আছে।",true);
    return;
   }
   if(userRole==="seller_disabled"){
+   clearBootWatchdog();
    await db.auth.signOut();user=null;auth.classList.remove("hidden");showAuthPanel("login");
    authMessage("এই Seller account-এর access Owner বন্ধ করেছেন।",true);
    return;
   }
   if(userRole==="seller_active")userRole="seller";
   if(!["owner","seller"].includes(userRole)){
+   clearBootWatchdog();
    auth.classList.remove("hidden");showAuthPanel("login");
    authMessage("এই account-এর access নেই।",true);
    return;
@@ -2921,6 +2928,7 @@ async function start(){
   setupWebsiteOrderRealtime();
   loadSellerAccountProfile().catch(err=>console.warn("Seller profile background sync failed",err));
   window.__wahedAppReady=true;
+  clearBootWatchdog();
   auth.classList.add("hidden");
   $("app").classList.remove("hidden");
   document.body.classList.remove("wahed-restoring");
@@ -2941,6 +2949,7 @@ async function start(){
    }
   });
  }catch(err){
+  clearBootWatchdog();
   if(window.__wahedFinishDashboardRestore)window.__wahedFinishDashboardRestore();
   document.body.classList.remove("auth-checking");
   console.error("Wahed POS session restore failed",err);
