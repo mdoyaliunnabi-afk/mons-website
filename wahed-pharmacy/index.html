@@ -1347,6 +1347,9 @@ function dashboard(v){
  };
  const todayExpense=expenses.filter(e=>String(e.expense_date||"").slice(0,10)===todayISO).reduce((a,e)=>a+Number(e.amount||0),0);
  const monthExpense=expenses.filter(e=>String(e.expense_date||"").slice(0,7)===monthKey).reduce((a,e)=>a+Number(e.amount||0),0);
+ const todayPurchase=accountingPurchases().filter(p=>String(p.purchased_at||"").slice(0,10)===todayISO).reduce((a,p)=>a+Number(p.total||0),0);
+ const monthPurchase=accountingPurchases().filter(p=>String(p.purchased_at||"").slice(0,7)===monthKey).reduce((a,p)=>a+Number(p.total||0),0);
+ const allPurchase=accountingPurchases().reduce((a,p)=>a+Number(p.total||0),0);
  const todayNet=profitFor(todaySales)-todayExpense,monthNet=profitFor(monthSales)-monthExpense,allNet=profitFor(sales)-expenses.reduce((a,e)=>a+Number(e.amount||0),0);
  const day=todaySales.reduce((a,s)=>a+Number(s.total||0),0)-returns.filter(r=>r.return_type==="sale"&&String(r.returned_at||"").slice(0,10)===todayISO).reduce((a,r)=>a+Number(r.total||0),0);
  const due=Math.max(0,sales.reduce((a,s)=>a+Number(s.total||0)-Number(s.paid||0),0)+customers.reduce((a,c)=>a+Number(c.opening_due||0),0)-customerPayments.filter(p=>p.customer_id).reduce((a,p)=>a+Number(p.amount||0),0)-returns.filter(r=>r.return_type==="sale").reduce((a,r)=>a+Math.max(0,Number(r.total||0)-Number(r.cash_refund||0)),0));
@@ -1363,7 +1366,9 @@ function dashboard(v){
 <button type="button" class="dash-mini" onclick="go('Stock & Expiry')"><span>Expired Batches</span><b>${expired}</b><small>মেয়াদোত্তীর্ণ পণ্য</small></button>
 <button type="button" class="dash-mini" onclick="go(&quot;Products&quot;)"><span>Products</span><b>${products.filter(p=>isShopProduct(p)).length}</b><small>পণ্যের তালিকা</small></button>
 <button type="button" class="dash-mini" onclick="go('Recent Sales')"><span>Recent Sales</span><b>${sales.length}</b><small>সাম্প্রতিক বিক্রির তালিকা খুলুন</small></button>
-<button type="button" class="dash-mini" onclick="go('Purchase History')"><span>Purchase History</span><b>${purchases.length}</b><small>সব ক্রয়ের বিস্তারিত খুলুন</small></button>
+<button type="button" class="dash-mini" onclick="go('Purchase History')"><span>Purchase History</span><b>${accountingPurchases().length}</b><small>মোট কেনাকাটার হিসাব খুলুন</small></button>
+<button type="button" class="dash-mini" onclick="go('Purchase')"><span>এই মাসের Purchase</span><b>${money(monthPurchase)}</b><small>${monthLabel} · আজ ${money(todayPurchase)}</small></button>
+<button type="button" class="dash-mini" onclick="go('Purchase History')"><span>সর্বমোট Purchase</span><b>${money(allPurchase)}</b><small>Stock opening invoice বাদে</small></button>
 <button type="button" class="dash-mini" onclick="go('Expenses')"><span>Recent Expenses</span><b>${expenses.length}</b><small>খরচের বিস্তারিত</small></button>
 </div>`;
 
