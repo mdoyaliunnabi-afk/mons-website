@@ -1,0 +1,20 @@
+{
+  "id": "/mons-website/wahed-pharmacy/store.html",
+  "name": "Wahed Pharmacy Customer",
+  "short_name": "Wahed Store",
+  "start_url": "/mons-website/wahed-pharmacy/store.html",
+  "scope": "/mons-website/wahed-pharmacy/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7fc",
+  "theme_color": "#1559b7",
+  "description": "Order medicines from Wahed Pharmacy, Kutubpur Bazar, Shariakandi, Bogura.",
+  "icons": [
+    {
+      "src": "./customer-icon.svg?v=1",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
