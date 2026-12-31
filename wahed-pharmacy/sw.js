@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v362-sky-grey-buttons";
+const CACHE="wahed-pos-v363-today-heading-sky-grey";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
