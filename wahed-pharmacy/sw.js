@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v371-header-b-colors";
+const CACHE="wahed-pos-v372-catalogue-continuous-scroll";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
