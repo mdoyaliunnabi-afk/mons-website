@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v373-catalogue-alphabet-drag";
+const CACHE="wahed-pos-v374-catalogue-alphabet-drag-catalogue-button-fit";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
