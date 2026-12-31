@@ -1883,14 +1883,29 @@ function filterCatalogueProducts(){
  catalogueProductFiltered=products.filter(p=>p.is_catalogue===true&&(!q||[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode,p.category].some(x=>String(x||"").toLowerCase().trim().startsWith(q)))).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"en",{sensitivity:"base",numeric:true}));
  renderCatalogueProducts();
 }
+function catalogueFormVisual(p){
+ const raw=String(p?.dosage_form||p?.form||p?.category||"").toLowerCase();
+ const name=String(p?.name||"").toLowerCase();
+ const form=raw+" "+name;
+ let label="Medicine",visual="💊",bg="#edf4ff",fg="#365b86";
+ if(/capsul|softgel|soft gel/.test(form)){label="Capsule";visual='<span style="display:inline-flex;width:42px;height:18px;border:2px solid #4777a8;border-radius:20px;overflow:hidden;transform:rotate(-32deg);background:linear-gradient(90deg,#78b6e8 0 49%,#fff 49% 51%,#78b6e8 51%)"></span>';bg="#eaf4ff";fg="#315f8c"}
+ else if(/tablet|tab\\b|চুষে খাওয়ার ট্যাবলেট|ট্যাবলেট/.test(form)){label="Tablet";visual='<span style="display:inline-flex;width:38px;height:18px;border:2px solid #648c67;border-radius:5px;transform:rotate(-28deg);background:linear-gradient(90deg,#a8d7a7 0 47%,#fff 47% 53%,#a8d7a7 53%)"></span>';bg="#edf8ed";fg="#426b45"}
+ else if(/syrup|suspension|solution|সিরাপ/.test(form)){label="Syrup";visual="🧴";bg="#fff4e5";fg="#875b27"}
+ else if(/inject|vial|ampoule|ইনজেকশন/.test(form)){label="Injection";visual="💉";bg="#f1edff";fg="#624b9a"}
+ else if(/drop|ড্রপ/.test(form)){label="Drops";visual="💧";bg="#e8f7ff";fg="#28708d"}
+ else if(/cream|ointment|gel|lotion|মলম/.test(form)){label="Cream / Ointment";visual="🧴";bg="#fff0f1";fg="#92535c"}
+ else if(/inhal|respule|nebul/.test(form)){label="Inhaler / Respule";visual="🌬️";bg="#e9f7f5";fg="#39766e"}
+ else if(/powder|পাউডার/.test(form)){label="Powder";visual="🫙";bg="#f7f1e7";fg="#79623c"}
+ return '<div style="width:76px;height:76px;min-width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:'+bg+';color:'+fg+';font-size:27px"><span style="height:34px;display:flex;align-items:center;justify-content:center">'+visual+'</span><small style="font-size:9px;font-weight:800;line-height:1.1;text-align:center">'+label+'</small></div>';
+}
 function renderCatalogueProducts(){
  const box=$("catalogueProductResults");if(!box)return;
  const total=catalogueProductFiltered.length,pages=Math.max(1,Math.ceil(total/CATALOGUE_PRODUCT_PAGE_SIZE));
  catalogueProductPage=Math.min(Math.max(0,catalogueProductPage),pages-1);
  const start=catalogueProductPage*CATALOGUE_PRODUCT_PAGE_SIZE,items=catalogueProductFiltered.slice(start,start+CATALOGUE_PRODUCT_PAGE_SIZE);
  box.innerHTML='<p class="muted" style="padding:8px 2px">Showing '+(total?start+1:0)+'–'+Math.min(total,start+CATALOGUE_PRODUCT_PAGE_SIZE)+' of '+total.toLocaleString()+' catalogue medicines</p>'+(items.length?items.map(p=>{
-  const id="\'"+esc(String(p.id))+"\'",photo=p.image_url?'<img src="'+esc(p.image_url)+'" alt="" loading="lazy" style="width:76px;height:76px;object-fit:contain;border-radius:10px;background:#f4f7fc">':'<div style="width:76px;height:76px;display:grid;place-items:center;border-radius:10px;background:#f4f7fc;font-size:30px">💊</div>';
-  return '<article class="panel" style="display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding:12px">'+photo+'<div style="min-width:0;flex:1"><b>'+esc(p.name||"Unnamed medicine")+'</b><div class="muted" style="font-size:13px">'+esc(p.generic_name||"")+'</div><div class="muted" style="font-size:13px">'+esc(p.company||"")+'</div><div class="muted" style="font-size:12px">Barcode: '+esc(p.barcode||p.pack_barcode||"—")+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><button type="button" class="secondary" onclick="editCatalogueProduct('+id+')">Edit / Picture</button><button type="button" class="save-product-btn" onclick="addCatalogueProduct('+id+')">＋ Add to My Products</button></div></div></article>';
+  const id="\\'"+esc(String(p.id))+"\\'",photo=p.image_url?'<img src="'+esc(p.image_url)+'" alt="" loading="lazy" style="width:76px;height:76px;object-fit:contain;border-radius:10px;background:#f4f7fc">':catalogueFormVisual(p);
+  return '<article class="panel" style="display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding:12px">'+photo+'<div style="min-width:0;flex:1"><b>'+esc(p.name||"Unnamed medicine")+'</b><div class="muted" style="font-size:13px">'+esc(p.generic_name||"")+'</div><div class="muted" style="font-size:13px">'+esc(p.company||"")+'</div><div class="muted" style="font-size:12px">Dosage Form: '+esc(p.dosage_form||p.form||p.category||"Not specified")+'</div><div class="muted" style="font-size:12px">Barcode: '+esc(p.barcode||p.pack_barcode||"—")+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><button type="button" class="secondary" onclick="editCatalogueProduct('+id+')">Edit / Picture</button><button type="button" class="save-product-btn" onclick="addCatalogueProduct('+id+')">＋ Add to My Products</button></div></div></article>';
  }).join(""):'<p class="muted">কোনো Catalogue পণ্য পাওয়া যায়নি।</p>')+'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px"><button type="button" class="secondary" onclick="changeCatalogueProductPage(-1)" '+(catalogueProductPage===0?"disabled":"")+'">← Previous</button><span class="muted">Page '+(catalogueProductPage+1)+' / '+pages+'</span><button type="button" class="secondary" onclick="changeCatalogueProductPage(1)" '+(catalogueProductPage>=pages-1?"disabled":"")+'">Next →</button></div>';
 }
 function changeCatalogueProductPage(delta){catalogueProductPage=Math.max(0,catalogueProductPage+delta);renderCatalogueProducts();window.scrollTo({top:0,behavior:"smooth"})}
