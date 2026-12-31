@@ -2488,6 +2488,20 @@ body.theme-light #view .dash-mini-grid>.dash-mini:active{
 }
 </style>
 
+
+<style id="wahed-universal-row-colors">
+/* Consistent alternating pastel row colors across every in-app table/history list. */
+body.theme-light #view table tbody tr:nth-child(6n+1) td{background:#e5f1fb!important;color:#344b63!important;border-top:1px solid #cbddec!important;border-bottom:1px solid #cbddec!important}
+body.theme-light #view table tbody tr:nth-child(6n+2) td{background:#e8f5e9!important;color:#355640!important;border-top:1px solid #cde5d0!important;border-bottom:1px solid #cde5d0!important}
+body.theme-light #view table tbody tr:nth-child(6n+3) td{background:#fff2df!important;color:#665033!important;border-top:1px solid #f0dfc2!important;border-bottom:1px solid #f0dfc2!important}
+body.theme-light #view table tbody tr:nth-child(6n+4) td{background:#f4eafb!important;color:#59446c!important;border-top:1px solid #e2d3ee!important;border-bottom:1px solid #e2d3ee!important}
+body.theme-light #view table tbody tr:nth-child(6n+5) td{background:#fdebed!important;color:#70464c!important;border-top:1px solid #f0d0d4!important;border-bottom:1px solid #f0d0d4!important}
+body.theme-light #view table tbody tr:nth-child(6n) td{background:#e2f5f2!important;color:#355b57!important;border-top:1px solid #c9e6e1!important;border-bottom:1px solid #c9e6e1!important}
+body.theme-light #view table tbody tr td strong,body.theme-light #view table tbody tr td b{color:inherit!important}
+body.theme-light #view table tbody tr td small{color:inherit!important;opacity:.88!important}
+body.theme-light #view table tbody tr:hover td{filter:brightness(.97)}
+</style>
+
 </body></html>`;
   w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500);
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
