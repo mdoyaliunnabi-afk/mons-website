@@ -2502,6 +2502,41 @@ body.theme-light #view table tbody tr td small{color:inherit!important;opacity:.
 body.theme-light #view table tbody tr:hover td{filter:brightness(.97)}
 </style>
 
+
+<style id="wahed-header-white-soft-blue-v1">
+/* Header design B: clean white with a soft blue tint in light mode. */
+body.theme-light header{
+  background:#f5faff!important;
+  background-image:none!important;
+  color:#365a78!important;
+  border:0!important;
+  border-bottom:1px solid #dceaf5!important;
+  box-shadow:0 4px 16px #365a7812!important;
+}
+body.theme-light header strong,
+body.theme-light header span,
+body.theme-light header small,
+body.theme-light header label,
+body.theme-light header #headerProfileName{
+  color:#365a78!important;
+}
+body.theme-light header #headerCloudButton,
+body.theme-light header #headerCartButton,
+body.theme-light header #menuToggle,
+body.theme-light header #headerProfilePhoto{
+  color:#365a78!important;
+}
+body.theme-light header #headerCloudButton svg,
+body.theme-light header #headerCartButton>svg,
+body.theme-light header #menuToggle>svg{
+  color:#365a78!important;
+  stroke:#365a78!important;
+}
+body.theme-light header #headerCartButton #headerCartCount{
+  background:#dcecf8!important;color:#365a78!important;border-color:#c6dced!important;
+}
+</style>
+
 </body></html>`;
   w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500);
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
