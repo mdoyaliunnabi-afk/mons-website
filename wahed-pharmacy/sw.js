@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v372-catalogue-continuous-scroll";
+const CACHE="wahed-pos-v373-catalogue-alphabet-drag";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
