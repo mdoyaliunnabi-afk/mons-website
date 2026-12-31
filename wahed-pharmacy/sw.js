@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v365-dashboard-stat-colors";
+const CACHE="wahed-pos-v366-dashboard-shortcut-colors";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
