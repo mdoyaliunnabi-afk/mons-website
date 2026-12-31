@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v368-universal-row-colors";
+const CACHE="wahed-pos-v369-soft-blue-header";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
