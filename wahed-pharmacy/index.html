@@ -1872,7 +1872,7 @@ async function lookupBarcode(value,targetId="pbar"){
 }
 let selectedProductId=null,selectedCatalogueMedicine=null,catalogueSearchRequest=0,catalogueSearchField="brand_name";
 function medicineCataloguePage(v){
- v.innerHTML='<div class="wahed-products-heading"><div><h2>Medicine Catalogue</h2><p class="muted">৯,৮২৯টি Catalogue পণ্য · Add না করা পর্যন্ত Stock-এ যাবে না</p></div><button type="button" class="secondary" onclick="go(&quot;Products&quot;)">← My Products</button></div><div class="panel"><input id="catalogueProductSearch" type="search" placeholder="ওষুধের নাম, Generic, Company বা Barcode দিয়ে খুঁজুন..." oninput="filterCatalogueProducts()"><div id="catalogueProductResults"></div></div>';
+ v.innerHTML='<div class="panel"><input id="catalogueProductSearch" type="search" placeholder="ওষুধের নাম, Generic, Company বা Barcode দিয়ে খুঁজুন..." oninput="filterCatalogueProducts()"><div id="catalogueProductResults"></div></div>';
  filterCatalogueProducts();
 }
 let catalogueProductFiltered=[],catalogueProductShown=0,catalogueProductStart=0,catalogueFastScrollActive=false;
