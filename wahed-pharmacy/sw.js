@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v359-soft-pastel-theme";
+const CACHE="wahed-pos-v360-pastel-list-rows";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
