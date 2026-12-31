@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v367-stock-own-products";
+const CACHE="wahed-pos-v368-universal-row-colors";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
