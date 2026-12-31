@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v352-purchase-syntax-fix";
+const CACHE="wahed-pos-v353-purchase-clean";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
