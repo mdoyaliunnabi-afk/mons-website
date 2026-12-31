@@ -2421,6 +2421,37 @@ body.theme-light #view button.danger:active{
 }
 </style>
 
+
+<style id="wahed-dashboard-today-stat-colors">
+/* Match the Today Sales/Profit/Loss/Expenses/Due/Stock cards to the app's soft pastel theme */
+body.theme-light #view .dashboard-today-grid>.stat{
+  background:#e7eef4!important;
+  background-image:none!important;
+  color:#435568!important;
+  border:1px solid #d1dce6!important;
+  border-top:4px solid #b9cbd9!important;
+  box-shadow:none!important;
+}
+body.theme-light #view .dashboard-today-grid>.stat:nth-child(2){
+  background:#eaf3ef!important;border-color:#d5e5dc!important;border-top-color:#a9cbbb!important;
+}
+body.theme-light #view .dashboard-today-grid>.stat:nth-child(3){
+  background:#f5e9eb!important;border-color:#ead5d8!important;border-top-color:#d9afb5!important;
+}
+body.theme-light #view .dashboard-today-grid>.stat:nth-child(4){
+  background:#f5f0e5!important;border-color:#e9dfc9!important;border-top-color:#d9c69b!important;
+}
+body.theme-light #view .dashboard-today-grid>.stat:nth-child(5){
+  background:#eeeaf6!important;border-color:#ded7ed!important;border-top-color:#c4b8df!important;
+}
+body.theme-light #view .dashboard-today-grid>.stat:nth-child(6){
+  background:#e9f1f5!important;border-color:#d5e2e9!important;border-top-color:#b5ccd9!important;
+}
+body.theme-light #view .dashboard-today-grid>.stat small,
+body.theme-light #view .dashboard-today-grid>.stat small.muted{color:#53677a!important}
+body.theme-light #view .dashboard-today-grid>.stat b{color:#344b60!important}
+</style>
+
 </body></html>`;
   w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500);
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
