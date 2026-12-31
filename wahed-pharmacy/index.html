@@ -1875,11 +1875,12 @@ function medicineCataloguePage(v){
  v.innerHTML='<div class="wahed-products-heading"><div><h2>Medicine Catalogue</h2><p class="muted">৯,৮২৯টি Catalogue পণ্য · Add না করা পর্যন্ত Stock-এ যাবে না</p></div><button type="button" class="secondary" onclick="go(&quot;Products&quot;)">← My Products</button></div><div class="panel"><input id="catalogueProductSearch" type="search" placeholder="ওষুধের নাম, Generic, Company বা Barcode দিয়ে খুঁজুন..." oninput="filterCatalogueProducts()"><div id="catalogueProductResults"></div></div>';
  filterCatalogueProducts();
 }
-let catalogueProductFiltered=[],catalogueProductShown=0;
+let catalogueProductFiltered=[],catalogueProductShown=0,catalogueProductStart=0,catalogueFastScrollActive=false;
 const CATALOGUE_PRODUCT_BATCH_SIZE=50;
+const CATALOGUE_FAST_INDEX=["0–9",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 function filterCatalogueProducts(){
  const q=String($("catalogueProductSearch")?.value||"").trim().toLowerCase();
- catalogueProductShown=0;
+ catalogueProductStart=0;catalogueProductShown=0;
  catalogueProductFiltered=products.filter(p=>p.is_catalogue===true&&(!q||[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode,p.category].some(x=>String(x||"").toLowerCase().includes(q)))).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"en",{sensitivity:"base",numeric:true}));
  renderCatalogueProducts();
 }
@@ -1904,22 +1905,33 @@ function catalogueProductCard(p){
 }
 function appendCatalogueProducts(){
  const list=$("catalogueProductItems");if(!list)return;
- const next=catalogueProductFiltered.slice(catalogueProductShown,catalogueProductShown+CATALOGUE_PRODUCT_BATCH_SIZE);
+ const next=catalogueProductFiltered.slice(catalogueProductStart+catalogueProductShown,catalogueProductStart+catalogueProductShown+CATALOGUE_PRODUCT_BATCH_SIZE);
  if(next.length){list.insertAdjacentHTML("beforeend",next.map(catalogueProductCard).join(""));catalogueProductShown+=next.length}
- const count=$("catalogueProductCount");if(count)count.textContent="Showing 1–"+catalogueProductShown+" of "+catalogueProductFiltered.length.toLocaleString()+" catalogue medicines";
- const more=$("catalogueProductMore");if(more)more.textContent=catalogueProductShown<catalogueProductFiltered.length?"নিচে নামালে আরও ওষুধ আসবে · "+(catalogueProductFiltered.length-catalogueProductShown).toLocaleString()+" বাকি":"সব "+catalogueProductFiltered.length.toLocaleString()+"টি ওষুধ দেখানো হয়েছে";
+ const count=$("catalogueProductCount");if(count)count.textContent="Showing "+(catalogueProductFiltered.length?catalogueProductStart+1:0)+"–"+(catalogueProductStart+catalogueProductShown)+" of "+catalogueProductFiltered.length.toLocaleString()+" catalogue medicines";
+ const more=$("catalogueProductMore");if(more)more.textContent=catalogueProductStart+catalogueProductShown<catalogueProductFiltered.length?"নিচে নামালে আরও ওষুধ আসবে · "+(catalogueProductFiltered.length-catalogueProductStart-catalogueProductShown).toLocaleString()+" বাকি":"এই অংশের সব ওষুধ দেখানো হয়েছে";
 }
-function catalogueProductScrollCheck(){
- const sc=$("catalogueProductScroll");if(sc&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-180&&catalogueProductShown<catalogueProductFiltered.length)appendCatalogueProducts();
+function catalogueProductScrollCheck(){const sc=$("catalogueProductScroll");if(sc&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-180&&catalogueProductStart+catalogueProductShown<catalogueProductFiltered.length)appendCatalogueProducts()}
+function catalogueFastScrollMove(e){
+ if(!catalogueFastScrollActive)return;
+ if(e.cancelable)e.preventDefault();
+ const rail=$("catalogueFastScrollRail"),sc=$("catalogueProductScroll");if(!rail||!sc)return;
+ const rect=rail.getBoundingClientRect(),ratio=Math.max(0,Math.min(0.999,(e.clientY-rect.top)/rect.height));
+ const index=Math.min(CATALOGUE_FAST_INDEX.length-1,Math.floor(ratio*CATALOGUE_FAST_INDEX.length));
+ const key=CATALOGUE_FAST_INDEX[index],letter=key==="0–9"?"0123456789":key.toLowerCase();
+ let found=catalogueProductFiltered.findIndex(p=>{const ch=String(p.name||"").trim().charAt(0).toLowerCase();return key==="0–9"?/^[0-9]/.test(ch):ch===letter});
+ if(found<0&&key!=="0–9"){for(let i=index+1;i<CATALOGUE_FAST_INDEX.length&&found<0;i++){const k=CATALOGUE_FAST_INDEX[i];found=catalogueProductFiltered.findIndex(p=>String(p.name||"").trim().charAt(0).toLowerCase()===k.toLowerCase())}}
+ if(found>=0){catalogueProductStart=found;catalogueProductShown=0;const list=$("catalogueProductItems");if(list)list.innerHTML="";appendCatalogueProducts();sc.scrollTop=0}
+ const bubble=$("catalogueFastScrollBubble");if(bubble){bubble.textContent=key;bubble.style.display="flex"}
 }
-function scrollCatalogueProducts(direction){
- const sc=$("catalogueProductScroll");if(!sc)return;
- sc.scrollTo({top:direction==="top"?0:direction==="bottom"?sc.scrollHeight:sc.scrollTop+direction*420,behavior:"smooth"});
+function catalogueFastScrollStart(e){
+ const rail=$("catalogueFastScrollRail");if(!rail)return;
+ catalogueFastScrollActive=true;rail.setPointerCapture?.(e.pointerId);catalogueFastScrollMove(e);
 }
+function catalogueFastScrollEnd(){catalogueFastScrollActive=false;const bubble=$("catalogueFastScrollBubble");if(bubble)bubble.style.display="none"}
 function renderCatalogueProducts(){
  const box=$("catalogueProductResults");if(!box)return;
- catalogueProductShown=0;
- box.innerHTML='<p id="catalogueProductCount" class="muted" style="padding:8px 2px">Showing 0 of '+catalogueProductFiltered.length.toLocaleString()+' catalogue medicines</p><div id="catalogueProductScroll" style="position:relative;height:72vh;min-height:420px;max-height:850px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 48px 12px 0;scrollbar-width:thin;scrollbar-color:#8da9c2 #eaf1f7;border:1px solid var(--line);border-radius:12px"><div id="catalogueProductItems"></div><p id="catalogueProductMore" class="muted" style="text-align:center;padding:12px;font-size:12px"></p><div style="position:sticky;float:right;right:0;bottom:42%;margin-right:-44px;margin-top:-88px;display:flex;flex-direction:column;gap:8px;z-index:5"><button type="button" class="secondary" aria-label="Scroll to top" title="উপরে যান" onclick="scrollCatalogueProducts(&quot;top&quot;)" style="min-width:38px;padding:9px;border-radius:20px">↑</button><button type="button" class="secondary" aria-label="Scroll down" title="নিচে যান" onclick="scrollCatalogueProducts(420)" style="min-width:38px;padding:9px;border-radius:20px">↓</button><button type="button" class="secondary" aria-label="Scroll to bottom" title="শেষে যান" onclick="scrollCatalogueProducts(&quot;bottom&quot;)" style="min-width:38px;padding:9px;border-radius:20px">⇊</button></div></div>'+(catalogueProductFiltered.length?'':'<p class="muted">কোনো Catalogue পণ্য পাওয়া যায়নি।</p>');
+ catalogueProductShown=0;catalogueProductStart=0;
+ box.innerHTML='<p id="catalogueProductCount" class="muted" style="padding:8px 2px">Showing 0 of '+catalogueProductFiltered.length.toLocaleString()+' catalogue medicines</p><div id="catalogueProductScroll" style="position:relative;height:72vh;min-height:420px;max-height:850px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 28px 12px 0;scrollbar-width:thin;scrollbar-color:#8da9c2 #eaf1f7;border:1px solid var(--line);border-radius:12px"><div id="catalogueProductItems"></div><p id="catalogueProductMore" class="muted" style="text-align:center;padding:12px;font-size:12px"></p><div id="catalogueFastScrollRail" aria-label="Alphabet fast scroll" style="position:absolute;right:2px;top:8px;bottom:8px;width:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;border-radius:14px;background:#eaf1f7cc;color:#42617c;font-size:9px;font-weight:800;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;z-index:6" onpointerdown="catalogueFastScrollStart(event)" onpointermove="catalogueFastScrollMove(event)" onpointerup="catalogueFastScrollEnd()" onpointercancel="catalogueFastScrollEnd()">'+CATALOGUE_FAST_INDEX.map(x=>'<span style="pointer-events:none">'+x+'</span>').join("")+'</div><div id="catalogueFastScrollBubble" style="display:none;position:absolute;right:34px;top:45%;width:54px;height:54px;align-items:center;justify-content:center;border-radius:14px;background:#365b78;color:#fff;font-size:22px;font-weight:800;box-shadow:0 3px 12px #0003;z-index:7;pointer-events:none"></div></div>'+(catalogueProductFiltered.length?'':'<p class="muted">কোনো Catalogue পণ্য পাওয়া যায়নি।</p>');
  const sc=$("catalogueProductScroll");if(sc)sc.addEventListener("scroll",catalogueProductScrollCheck,{passive:true});
  appendCatalogueProducts();
 }async function addCatalogueProduct(id){
