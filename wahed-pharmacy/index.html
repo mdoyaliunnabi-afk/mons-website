@@ -2609,6 +2609,15 @@ body.theme-light header #headerCartButton{
 }
 </style>
 
+
+<style id="wahed-catalogue-add-button-fit-v1">
+/* Keep catalogue action buttons inside each medicine card on narrow screens. */
+#view .save-product-btn{box-sizing:border-box!important;max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;flex:1 1 145px!important;align-self:stretch!important;text-align:center!important;padding-left:9px!important;padding-right:9px!important}
+#view #catalogueProductItems article.panel{box-sizing:border-box!important;max-width:100%!important;min-width:0!important;overflow:hidden!important}
+#view #catalogueProductItems article.panel>div{min-width:0!important;max-width:100%!important}
+#view #catalogueProductItems article.panel>div>div:last-child{display:flex!important;flex-wrap:wrap!important;min-width:0!important;max-width:100%!important;align-items:stretch!important}
+@media(max-width:480px){#view #catalogueProductItems article.panel{gap:8px!important;padding:9px!important}#view #catalogueProductItems article.panel img{width:62px!important;height:62px!important;flex:0 0 62px!important}#view #catalogueProductItems .save-product-btn,#view #catalogueProductItems article.panel button.secondary{flex:1 1 100%!important;width:100%!important;max-width:100%!important;min-height:38px!important;font-size:12px!important}}
+</style>
 </body></html>`;
   w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500);
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
