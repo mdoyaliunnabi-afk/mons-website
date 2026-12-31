@@ -5417,4 +5417,41 @@ body.theme-light #view table tbody tr:hover td{background:#eeeaf8!important}
 body.theme-light #view .product-row,body.theme-light #view .product-item,body.theme-light #view .history-row,body.theme-light #view .list-row{background:#fff!important;color:#34334d!important;border-color:#e8e4f0!important}
 body.theme-light #view .product-row:nth-child(even),body.theme-light #view .product-item:nth-child(even),body.theme-light #view .history-row:nth-child(even),body.theme-light #view .list-row:nth-child(even){background:#f7f5fc!important}
 </style>
+
+<style id="wahed-remove-blue-buttons-final">
+/* Force every light-mode app action button to use pale colors, overriding older page-specific styles */
+body.theme-light #view button,
+body.theme-light #view .btn,
+body.theme-light #view input[type="button"],
+body.theme-light #view input[type="submit"],
+body.theme-light #settingsMenu button,
+body.theme-light #appMenu button{
+  background:#eae8f2!important;background-image:none!important;
+  color:#49475f!important;border:1px solid #d9d6e6!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+body.theme-light #view button.secondary,
+body.theme-light #settingsMenu button.secondary,
+body.theme-light #appMenu button.secondary{
+  background:#eaf3ef!important;color:#456b60!important;border-color:#d6e7df!important;
+}
+body.theme-light #view button.danger,
+body.theme-light #settingsMenu button.danger,
+body.theme-light #appMenu button.danger{
+  background:#fae9eb!important;color:#99515b!important;border-color:#f0d3d7!important;
+}
+body.theme-light #view button.active,
+body.theme-light #view button.selected,
+body.theme-light #view button[aria-pressed="true"]{
+  background:#e4e0f1!important;color:#514a78!important;border-color:#cfc8e3!important;
+}
+body.theme-light #view button:hover,
+body.theme-light #settingsMenu button:hover,
+body.theme-light #appMenu button:hover{background:#e1deeb!important;filter:none!important}
+body.theme-light #view button:disabled{background:#f2f1f5!important;color:#aaa8b6!important;border-color:#e8e6ed!important}
+body.theme-light .bottom-tools button,
+body.theme-light .nav button{background:#fff!important;color:#55536c!important;border-color:#e5e1ee!important;box-shadow:none!important}
+body.theme-light .bottom-tools button.active,
+body.theme-light .nav button.active{background:#e9e5f6!important;color:#514a79!important;border-color:#d6cfee!important}
+</style>
 </body></html>
