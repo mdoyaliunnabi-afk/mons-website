@@ -2645,8 +2645,11 @@ function returnsPage(v){
 }
 function stockPage(v){
  const now=new Date(),soon=new Date();
- // Show every saved product, even when it does not have a stock batch yet.
- const stockRows=products.flatMap(p=>{
+ // Show only products manually added to this shop; hide the full medicine catalogue and archived products.
+ const shopProducts=products.filter(p=>isShopProduct(p)&&p.is_active!==false);
+ const shopIds=new Set(shopProducts.map(p=>String(p.id)));
+ const shopBatches=batches.filter(b=>shopIds.has(String(b.product_id)));
+ const stockRows=shopProducts.flatMap(p=>{
   const productBatches=batches.filter(b=>String(b.product_id)===String(p.id));
   if(!productBatches.length){
    return [[esc(p.name||"—"),'<span class="muted">No batch</span>','—',0,'—','—','<span class="pill">No stock batch</span>','—','<span class="muted">Purchase / Add stock</span>']];
@@ -2660,7 +2663,7 @@ function stockPage(v){
    return [esc(p.name||"—"),esc(b.batch_no),fmt(b.expiry_date),b.quantity,money(b.cost_price),money(b.sale_price),status,'<button type="button" class="secondary wahed-view-receipt" data-id="'+esc(b.id)+'" onclick="showStockReceipt(this.dataset.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2.2-1.6L13.5 21l-2-1.6L9.2 21 6 19.2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>View Receipt</span></button>',userRole==="seller"?sellerRequest:action];
   });
  });
- v.innerHTML='<h2>Stock & Batch / Expiry</h2><p class="muted">All Products: '+products.length+' · Stock Batches: '+batches.length+'</p>'+table(["Product","Batch","Expiry","Qty","Cost","Sale","Status","Receipt","Action"],stockRows);
+ v.innerHTML='<h2>Stock & Batch / Expiry</h2><p class="muted">My Products: '+shopProducts.length+' · Stock Batches: '+shopBatches.length+'</p>'+table(["Product","Batch","Expiry","Qty","Cost","Sale","Status","Receipt","Action"],stockRows);
 }
 async function requestStockDelete(id){
  if(userRole!=="seller"||!user||!navigator.onLine){msg("Owner Login ও Internet প্রয়োজন।",true);return}
