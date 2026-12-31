@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v369-soft-blue-header";
+const CACHE="wahed-pos-v370-dosage-form-icons";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
