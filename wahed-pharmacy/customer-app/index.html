@@ -455,6 +455,11 @@ showCustomerLogin();load();
 <script>
 let wahedInstallPrompt = null;
 const wahedInstallButton = document.getElementById("installCustomerApp");
+if (wahedInstallButton) {
+  wahedInstallButton.hidden = false;
+  wahedInstallButton.setAttribute("aria-label", "Download and install Wahed Pharmacy");
+  wahedInstallButton.title = "Download / Install Wahed Pharmacy";
+}
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   wahedInstallPrompt = event;
@@ -462,27 +467,41 @@ window.addEventListener("beforeinstallprompt", event => {
 });
 window.addEventListener("appinstalled", () => {
   wahedInstallPrompt = null;
-  if (wahedInstallButton) wahedInstallButton.hidden = true;
+  if (wahedInstallButton) {
+    wahedInstallButton.textContent = "✓";
+    wahedInstallButton.title = "Wahed Pharmacy installed";
+    wahedInstallButton.setAttribute("aria-label", "Wahed Pharmacy installed");
+  }
 });
 if (wahedInstallButton) {
   wahedInstallButton.addEventListener("click", async () => {
-    if (!wahedInstallPrompt) {
-      alert("Chrome-এর তিন ডট মেনু থেকে Install app চাপুন। যদি Install app চাপলে শুধু পেজ খোলে, Chrome-এর Site settings থেকে এই সাইটের data clear করে পেজটি আবার খুলুন।");
+    if (wahedInstallPrompt) {
+      try {
+        await wahedInstallPrompt.prompt();
+        const choice = await wahedInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          wahedInstallButton.textContent = "✓";
+          wahedInstallButton.title = "Wahed Pharmacy installed";
+        } else {
+          wahedInstallButton.textContent = "⬇";
+          wahedInstallButton.title = "Tap to install Wahed Pharmacy";
+        }
+      } catch (error) {
+        console.error("Install prompt failed:", error);
+        alert("ইনস্টল অপশন খোলা যায়নি। Chrome-এ পেজটি খুলে আবার Download আইকনে চাপুন।");
+      } finally {
+        wahedInstallPrompt = null;
+      }
       return;
     }
-    try {
-      await wahedInstallPrompt.prompt();
-      const choice = await wahedInstallPrompt.userChoice;
-      if (choice && choice.outcome === "accepted" && wahedInstallButton) {
-        wahedInstallButton.textContent = "✓";
-        wahedInstallButton.title = "App installed";
-      }
-    } catch (error) {
-      console.error("Install prompt failed:", error);
-      alert("অ্যাপ ইনস্টল করা যাচ্ছে না। Chrome আপডেট করে আবার চেষ্টা করুন।");
-    } finally {
-      wahedInstallPrompt = null;
-    }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isAndroid = /android/i.test(navigator.userAgent);
+    const help = isIOS
+      ? "iPhone-এ Safari দিয়ে এই পেজ খুলুন। Share আইকনে চাপুন, তারপর Add to Home Screen নির্বাচন করে Add চাপুন।"
+      : isAndroid
+        ? "Android-এ Chrome দিয়ে এই পেজ খুলুন। Download আইকনে আবার চাপুন। Install অপশন না এলে Chrome-এর ⋮ মেনু থেকে Install app নির্বাচন করুন; সেটি না থাকলে Add to Home screen চাপুন।"
+        : "এই পেজটি Chrome বা Edge-এ খুলুন। Address bar-এর Install আইকন অথবা ব্রাউজারের মেনু থেকে Install Wahed Pharmacy নির্বাচন করুন।";
+    alert("Wahed Pharmacy ইনস্টল করুন\n\n" + help + "\n\nইনস্টল হলে অ্যাপটি ফোনের Apps তালিকায় ও Home Screen-এ পাওয়া যাবে।");
   });
 }
 if ("serviceWorker" in navigator) {
