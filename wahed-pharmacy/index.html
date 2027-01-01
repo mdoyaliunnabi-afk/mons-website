@@ -1464,7 +1464,8 @@ function addPagePdfActions(view){
   clone.querySelectorAll(".hidden,[hidden]").forEach(el=>el.remove());
   const wrap=document.createElement("div");
   wrap.className="wahed-pdf-capture";
-  wrap.style.cssText="position:fixed;left:0;top:0;width:1100px;max-width:none;min-height:100px;background:#fff;color:#17243b;padding:16px;box-sizing:border-box;z-index:2147483647;opacity:1;visibility:visible;display:block;overflow:visible;pointer-events:none";
+  wrap.style.cssText="position:absolute;left:0;top:0;width:1100px;max-width:none;min-height:100px;background:#fff;color:#17243b;padding:16px;box-sizing:border-box;z-index:99999;opacity:1;visibility:visible;display:block;overflow:visible;pointer-events:none;transform:none;contain:none";
+  clone.style.cssText+=";display:block!important;visibility:visible!important;position:static!important;left:auto!important;top:auto!important;width:1068px!important;max-width:none!important;min-height:80px!important;height:auto!important;overflow:visible!important;opacity:1!important;transform:none!important;background:#fff!important;color:#17243b!important";
   wrap.innerHTML='<h1 style="font:bold 20px Arial;margin:0 0 10px">Wahed Pharmacy — '+esc(page)+'</h1><p style="font:12px Arial;margin:0 0 12px">Generated: '+esc(new Date().toLocaleString())+'</p>';
   wrap.appendChild(clone);
   document.body.appendChild(wrap);
@@ -1497,7 +1498,8 @@ function addPagePdfActions(view){
    }
    wrap=makePrintable();
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   await window.html2pdf().set({margin:[8,8,10,8],filename:"wahed-"+page.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+new Date().toISOString().slice(0,10)+".pdf",image:{type:"jpeg",quality:.96},html2canvas:{scale:1.5,useCORS:true,backgroundColor:"#fff",logging:false,scrollY:0,windowWidth:1100},jsPDF:{unit:"mm",format:"a4",orientation:"landscape",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr","thead","h1","h2","h3"]}}).from(wrap).save();
+   if(!wrap.isConnected||wrap.innerText.trim().length<20)throw Error("PDF-এর জন্য পেজের তথ্য পাওয়া যায়নি।");
+   await window.html2pdf().set({margin:[8,8,10,8],filename:"wahed-"+page.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+new Date().toISOString().slice(0,10)+".pdf",image:{type:"jpeg",quality:.96},html2canvas:{scale:1.5,useCORS:true,backgroundColor:"#fff",logging:false,scrollX:0,scrollY:0,windowWidth:1100,windowHeight:Math.max(900,wrap.scrollHeight),removeContainer:true},jsPDF:{unit:"mm",format:"a4",orientation:"landscape",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr","thead","h1","h2","h3"]}}).from(wrap).save();
    btn.textContent="✓ PDF Saved";
   }catch(e){alert("PDF সেভ হয়নি: "+(e&&e.message||e));btn.textContent="⬇ Save PDF"}
   finally{wrap?.remove();btn.disabled=false}
