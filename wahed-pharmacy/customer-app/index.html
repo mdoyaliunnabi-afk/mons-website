@@ -274,11 +274,15 @@ $("customerMapLink").addEventListener("change",()=>{const url=$("customerMapLink
 const cartSubtotal=()=>Object.entries(cart).reduce((sum,[id,qty])=>{const p=medicines.find(x=>x.id===id);return sum+(p?Number(p.sale_price||0)*qty:0)},0);
 const cashoutFee=()=>0;
 function updatePaymentPanel(){
+ const cartProducts=Object.keys(cart).map(id=>medicines.find(p=>p.id===id)).filter(Boolean);
+ const hasStockout=cartProducts.some(p=>!p.in_stock);
+ const bkRadio=document.querySelector('input[name="paymentMethod"][value="bKash"]');
+ if(bkRadio){bkRadio.disabled=hasStockout;if(hasStockout)document.querySelector('input[name="paymentMethod"][value="COD"]').checked=true;}
  const bk=selectedPaymentMethod()==="bKash";
  $("bkashFields").style.display=bk?"block":"none";$("codInfo").style.display=bk?"none":"block";
  $("sendOrder").textContent=bk?"Place Order with bKash Details":"Place Cash on Delivery Order";
  const sub=cartSubtotal(),fee=0;
- $("orderTotals").innerHTML='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Medicine Subtotal</span><b>'+money(sub)+'</b></div>'+(bk?'':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery Fee</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>Grand Total</b><b>'+money(sub+fee)+'</b></div>';
+ $("orderTotals").innerHTML=(hasStockout?'<div style="background:#fff4e5;color:#8a4b08;border-radius:9px;padding:9px;margin-bottom:9px;font-weight:700">Stock Out ওষুধ আছে। ডেলিভারি কমপক্ষে ২৪ ঘণ্টা লাগবে। WhatsApp-এ দাম ও স্টক নিশ্চিত করা হবে।</div>':'')+'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Medicine Subtotal'+(hasStockout?' (আনুমানিক)':'')+'</span><b>'+money(sub)+'</b></div>'+(bk?'':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery Fee</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>Grand Total</b><b>'+money(sub+fee)+'</b></div>';
 }
 const CUSTOMER_SESSION_KEY="wahed_customer_session_v1";
 function showCustomerLogin(){
@@ -431,11 +435,12 @@ $("sendOrder").onclick=async()=>{
   }
   let msg="আসসালামু আলাইকুম, Wahed Pharmacy-তে Order করতে চাই।%0AOrder নম্বর: "+encodeURIComponent(orderRef)+"%0A%0A";
   msg+="নাম: "+encodeURIComponent(name)+"%0Aমোবাইল: "+encodeURIComponent(phone)+"%0AAddress: "+encodeURIComponent($("customerAddress").value.trim()||"Not provided")+(customerLocationUrl?"%0AGoogle Maps লোকেশন: "+encodeURIComponent(customerLocationUrl):"")+"%0A%0AMedicine List:%0A";
-  let total=0;items.forEach(({p,qty},i)=>{const line=Number(p.sale_price)*qty;total+=line;msg+=(i+1)+". "+encodeURIComponent(p.name)+" — "+qty+" × ৳"+Number(p.sale_price).toFixed(2)+" = ৳"+line.toFixed(2)+"%0A"});
+  let total=0;let hasStockout=false;items.forEach(({p,qty},i)=>{const line=p.sale_price==null?null:Number(p.sale_price)*qty;total+=line||0;if(!p.in_stock)hasStockout=true;msg+=(i+1)+". "+encodeURIComponent(p.name)+" — "+qty+" × "+(line==null?"দাম নিশ্চিত হবে":"৳"+Number(p.sale_price).toFixed(2)+" = ৳"+line.toFixed(2))+(p.in_stock?"":" · STOCK OUT") +"%0A"});
   const fee=Number(data.cashout_fee||0),payable=Number(data.payment_amount||data.total||total);
   msg+="%0Aপেমেন্ট পদ্ধতি: "+encodeURIComponent(method==="bKash"?"bKash":"Cash on Delivery")+"%0A";
+  if(hasStockout)msg+="⚠️ STOCK OUT: এই অর্ডারের ডেলিভারি কমপক্ষে ২৪ ঘণ্টা। ফার্মেসি WhatsApp-এ স্টক ও চূড়ান্ত দাম নিশ্চিত করবে।%0A";
   if(method==="bKash")msg+="bKash নম্বর: 01902322241%0ACash Out চার্জ: ৳"+fee.toFixed(2)+"%0Aপেমেন্ট পাঠানো নম্বর: "+encodeURIComponent(paymentSender)+"%0ATrxID: "+encodeURIComponent(paymentTrx)+"%0Aস্ক্রিনশট: POS-এ আপলোড করা হয়েছে%0A";
-  msg+="ওষুধের মোট: ৳"+Number(data.total||total).toFixed(2)+"%0Aসর্বমোট: ৳"+payable.toFixed(2)+"%0Aনোট: "+encodeURIComponent($("customerNote").value.trim()||"নেই")+"%0A%0Aদয়া করে Order নিশ্চিত করবেন।";
+  msg+="ওষুধের মোট (চূড়ান্ত দাম নিশ্চিত হবে): ৳"+Number(data.total||total).toFixed(2)+"%0Aসর্বমোট (চূড়ান্ত দাম নিশ্চিত হবে): ৳"+payable.toFixed(2)+"%0Aনোট: "+encodeURIComponent($("customerNote").value.trim()||"নেই")+"%0A%0Aদয়া করে অর্ডার ও দাম নিশ্চিত করবেন।"
   if(waWindow)waWindow.location.href="https://wa.me/"+WHATSAPP+"?text="+msg;
   $("trackOrderRef").value=orderRef;$("trackMobile").value=phone;$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});await trackOrder();alert("আপনার Order জমা হয়েছে। Order নম্বর: "+orderRef+"। এই নম্বর ও মোবাইল দিয়ে পরে যেকোনো সময় Order ট্র্যাক করতে পারবেন।");
   cart={};updateCart();$("modal").classList.remove("open");$("customerName").value="";$("customerPhone").value="";$("customerAddress").value="";$("customerMapLink").value="";setCustomerLocation("");$("customerNote").value="";$("paymentSender").value="";$("paymentTrx").value="";$("paymentProof").value="";
