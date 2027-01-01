@@ -1487,22 +1487,9 @@ function addPagePdfActions(view){
   w.onload=()=>setTimeout(printNow,250);
   setTimeout(()=>{try{printNow()}catch(e){}},700);
  };
- bar.querySelector("#wahedPageSavePdf").onclick=async()=>{
-  const btn=bar.querySelector("#wahedPageSavePdf");btn.disabled=true;btn.textContent="PDF তৈরি হচ্ছে…";let wrap;
-  try{
-   if(!window.html2pdf){
-    const urls=["https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js","https://unpkg.com/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js","https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js"];
-    let loaded=false;
-    for(const url of urls){try{await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=url;s.onload=resolve;s.onerror=()=>{s.remove();reject(Error("load failed"))};document.head.appendChild(s)});if(window.html2pdf){loaded=true;break}}catch(e){}}
-    if(!loaded)throw Error("PDF লাইব্রেরি লোড হয়নি। Internet সংযোগ পরীক্ষা করুন।");
-   }
-   wrap=makePrintable();
-   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   if(!wrap.isConnected||wrap.innerText.trim().length<20)throw Error("PDF-এর জন্য পেজের তথ্য পাওয়া যায়নি।");
-   await window.html2pdf().set({margin:[8,8,10,8],filename:"wahed-"+page.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+new Date().toISOString().slice(0,10)+".pdf",image:{type:"jpeg",quality:.96},html2canvas:{scale:1.5,useCORS:true,backgroundColor:"#fff",logging:false,scrollX:0,scrollY:0,windowWidth:1100,windowHeight:Math.max(900,wrap.scrollHeight),removeContainer:true},jsPDF:{unit:"mm",format:"a4",orientation:"landscape",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr","thead","h1","h2","h3"]}}).from(wrap).save();
-   btn.textContent="✓ PDF Saved";
-  }catch(e){alert("PDF সেভ হয়নি: "+(e&&e.message||e));btn.textContent="⬇ Save PDF"}
-  finally{wrap?.remove();btn.disabled=false}
+ bar.querySelector("#wahedPageSavePdf").onclick=()=>{
+  // Use the already-working browser print pipeline; on Android choose Save as PDF.
+  bar.querySelector("#wahedPagePrintPdf")?.click();
  };
 }
 
@@ -3582,51 +3569,7 @@ async function start(){
   authMessage(err.message||"Saved Login restore হয়নি। আবার চেষ্টা করুন।",true);
  }finally{if(boot)boot.classList.add("hidden")}
 }
-// App-wide pull-to-refresh: works on every authenticated page.
-let pullStartY=0,pullStartX=0,pullBusy=false,pullTracking=false,pullDistance=0;
-const pullHint=document.createElement("div");
-pullHint.id="pullRefreshHint";
-pullHint.textContent="↓ Refresh করতে নিচে টানুন";
-pullHint.style.cssText="display:none;position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:30;background:#fff;color:#5b21b6;border:1px solid #e8def8;border-radius:24px;padding:9px 16px;box-shadow:0 4px 16px #30105b22;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none";
-document.body.appendChild(pullHint);
-function movePullScreen(distance,animate=false){
- const y=Math.max(0,Math.min(110,distance));
- const style=animate?"transform .22s ease-out":"none";
- for(const el of [$("app")]){
-  if(el){el.style.transition=style;el.style.transform=y? "translate3d(0,"+y+"px,0)":"";}
- }
-}
-function resetPullScreen(){movePullScreen(0,true);pullDistance=0;}
-window.addEventListener("touchstart",e=>{
- const app=$("app");
- if(!user||!app||!app.contains(e.target)||window.scrollY>2||!e.touches?.length||pullBusy)return;
- pullStartY=e.touches[0].clientY;pullStartX=e.touches[0].clientX;pullTracking=true;
-},{passive:true});
-window.addEventListener("touchmove",e=>{
- if(!pullTracking||!user||!e.touches?.length)return;
- const dy=e.touches[0].clientY-pullStartY,dx=e.touches[0].clientX-pullStartX;
- if(dy>8&&Math.abs(dy)>Math.abs(dx)&&window.scrollY<=0){
-  e.preventDefault();
-  pullDistance=Math.min(110,dy*.65);
-  movePullScreen(pullDistance);
-  pullHint.style.display="block";
-  pullHint.textContent=pullDistance>=58?"↻ ছেড়ে দিন—Refresh হবে":"↓ টানলে স্ক্রিন নিচে নামবে";
- }
-},{passive:false});
-window.addEventListener("touchend",async e=>{
- if(!pullTracking)return;
- pullTracking=false;
- const dy=e.changedTouches?.length?e.changedTouches[0].clientY-pullStartY:0;
- const dx=e.changedTouches?.length?e.changedTouches[0].clientX-pullStartX:0;
- pullStartY=0;pullStartX=0;
- if(!user||pullBusy||dy<75||Math.abs(dx)>Math.abs(dy)||!navigator.onLine){
-  resetPullScreen();pullHint.style.display="none";return;
- }
- pullBusy=true;pullHint.textContent="↻ ডাটা Refresh হচ্ছে…";resetPullScreen();
- try{await load();pullHint.textContent="✓ Refresh সম্পন্ন"}catch(err){pullHint.textContent="Refresh হয়নি—আবার চেষ্টা করুন"}
- setTimeout(()=>{pullHint.style.display="none";pullBusy=false},1400);
-},{passive:true});
-window.addEventListener("touchcancel",()=>{pullTracking=false;pullStartY=0;pullStartX=0;resetPullScreen();pullHint.style.display="none"},{passive:true});
+// Pull-to-refresh gesture removed; use the normal browser/app controls to refresh.
 // Auth is initialized once by start(); avoid calling getSession() from inside the auth callback.
 function updateWifiOnlyStatus(){
  const online=navigator.onLine;
