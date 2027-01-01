@@ -1909,13 +1909,23 @@ function medicineCataloguePage(v){
 let catalogueProductFiltered=[],catalogueProductShown=0,catalogueProductStart=0,catalogueFastScrollActive=false;
 const CATALOGUE_PRODUCT_BATCH_SIZE=50;
 const CATALOGUE_FAST_INDEX=["0–9",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-let catalogueProductSerials=new Map();
+let catalogueProductSerials=new Map(),catalogueProductIndex=[],catalogueProductSearchIndex=[];
+function prepareCatalogueProductIndex(){
+ catalogueProductIndex=products.filter(p=>p.is_catalogue===true).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"en",{sensitivity:"base",numeric:true}));
+ catalogueProductSerials=new Map();catalogueProductSearchIndex=[];
+ catalogueProductIndex.forEach((p,i)=>{
+  catalogueProductSerials.set(String(p.id),i+1);
+  catalogueProductSearchIndex.push({product:p,search:[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode,p.category].map(x=>String(x||"").toLowerCase()).join(" ")});
+ });
+}
 function filterCatalogueProducts(){
  const q=String($("catalogueProductSearch")?.value||"").trim().toLowerCase();
  catalogueProductStart=0;catalogueProductShown=0;
- const all=products.filter(p=>p.is_catalogue===true).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"en",{sensitivity:"base",numeric:true}));
- catalogueProductSerials=new Map(all.map((p,i)=>[String(p.id),i+1]));
- catalogueProductFiltered=all.filter(p=>!q||( /^\\d+$/.test(q)?catalogueProductSerials.get(String(p.id))===Number(q):[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode,p.category].some(x=>String(x||"").toLowerCase().includes(q))));
+ if(!catalogueProductIndex.length)prepareCatalogueProductIndex();
+ const serialQuery=/^\\d+$/.test(q)?Number(q):0;
+ catalogueProductFiltered=!q?catalogueProductIndex:serialQuery
+  ?(catalogueProductIndex[serialQuery-1]?[catalogueProductIndex[serialQuery-1]]:[])
+  :catalogueProductSearchIndex.filter(x=>x.search.includes(q)).map(x=>x.product);
  renderCatalogueProducts();
 }
 function catalogueFormVisual(p){
