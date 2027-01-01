@@ -1442,6 +1442,7 @@ function addPagePdfActions(view){
  const makePrintable=()=>{
   const clone=view.cloneNode(true);
   clone.querySelector("#wahedPagePdfActions")?.remove();
+  clone.querySelectorAll("button.product-detail-link").forEach(el=>el.replaceWith(...Array.from(el.childNodes)));
   clone.querySelectorAll("button,input,select,textarea").forEach(el=>el.remove());
   clone.querySelectorAll("header,.nav,.bottom-tools,.foot,#appMenu,#settingsMenu,.no-print,[data-no-print],.actions,.page-actions").forEach(el=>el.remove());
   clone.querySelectorAll("[onclick]").forEach(el=>el.removeAttribute("onclick"));
