@@ -1,0 +1,26 @@
+{
+  "id": "/mons-website/wahed-pharmacy/customer-app/",
+  "name": "Wahed Pharmacy Customer App",
+  "short_name": "Wahed Customer",
+  "start_url": "/mons-website/wahed-pharmacy/customer-app/",
+  "scope": "/mons-website/wahed-pharmacy/customer-app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7fc",
+  "theme_color": "#1559b7",
+  "description": "Wahed Pharmacy customer medicine catalogue, cart, ordering and order tracking.",
+  "icons": [
+    {
+      "src": "../customer-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../customer-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
