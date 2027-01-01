@@ -2897,17 +2897,28 @@ function downloadCustomerDuePDF(){
  (rows||'<p>কোনো কাস্টমার নেই।</p>')+'</main></body></html>';
  w.document.open();w.document.write(html);w.document.close();w.focus();
 }
+var customerSubPage="";
+function openCustomerSubPage(which){customerSubPage=which;render();}
+function closeCustomerSubPage(){customerSubPage="";render();}
 function customerPage(v){
  const today=new Date().toISOString().slice(0,10);
+ if(customerSubPage==="new"){
+  v.innerHTML='<h2>＋ নতুন কাস্টমার যোগ করুন</h2><button type="button" class="secondary" onclick="closeCustomerSubPage()">← Customers-এ ফিরুন</button><div class="panel">'+
+  '<div class="row">'+formField("personName","কাস্টমারের নাম")+formField("personPhone","মোবাইল নম্বর")+formField("personAddr","ঠিকানা")+
+  '<div class="field"><label for="personOpeningDue">আগের বাকি (Opening Due) ৳</label><input id="personOpeningDue" type="number" min="0" step="0.01" value="0" placeholder="আগের পাওনা থাকলে লিখুন"></div>'+
+  '<button type="button" onclick="savePerson(\'pharmacy_customers\')">কাস্টমার সংরক্ষণ</button></div><p id="notice"></p></div>';return;
+ }
+ if(customerSubPage==="payment"){
+  v.innerHTML='<h2>৳ বাকি টাকা গ্রহণ / Payment Entry</h2><button type="button" class="secondary" onclick="closeCustomerSubPage()">← Customers-এ ফিরুন</button><div class="panel"><div class="row"><div class="field"><label for="custPayCustomer">কাস্টমার নির্বাচন</label><select id="custPayCustomer"><option value="">কাস্টমার নির্বাচন করুন</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' — বাকি '+money(customerBalance(c))+'</option>').join("")+'</select></div>'+
+  '<div class="field"><label for="custPayAmount">জমা টাকা ৳</label><input id="custPayAmount" type="number" min="0.01" step="0.01" placeholder="কত টাকা পেয়েছেন"></div>'+
+  '<div class="field"><label for="custPayDate">টাকা জমার তারিখ</label><input id="custPayDate" type="date" value="'+today+'"></div>'+
+  '<div class="field"><label for="custPayNote">নোট (ঐচ্ছিক)</label><input id="custPayNote" placeholder="যেমন: নগদ / বিকাশ"></div>'+
+  '<button type="button" onclick="saveCustomerPayment()">পেমেন্ট সংরক্ষণ</button></div></div>';return;
+ }
  v.innerHTML='<h2>Customers — কাস্টমার ও বাকি</h2>'+
- '<div class="panel"><h3>＋ নতুন কাস্টমার যোগ করুন</h3><div class="row">'+formField("personName","কাস্টমারের নাম")+formField("personPhone","মোবাইল নম্বর")+formField("personAddr","ঠিকানা")+
- '<div class="field"><label for="personOpeningDue">আগের বাকি (Opening Due) ৳</label><input id="personOpeningDue" type="number" min="0" step="0.01" value="0" placeholder="আগের পাওনা থাকলে লিখুন"></div>'+
- '<button type="button" onclick="savePerson(\'pharmacy_customers\')">কাস্টমার সংরক্ষণ</button></div><p id="notice"></p></div>'+
- '<div class="panel"><h3>৳ বাকি টাকা গ্রহণ / Payment Entry</h3><div class="row"><div class="field"><label for="custPayCustomer">কাস্টমার নির্বাচন</label><select id="custPayCustomer"><option value="">কাস্টমার নির্বাচন করুন</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' — বাকি '+money(customerBalance(c))+'</option>').join("")+'</select></div>'+
- '<div class="field"><label for="custPayAmount">জমা টাকা ৳</label><input id="custPayAmount" type="number" min="0.01" step="0.01" placeholder="কত টাকা পেয়েছেন"></div>'+
- '<div class="field"><label for="custPayDate">টাকা জমার তারিখ</label><input id="custPayDate" type="date" value="'+today+'"></div>'+
- '<div class="field"><label for="custPayNote">নোট (ঐচ্ছিক)</label><input id="custPayNote" placeholder="যেমন: নগদ / বিকাশ"></div>'+
- '<button type="button" onclick="saveCustomerPayment()">পেমেন্ট সংরক্ষণ</button></div></div>'+
+ '<div class="customer-entry-shortcuts" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 14px">'+
+ '<button type="button" class="secondary" style="min-height:48px;padding:8px 10px;font-size:13px" onclick="openCustomerSubPage(\'new\')">＋ নতুন কাস্টমার</button>'+
+ '<button type="button" class="secondary" style="min-height:48px;padding:8px 10px;font-size:13px" onclick="openCustomerSubPage(\'payment\')">৳ বাকি টাকা গ্রহণ</button></div>'+
  '<div class="panel"><div class="row" style="align-items:center;justify-content:space-between"><h3 style="margin:0">কাস্টমারের বাকি হিসাব</h3><button type="button" onclick="downloadCustomerDuePDF()">Download Full Customer Details & Due PDF</button></div>'+table(["নাম","মোবাইল","Call","আগের বাকি","বিক্রির বাকি","জমা","বর্তমান বাকি","Delete"],customers.map(c=>['<button type="button" class="customer-name-link" onclick="openCustomerDetails(\&#39;'+esc(c.id)+'\&#39;)">'+esc(c.name)+'</button>',esc(c.phone||"—"),phoneCallButton(c.phone),money(c.opening_due),money(customerSalesDue(c.id)),money(customerReceived(c.id)),money(customerBalance(c)),customerDeleteButton(c.id)]))+'</div>'+
  '<div class="panel"><h3>পেমেন্টের ইতিহাস</h3>'+table(["তারিখ","কাস্টমার","জমা টাকা","নোট","Delete"],customerPayments.slice().sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at)).map(p=>[fmt(p.paid_at),esc(p.customer_name||customers.find(c=>c.id===p.customer_id)?.name||"—"),money(p.amount),esc(p.note||"—"),recordDeleteButton("customer_payment",p.id)]))+'</div>';
  v.querySelectorAll("[data-delete-customer]").forEach(btn=>{btn.addEventListener("click",async()=>{if(btn.disabled)return;btn.disabled=true;try{await deleteCustomerRecord(btn.dataset.deleteCustomer)}catch(e){alert("Delete হয়নি: "+(e.message||String(e)))}finally{btn.disabled=false}})});
