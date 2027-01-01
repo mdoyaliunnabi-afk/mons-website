@@ -1,15 +1,15 @@
-const CACHE = "wahed-customer-independent-v1";
-const SHELL = ["./", "./index.html", "./customer-store.webmanifest"];
+const CACHE = "wahed-customer-independent-v6";
+const SHELL = ["./", "./index.html", "./customer-store.webmanifest", "../customer-icon-192.png", "../customer-icon-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    for (const path of SHELL) {
+    await Promise.all(SHELL.map(async path => {
       try {
         const response = await fetch(path, { cache: "reload" });
         if (response.ok) await cache.put(path, response);
       } catch (_) {}
-    }
+    }));
     await self.skipWaiting();
   })());
 });
@@ -27,6 +27,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
@@ -40,6 +41,22 @@ self.addEventListener("fetch", event => {
         const cache = await caches.open(CACHE);
         return await cache.match(request) || await cache.match("./index.html") ||
           new Response("ইন্টারনেট সংযোগ নেই। Customer App চালাতে Internet চালু করুন।", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
+      }
+    })());
+    return;
+  }
+
+  if (["style", "script", "image", "font"].includes(request.destination)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch (_) {
+        return new Response("", {status:504});
       }
     })());
   }
