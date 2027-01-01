@@ -1298,6 +1298,18 @@ async function refreshDashboard(){
  if(b){b.disabled=true;b.textContent="…"}
  try{await load()}finally{if(b){b.disabled=false;b.textContent="↻"}}
 }
+async function ensureExistingBatchNumbers(){
+ if(!user||!tenantOwnerId||!navigator.onLine||!Array.isArray(batches)||!batches.length)return;
+ const missing=batches.filter(b=>!String(b.batch_no||"").trim()&&b.id);
+ for(const b of missing){
+  const generated="AUTO-OLD-"+String(b.id).replace(/[^a-zA-Z0-9]/g,"").toUpperCase();
+  try{
+   const {data,error}=await db.from("pharmacy_batches").update({batch_no:generated}).eq("id",b.id).eq("owner_id",tenantOwnerId).select("id,batch_no").maybeSingle();
+   if(error)throw error;
+   if(data){b.batch_no=data.batch_no||generated}
+  }catch(e){console.warn("Legacy batch number backfill skipped for batch",b.id,e?.message||e)}
+ }
+}
 async function load(){
  if(!user)return;
  try{
@@ -1323,6 +1335,7 @@ async function load(){
    cloudStatus="দ্বিতীয় ধাপ: Stock ও হিসাব download হচ্ছে…";$("net").textContent=cloudStatus;syncHeaderCloudStatus();
    const otherRows=await Promise.all(names.map((n,i)=>fetchAllRows(n,order[i])));
    [batches,customers,suppliers,sales,saleItems,purchases,expenses,customerPayments,supplierPayments,supplierManualEntries,stockAdjustments,returns,returnItems,websiteOrders]=otherRows;
+   await ensureExistingBatchNumbers();
    wahedAccountsSynced=true;
    shouldRender=true;
   }
@@ -2150,7 +2163,7 @@ async function saveProduct(){
   if(!user||!["owner","seller"].includes(userRole))throw Error("অনুমোদিত Owner login প্রয়োজন");
   const created=await db.from("pharmacy_products").insert({...product,owner_id:tenantOwnerId}).select("id").single();if(created.error)throw created.error;
   const qty=stockUnit==="pieces"?stockAmount:stockAmount*pack;
-  if(qty>0){const invoiceNo="AUTO-STK-"+Date.now();const purchase=await db.rpc("pharmacy_record_purchase",{p_purchase:{supplier_id:null,invoice_no:invoiceNo,paid:0,note:"Initial Stock: "+name},p_items:[{product_id:created.data.id,batch_no:$("pbatch").value.trim()||"OPENING",expiry_date:$("pexpiry").value||null,quantity:qty,cost_price:buy,sale_price:sell}]});if(purchase.error){msg("Product তৈরি হয়েছে, কিন্তু Purchase Invoice তৈরি হয়নি: "+purchase.error.message,true);await load();return}}
+  if(qty>0){const invoiceNo="AUTO-STK-"+Date.now();const purchase=await db.rpc("pharmacy_record_purchase",{p_purchase:{supplier_id:null,invoice_no:invoiceNo,paid:0,note:"Initial Stock: "+name},p_items:[{product_id:created.data.id,batch_no:generateAutoStockBatchNumber(),expiry_date:$("pexpiry").value||null,quantity:qty,cost_price:buy,sale_price:sell}]});if(purchase.error){msg("Product তৈরি হয়েছে, কিন্তু Purchase Invoice তৈরি হয়নি: "+purchase.error.message,true);await load();return}}
   sessionStorage.removeItem("wahedProductDraft");await load();go("Products");msg(qty>0?"Product, Initial Stock এবং Purchase Invoice একসঙ্গে সংরক্ষণ হয়েছে।":"Product তৈরি হয়েছে; Initial Stock ০ থাকায় Purchase Invoice তৈরি হয়নি। Stock যোগ করলে Invoice তৈরি হবে।");
  }catch(e){msg(e.message||"Product save করা যায়নি",true)}
 }
@@ -2171,7 +2184,7 @@ async function saveProductEdits(){
   const name=$("editProductName").value.trim(),pack=Number($("editProductPackSize").value);
   const catalogueInitial=p.is_catalogue===true;
   const initialStock=catalogueInitial?{batch_no:$("editStockBatch")?.value.trim(),expiry_date:$("editStockExpiry")?.value||null,unit:$("editStockUnit")?.value||"boxes",qty:Number($("editStockQty")?.value),packStock:Number($("editStockPack")?.value),buy:Number($("editStockCost")?.value),sell:Number($("editStockSale")?.value)}:null;
-  if(catalogueInitial&&(!initialStock.batch_no||!Number.isInteger(initialStock.qty)||initialStock.qty<1||!Number.isInteger(initialStock.packStock)||initialStock.packStock<1||!Number.isFinite(initialStock.buy)||initialStock.buy<0||!Number.isFinite(initialStock.sell)||initialStock.sell<0))throw Error("Batch Number, Stock Quantity, Buy Price ও Sell Price পূরণ করুন।");
+  if(catalogueInitial&&(!Number.isInteger(initialStock.qty)||initialStock.qty<1||!Number.isInteger(initialStock.packStock)||initialStock.packStock<1||!Number.isFinite(initialStock.buy)||initialStock.buy<0||!Number.isFinite(initialStock.sell)||initialStock.sell<0))throw Error("Stock Quantity, Buy Price ও Sell Price পূরণ করুন।");
   if(!name)throw Error("Product name খালি রাখা যাবে না");
   if(!Number.isInteger(pack)||pack<1)throw Error("এক বক্সে পিসের সংখ্যা ১ বা তার বেশি পূর্ণসংখ্যা দিন");
   const barcode=$("editProductBarcode").value.trim()||null;
@@ -2205,7 +2218,7 @@ async function saveProductEdits(){
   Object.assign(p,updates);
   if(catalogueInitial){
    const quantity=initialStock.unit==="pieces"?initialStock.qty:initialStock.qty*initialStock.packStock,cost_price=initialStock.unit==="pieces"?initialStock.buy:initialStock.buy/initialStock.packStock,sale_price=initialStock.unit==="pieces"?initialStock.sell:initialStock.sell/initialStock.packStock,invoiceNo="CAT-OPEN-"+Date.now();
-   const {error:stockError}=await db.rpc("pharmacy_record_purchase",{p_purchase:{supplier_id:null,invoice_no:invoiceNo,paid:0,note:"Initial Stock: "+name},p_items:[{product_id:id,batch_no:initialStock.batch_no,expiry_date:initialStock.expiry_date,quantity,cost_price,sale_price}]});
+   const {error:stockError}=await db.rpc("pharmacy_record_purchase",{p_purchase:{supplier_id:null,invoice_no:invoiceNo,paid:0,note:"Initial Stock: "+name},p_items:[{product_id:id,batch_no:initialStock.batch_no||generateAutoStockBatchNumber(),expiry_date:initialStock.expiry_date,quantity,cost_price,sale_price}]});
    if(stockError){await db.from("pharmacy_products").update({is_catalogue:true}).eq("id",id).eq("owner_id",tenantOwnerId);p.is_catalogue=true;throw Error("Product তথ্য Save হয়েছে, কিন্তু Stock যোগ হয়নি: "+stockError.message)}
   }
   if(imageFile&&(!saved.image_url||saved.image_url!==updates.image_url))throw Error("Product তথ্য Save হয়েছে, কিন্তু ছবির URL Database-এ নিশ্চিত হয়নি।");
