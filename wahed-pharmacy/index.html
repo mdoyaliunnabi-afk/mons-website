@@ -1443,6 +1443,7 @@ function addPagePdfActions(view){
   const clone=view.cloneNode(true);
   clone.querySelector("#wahedPagePdfActions")?.remove();
   clone.querySelectorAll("button,input,select,textarea").forEach(el=>el.remove());
+  clone.querySelectorAll("header,.nav,.bottom-tools,.foot,#appMenu,#settingsMenu,.no-print,[data-no-print],.actions,.page-actions").forEach(el=>el.remove());
   clone.querySelectorAll("[onclick]").forEach(el=>el.removeAttribute("onclick"));
   clone.querySelectorAll(".hidden,[hidden]").forEach(el=>el.remove());
   const wrap=document.createElement("div");
@@ -1457,7 +1458,7 @@ function addPagePdfActions(view){
   const wrap=makePrintable();
   const w=window.open("","_blank");
   if(!w){wrap.remove();alert("Print খুলতে Popup অনুমতি দিন, তারপর আবার চেষ্টা করুন।");return}
-  const css='*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#17243b;font:12px Arial,sans-serif}body{padding:10mm}.wahed-print-title{font-size:20px;margin:0 0 5px}.wahed-print-date{font-size:10px;margin:0 0 12px;color:#555}table{width:100%;border-collapse:collapse}thead{display:table-header-group}tfoot{display:table-footer-group}tr,th,td{break-inside:avoid;page-break-inside:avoid}th,td{overflow-wrap:anywhere}button,input,select,textarea,.no-print{display:none!important}@page{size:A4 landscape;margin:8mm}@media print{body{padding:0}}';
+  const css='*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff!important;color:#17243b!important;font:12px Arial,sans-serif}body{padding:10mm}.wahed-print-title{font-size:20px;margin:0 0 5px}.wahed-print-date{font-size:10px;margin:0 0 12px;color:#555}#view{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#17243b!important}#view *{visibility:visible!important;box-shadow:none!important;position:static!important;transform:none!important}#view header,#view .nav,#view .bottom-tools,#view .foot,#view #appMenu,#view #settingsMenu,#view .no-print,#view [data-no-print],#view .actions,#view .page-actions,#view button,#view input,#view select,#view textarea{display:none!important}table{width:100%;border-collapse:collapse}thead{display:table-header-group}tfoot{display:table-footer-group}tr,th,td{break-inside:avoid;page-break-inside:avoid}th,td{overflow-wrap:anywhere}@page{size:A4 landscape;margin:8mm}@media print{body{padding:0}}';
   const title=w.document.createElement("h1");title.className="wahed-print-title";title.textContent="Wahed Pharmacy — "+page;
   const date=w.document.createElement("p");date.className="wahed-print-date";date.textContent="Generated: "+new Date().toLocaleString();
   const content=wrap.querySelector("#view")||wrap.lastElementChild||wrap;
