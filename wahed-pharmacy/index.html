@@ -2893,13 +2893,13 @@ function closeCustomerSubPage(){customerSubPage="";render();}
 function customerPage(v){
  const today=new Date().toISOString().slice(0,10);
  if(customerSubPage==="new"){
-  v.innerHTML='<h2>＋ নতুন কাস্টমার যোগ করুন</h2><button type="button" class="secondary" onclick="closeCustomerSubPage()">← Customers-এ ফিরুন</button><div class="panel">'+
+  v.innerHTML='<h2>＋ নতুন কাস্টমার যোগ করুন</h2><div class="panel">'+
   '<div class="row">'+formField("personName","কাস্টমারের নাম")+formField("personPhone","মোবাইল নম্বর")+formField("personAddr","ঠিকানা")+
   '<div class="field"><label for="personOpeningDue">আগের বাকি (Opening Due) ৳</label><input id="personOpeningDue" type="number" min="0" step="0.01" value="0" placeholder="আগের পাওনা থাকলে লিখুন"></div>'+
   '<button type="button" onclick="savePerson(\'pharmacy_customers\')">কাস্টমার সংরক্ষণ</button></div><p id="notice"></p></div>';return;
  }
  if(customerSubPage==="payment"){
-  v.innerHTML='<h2>৳ বাকি টাকা গ্রহণ / Payment Entry</h2><button type="button" class="secondary" onclick="closeCustomerSubPage()">← Customers-এ ফিরুন</button><div class="panel"><div class="row"><div class="field"><label for="custPayCustomer">কাস্টমার নির্বাচন</label><select id="custPayCustomer"><option value="">কাস্টমার নির্বাচন করুন</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' — বাকি '+money(customerBalance(c))+'</option>').join("")+'</select></div>'+
+  v.innerHTML='<h2>৳ বাকি টাকা গ্রহণ / Payment Entry</h2><div class="panel"><div class="row"><div class="field"><label for="custPayCustomer">কাস্টমার নির্বাচন</label><select id="custPayCustomer"><option value="">কাস্টমার নির্বাচন করুন</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' — বাকি '+money(customerBalance(c))+'</option>').join("")+'</select></div>'+
   '<div class="field"><label for="custPayAmount">জমা টাকা ৳</label><input id="custPayAmount" type="number" min="0.01" step="0.01" placeholder="কত টাকা পেয়েছেন"></div>'+
   '<div class="field"><label for="custPayDate">টাকা জমার তারিখ</label><input id="custPayDate" type="date" value="'+today+'"></div>'+
   '<div class="field"><label for="custPayNote">নোট (ঐচ্ছিক)</label><input id="custPayNote" placeholder="যেমন: নগদ / বিকাশ"></div>'+
