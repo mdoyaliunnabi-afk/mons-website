@@ -8,7 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/customer-app/">
 <meta name="theme-color" content="#1559b7">
-<link rel="manifest" href="./customer-store.webmanifest?v=5">
+<link rel="manifest" href="./customer-store.webmanifest?v=6">
 <link rel="icon" href="../customer-icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./customer-icon-192.png">
 <style>
@@ -470,24 +470,29 @@ if (wahedInstallButton) {
       alert("Chrome-এর তিন ডট মেনু থেকে Install app চাপুন। যদি Install app চাপলে শুধু পেজ খোলে, Chrome-এর Site settings থেকে এই সাইটের data clear করে পেজটি আবার খুলুন।");
       return;
     }
-    wahedInstallPrompt.prompt();
-    await wahedInstallPrompt.userChoice;
-    wahedInstallPrompt = null;
+    try {
+      await wahedInstallPrompt.prompt();
+      const choice = await wahedInstallPrompt.userChoice;
+      if (choice && choice.outcome === "accepted" && wahedInstallButton) {
+        wahedInstallButton.textContent = "✓";
+        wahedInstallButton.title = "App installed";
+      }
+    } catch (error) {
+      console.error("Install prompt failed:", error);
+      alert("অ্যাপ ইনস্টল করা যাচ্ছে না। Chrome আপডেট করে আবার চেষ্টা করুন।");
+    } finally {
+      wahedInstallPrompt = null;
+    }
   });
 }
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=5", { scope: "./" });
+      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=6", { scope: "./", updateViaCache: "none" });
       await navigator.serviceWorker.ready;
-      // On the first visit the page may not yet be controlled by the service worker.
-      // Reload once after activation so Chrome can re-evaluate PWA installability.
-      if (!navigator.serviceWorker.controller && !sessionStorage.getItem("wahedCustomerSwReloaded")) {
-        sessionStorage.setItem("wahedCustomerSwReloaded", "1");
-        window.location.reload();
-        return;
-      }
+      await registration.update();
       if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
+      document.documentElement.dataset.pwaReady = "true";
     } catch (error) {
       console.error("Customer app install setup failed:", error);
     }
