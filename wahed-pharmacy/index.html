@@ -1499,6 +1499,40 @@ function addPagePdfActions(view){
    document.head.appendChild(sc);
   });
   try{
+   if(page==="Products"){
+    const sourceTable=view.querySelector("#plist .tablewrap table");
+    if(!sourceTable)throw new Error("Products তালিকা পাওয়া যায়নি।");
+    const loadScript=url=>new Promise((resolve,reject)=>{
+     const sc=document.createElement("script");let done=false;
+     const timer=setTimeout(()=>{if(done)return;done=true;sc.remove();reject(new Error("PDF library load timeout"))},12000);
+     sc.src=url;sc.onload=()=>{if(done)return;done=true;clearTimeout(timer);resolve()};
+     sc.onerror=()=>{if(done)return;done=true;clearTimeout(timer);sc.remove();reject(new Error("PDF library load failed"))};
+     document.head.appendChild(sc);
+    });
+    if(!(window.jspdf&&window.jspdf.jsPDF)){
+     let loaded=false;
+     for(const url of ["https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js","https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"]){try{await loadScript(url);if(window.jspdf&&window.jspdf.jsPDF){loaded=true;break}}catch(e){}}
+     if(!loaded)throw new Error("PDF engine লোড হয়নি। Internet পরীক্ষা করুন।");
+    }
+    if(!(window.jspdf.jsPDF.API&&window.jspdf.jsPDF.API.autoTable)){
+     let loaded=false;
+     for(const url of ["https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js","https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"]){try{await loadScript(url);if(window.jspdf.jsPDF.API.autoTable){loaded=true;break}}catch(e){}}
+     if(!loaded)throw new Error("Products table PDF module লোড হয়নি।");
+    }
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4",compress:true});
+    const headers=["SL","Picture","Product","Generic / Company","Barcode","Stock"];
+    const rows=Array.from(sourceTable.querySelectorAll("tbody tr")).map(row=>{
+     const cells=Array.from(row.children);
+     return [0,1,2,3,4,5].map(index=>index===1?"":(cells[index]?.innerText||cells[index]?.textContent||"").trim());
+    }).filter(row=>row.some((cell,index)=>index!==1&&cell));
+    doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("Wahed Pharmacy - Products",14,14);
+    doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text("Generated: "+new Date().toLocaleString(),14,20);
+    doc.autoTable({head:[headers],body:rows,startY:25,theme:"grid",styles:{font:"helvetica",fontSize:8,cellPadding:2,overflow:"linebreak",textColor:[23,36,59],lineColor:[203,213,225],lineWidth:0.15},headStyles:{fillColor:[234,240,247],textColor:[23,36,59],fontStyle:"bold"},columnStyles:{0:{cellWidth:13,halign:"center"},1:{cellWidth:20,halign:"center"},2:{cellWidth:58},3:{cellWidth:65},4:{cellWidth:48},5:{cellWidth:20,halign:"center"}},margin:{left:10,right:10,bottom:12},didDrawPage:()=>{doc.setFontSize(8);doc.setTextColor(100);doc.text("Wahed Pharmacy",doc.internal.pageSize.getWidth()-10,doc.internal.pageSize.getHeight()-5,{align:"right"})}});
+    doc.save("wahed-pharmacy-products-"+new Date().toISOString().slice(0,10)+".pdf");
+    msg("Products PDF ডাউনলোড শুরু হয়েছে।");
+    return;
+   }
    if(!window.html2pdf){
     const urls=["https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js","https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js","https://unpkg.com/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js"];
     let loaded=false;
