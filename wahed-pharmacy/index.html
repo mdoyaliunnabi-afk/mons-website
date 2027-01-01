@@ -1872,16 +1872,19 @@ async function lookupBarcode(value,targetId="pbar"){
 }
 let selectedProductId=null,selectedCatalogueMedicine=null,catalogueSearchRequest=0,catalogueSearchField="brand_name";
 function medicineCataloguePage(v){
- v.innerHTML='<div class="panel"><input id="catalogueProductSearch" type="search" placeholder="ওষুধের নাম, Generic, Company বা Barcode দিয়ে খুঁজুন..." oninput="filterCatalogueProducts()"><div id="catalogueProductResults"></div></div>';
+ v.innerHTML='<div class="panel"><input id="catalogueProductSearch" type="search" placeholder="Serial number, Medicine name, Generic, Company বা Barcode দিয়ে খুঁজুন..." oninput="filterCatalogueProducts()"><div id="catalogueProductResults"></div></div>';
  filterCatalogueProducts();
 }
 let catalogueProductFiltered=[],catalogueProductShown=0,catalogueProductStart=0,catalogueFastScrollActive=false;
 const CATALOGUE_PRODUCT_BATCH_SIZE=50;
 const CATALOGUE_FAST_INDEX=["0–9",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+let catalogueProductSerials=new Map();
 function filterCatalogueProducts(){
  const q=String($("catalogueProductSearch")?.value||"").trim().toLowerCase();
  catalogueProductStart=0;catalogueProductShown=0;
- catalogueProductFiltered=products.filter(p=>p.is_catalogue===true&&(!q||[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode,p.category].some(x=>String(x||"").toLowerCase().includes(q)))).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"en",{sensitivity:"base",numeric:true}));
+ const all=products.filter(p=>p.is_catalogue===true).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"en",{sensitivity:"base",numeric:true}));
+ catalogueProductSerials=new Map(all.map((p,i)=>[String(p.id),i+1]));
+ catalogueProductFiltered=all.filter(p=>!q||( /^\\d+$/.test(q)?catalogueProductSerials.get(String(p.id))===Number(q):[p.name,p.generic_name,p.company,p.barcode,p.pack_barcode,p.unit_barcode,p.category].some(x=>String(x||"").toLowerCase().includes(q))));
  renderCatalogueProducts();
 }
 function catalogueFormVisual(p){
@@ -1901,7 +1904,7 @@ function catalogueFormVisual(p){
 }
 function catalogueProductCard(p){
  const id="\\'"+esc(String(p.id))+"\\'",photo=p.image_url?'<img src="'+esc(p.image_url)+'" alt="" loading="lazy" style="width:76px;height:76px;object-fit:contain;border-radius:10px;background:#f4f7fc">':catalogueFormVisual(p);
- return '<article class="panel" style="display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding:12px">'+photo+'<div style="min-width:0;flex:1"><b>'+esc(p.name||"Unnamed medicine")+'</b><div class="muted" style="font-size:13px">'+esc(p.generic_name||"")+'</div><div class="muted" style="font-size:13px">'+esc(p.company||"")+'</div><div class="muted" style="font-size:12px">Dosage Form: '+esc(p.dosage_form||p.form||p.category||"Not specified")+'</div><div class="muted" style="font-size:12px">Barcode: '+esc(p.barcode||p.pack_barcode||"—")+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><button type="button" class="secondary" onclick="editCatalogueProduct('+id+')">Edit / Picture</button><button type="button" class="save-product-btn" onclick="addCatalogueProduct('+id+')">＋ Add to My Products</button></div></div></article>';
+ return '<article class="panel" style="display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding:12px"><div style="min-width:0;text-align:center;flex:0 0 30px"><b style="display:block;font-size:14px;color:var(--g)">#'+(catalogueProductSerials.get(String(p.id))||"—")+'</b></div>'+photo+'<div style="min-width:0;flex:1"><b>'+esc(p.name||"Unnamed medicine")+'</b><div class="muted" style="font-size:13px">'+esc(p.generic_name||"")+'</div><div class="muted" style="font-size:13px">'+esc(p.company||"")+'</div><div class="muted" style="font-size:12px">Dosage Form: '+esc(p.dosage_form||p.form||p.category||"Not specified")+'</div><div class="muted" style="font-size:12px">Barcode: '+esc(p.barcode||p.pack_barcode||"—")+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><button type="button" class="secondary" onclick="editCatalogueProduct('+id+')">Edit / Picture</button><button type="button" class="save-product-btn" onclick="addCatalogueProduct('+id+')">＋ Add to My Products</button></div></div></article>';
 }
 function appendCatalogueProducts(){
  const list=$("catalogueProductItems");if(!list)return;
@@ -1930,7 +1933,7 @@ function catalogueFastScrollEnd(){catalogueFastScrollActive=false;const bubble=$
 function renderCatalogueProducts(){
  const box=$("catalogueProductResults");if(!box)return;
  catalogueProductShown=0;catalogueProductStart=0;
- box.innerHTML='<div id="catalogueProductScroll" style="position:relative;height:72vh;min-height:420px;max-height:850px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 28px 12px 0;scrollbar-width:thin;scrollbar-color:#8da9c2 #eaf1f7;border:1px solid var(--line);border-radius:12px"><div id="catalogueProductItems"></div><p id="catalogueProductMore" class="muted" style="text-align:center;padding:12px;font-size:12px"></p><div id="catalogueFastScrollRail" aria-label="Alphabet fast scroll" style="position:absolute;right:2px;top:8px;bottom:8px;width:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;border-radius:14px;background:#eaf1f7cc;color:#42617c;font-size:9px;font-weight:800;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;z-index:6" onpointerdown="catalogueFastScrollStart(event)" onpointermove="catalogueFastScrollMove(event)" onpointerup="catalogueFastScrollEnd()" onpointercancel="catalogueFastScrollEnd()">'+CATALOGUE_FAST_INDEX.map(x=>'<span style="pointer-events:none">'+x+'</span>').join("")+'</div><div id="catalogueFastScrollBubble" style="display:none;position:absolute;right:34px;top:45%;width:54px;height:54px;align-items:center;justify-content:center;border-radius:14px;background:#365b78;color:#fff;font-size:22px;font-weight:800;box-shadow:0 3px 12px #0003;z-index:7;pointer-events:none"></div></div>'+(catalogueProductFiltered.length?'':'<p class="muted">কোনো Catalogue পণ্য পাওয়া যায়নি।</p>');
+ box.innerHTML='<div id="catalogueProductScroll" style="position:relative;height:72vh;min-height:420px;max-height:850px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 28px 12px 0;scrollbar-width:thin;scrollbar-color:#8da9c2 #eaf1f7;border:1px solid var(--line);border-radius:12px"><div id="catalogueProductItems"></div><p id="catalogueProductMore" class="muted" style="text-align:center;padding:12px;font-size:12px"></p></div>'+(catalogueProductFiltered.length?'':'<p class="muted">কোনো Catalogue পণ্য পাওয়া যায়নি।</p>');
  const sc=$("catalogueProductScroll");if(sc)sc.addEventListener("scroll",catalogueProductScrollCheck,{passive:true});
  appendCatalogueProducts();
 }async function addCatalogueProduct(id){
