@@ -1665,7 +1665,7 @@ function searchHomeStock(){openHomeStockSearch()}
 let appHistoryReady=false,historyPage=null,handlingPopstate=false,backExitAt=0;
 let appNavStack=["Dashboard"];
 function wahedBackHint(message){let n=document.getElementById("wahedBackHint");if(!n){n=document.createElement("div");n.id="wahedBackHint";n.style.cssText="position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200000;background:#202938;color:#fff;padding:11px 18px;border-radius:24px;font-size:14px;box-shadow:0 4px 18px #0004;max-width:90%;text-align:center";document.body.appendChild(n)}n.textContent=message;n.style.display="block";clearTimeout(window.wahedBackHintTimer);window.wahedBackHintTimer=setTimeout(()=>{if(n)n.style.display="none"},1800)}
-function currentAppHistoryState(){return {wahedApp:true,kind:"app",page:page,navStack:appNavStack.slice()}}
+function currentAppHistoryState(){return {wahedApp:true,kind:"app",page:page,navStack:appNavStack.slice(),customerSubPage:page==="Customers"?(customerSubPage||""):""}}
 function initAppHistory(){
  if(appHistoryReady)return;
  appHistoryReady=true;historyPage="Dashboard";appNavStack=["Dashboard"];
@@ -1681,7 +1681,7 @@ function initAppHistory(){
   if(!user)return;
   const state=event.state;
   // Back from an icon's root page always returns to Dashboard, never to another icon visited earlier.
-  if(page!=="Dashboard"&&appNavStack.length<=2){
+  if(page!=="Dashboard"&&appNavStack.length<=2&&!customerSubPage){
    appNavStack=["Dashboard"];handlingPopstate=true;page="Dashboard";historyPage="Dashboard";render();handlingPopstate=false;
    history.pushState(currentAppHistoryState(),"",location.href);backExitAt=0;return;
   }
@@ -1696,7 +1696,8 @@ function initAppHistory(){
    if(Array.isArray(state.navStack)&&state.navStack.length)appNavStack=state.navStack.slice();
    else{const idx=appNavStack.lastIndexOf(state.page);appNavStack=idx>=0?appNavStack.slice(0,idx+1):["Dashboard",state.page];}
    const target=state.page||appNavStack[appNavStack.length-1]||"Dashboard";
-   if(target!==page){handlingPopstate=true;page=target;historyPage=target;render();handlingPopstate=false;}
+   const restoredCustomerSubPage=target==="Customers"?(state.customerSubPage||""):"";
+   if(target!==page||restoredCustomerSubPage!==(customerSubPage||"")){handlingPopstate=true;page=target;historyPage=target;customerSubPage=restoredCustomerSubPage;render();handlingPopstate=false;}
    backExitAt=0;return;
   }
   if(page!=="Dashboard"){
@@ -2965,8 +2966,8 @@ function downloadCustomerDuePDF(){
  w.document.open();w.document.write(html);w.document.close();w.focus();
 }
 var customerSubPage="";
-function openCustomerSubPage(which){customerSubPage=which;render();}
-function closeCustomerSubPage(){customerSubPage="";render();}
+function openCustomerSubPage(which){customerSubPage=which;if(appHistoryReady&&!handlingPopstate)history.pushState(currentAppHistoryState(),"",location.href);render();}
+function closeCustomerSubPage(){customerSubPage="";if(appHistoryReady&&!handlingPopstate)history.pushState(currentAppHistoryState(),"",location.href);render();}
 function customerPage(v){
  const today=new Date().toISOString().slice(0,10);
  if(customerSubPage==="new"){
