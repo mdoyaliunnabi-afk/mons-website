@@ -5,10 +5,12 @@
   "start_url": "/mons-website/wahed-pharmacy/customer-app/",
   "scope": "/mons-website/wahed-pharmacy/customer-app/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#f4f7fc",
   "theme_color": "#1559b7",
   "description": "Wahed Pharmacy customer medicine catalogue, cart, ordering and order tracking.",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "../customer-icon-192.png",
