@@ -1464,7 +1464,7 @@ function addPagePdfActions(view){
   clone.querySelectorAll(".hidden,[hidden]").forEach(el=>el.remove());
   const wrap=document.createElement("div");
   wrap.className="wahed-pdf-capture";
-  wrap.style.cssText="position:absolute;left:0;top:0;width:1100px;max-width:none;background:#fff;color:#17243b;padding:16px;box-sizing:border-box;z-index:-1";
+  wrap.style.cssText="position:fixed;left:0;top:0;width:1100px;max-width:none;min-height:100px;background:#fff;color:#17243b;padding:16px;box-sizing:border-box;z-index:2147483647;opacity:1;visibility:visible;display:block;overflow:visible;pointer-events:none";
   wrap.innerHTML='<h1 style="font:bold 20px Arial;margin:0 0 10px">Wahed Pharmacy — '+esc(page)+'</h1><p style="font:12px Arial;margin:0 0 12px">Generated: '+esc(new Date().toLocaleString())+'</p>';
   wrap.appendChild(clone);
   document.body.appendChild(wrap);
@@ -1496,6 +1496,7 @@ function addPagePdfActions(view){
     if(!loaded)throw Error("PDF লাইব্রেরি লোড হয়নি। Internet সংযোগ পরীক্ষা করুন।");
    }
    wrap=makePrintable();
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    await window.html2pdf().set({margin:[8,8,10,8],filename:"wahed-"+page.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+new Date().toISOString().slice(0,10)+".pdf",image:{type:"jpeg",quality:.96},html2canvas:{scale:1.5,useCORS:true,backgroundColor:"#fff",logging:false,scrollY:0,windowWidth:1100},jsPDF:{unit:"mm",format:"a4",orientation:"landscape",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr","thead","h1","h2","h3"]}}).from(wrap).save();
    btn.textContent="✓ PDF Saved";
   }catch(e){alert("PDF সেভ হয়নি: "+(e&&e.message||e));btn.textContent="⬇ Save PDF"}
