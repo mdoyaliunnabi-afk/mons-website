@@ -1522,14 +1522,32 @@ function addPagePdfActions(view){
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4",compress:true});
     const headers=["SL","Picture","Product","Generic / Company","Barcode","Stock"];
-    const rows=Array.from(sourceTable.querySelectorAll("tbody tr")).map(row=>{
+    const sourceRows=Array.from(sourceTable.querySelectorAll("tbody tr"));
+    const imageData=await Promise.all(sourceRows.map(async row=>{
+     const img=row.children[1]?.querySelector("img");if(!img)return null;
+     const src=img.currentSrc||img.src;if(!src)return null;
+     try{
+      const pic=new Image();pic.crossOrigin="anonymous";
+      await new Promise((resolve,reject)=>{pic.onload=resolve;pic.onerror=reject;pic.src=src;if(pic.complete&&pic.naturalWidth)resolve()});
+      if(!pic.naturalWidth||!pic.naturalHeight)return null;
+      const canvas=document.createElement("canvas");const scale=Math.min(1,240/Math.max(pic.naturalWidth,pic.naturalHeight));
+      canvas.width=Math.max(1,Math.round(pic.naturalWidth*scale));canvas.height=Math.max(1,Math.round(pic.naturalHeight*scale));
+      const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(pic,0,0,canvas.width,canvas.height);
+      return {data:canvas.toDataURL("image/jpeg",0.82),format:"JPEG"};
+     }catch(e){return null}
+    }));
+    const rows=sourceRows.map(row=>{
      const cells=Array.from(row.children);
      return [0,1,2,3,4,5].map(index=>index===1?"":(cells[index]?.innerText||cells[index]?.textContent||"").trim());
     }).filter(row=>row.some((cell,index)=>index!==1&&cell));
     doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("Wahed Pharmacy - Products",14,14);
     doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text("Generated: "+new Date().toLocaleString(),14,20);
-    doc.autoTable({head:[headers],body:rows,startY:25,theme:"grid",styles:{font:"helvetica",fontSize:8,cellPadding:2,overflow:"linebreak",textColor:[23,36,59],lineColor:[203,213,225],lineWidth:0.15},headStyles:{fillColor:[234,240,247],textColor:[23,36,59],fontStyle:"bold"},columnStyles:{0:{cellWidth:13,halign:"center"},1:{cellWidth:20,halign:"center"},2:{cellWidth:58},3:{cellWidth:65},4:{cellWidth:48},5:{cellWidth:20,halign:"center"}},margin:{left:10,right:10,bottom:12},didDrawPage:()=>{doc.setFontSize(8);doc.setTextColor(100);doc.text("Wahed Pharmacy",doc.internal.pageSize.getWidth()-10,doc.internal.pageSize.getHeight()-5,{align:"right"})}});
-    doc.save("wahed-pharmacy-products-"+new Date().toISOString().slice(0,10)+".pdf");
+    doc.autoTable({head:[headers],body:rows,startY:25,theme:"grid",styles:{font:"helvetica",fontSize:8,cellPadding:2,minCellHeight:20,overflow:"linebreak",textColor:[23,36,59],lineColor:[203,213,225],lineWidth:0.15},headStyles:{fillColor:[234,240,247],textColor:[23,36,59],fontStyle:"bold"},columnStyles:{0:{cellWidth:13,halign:"center"},1:{cellWidth:20,halign:"center"},2:{cellWidth:58},3:{cellWidth:65},4:{cellWidth:48},5:{cellWidth:20,halign:"center"}},margin:{left:10,right:10,bottom:12},didDrawCell:data=>{
+     if(data.section==="body"&&data.column.index===1){const pic=imageData[data.row.index];if(pic){try{doc.addImage(pic.data,pic.format,data.cell.x+2,data.cell.y+2,16,16,"","FAST")}catch(e){}}}
+    },didDrawPage:()=>{doc.setFontSize(8);doc.setTextColor(100);doc.text("Wahed Pharmacy",doc.internal.pageSize.getWidth()-10,doc.internal.pageSize.getHeight()-5,{align:"right"})}});
+    const filename="wahed-pharmacy-products-"+new Date().toISOString().slice(0,10)+".pdf";
+    const pdfBlob=doc.output("blob");if(!pdfBlob||pdfBlob.size<1000)throw new Error("PDF ফাইল তৈরি হয়নি। আবার চেষ্টা করুন।");
+    const pdfUrl=URL.createObjectURL(pdfBlob);const downloadLink=document.createElement("a");downloadLink.href=pdfUrl;downloadLink.download=filename;downloadLink.style.display="none";document.body.appendChild(downloadLink);downloadLink.click();downloadLink.remove();setTimeout(()=>URL.revokeObjectURL(pdfUrl),60000);
     msg("Products PDF ডাউনলোড শুরু হয়েছে।");
     return;
    }
