@@ -1464,9 +1464,10 @@ function addPagePdfActions(view){
   w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Wahed Pharmacy - '+esc(page)+'</title><style>'+css+'</style></head><body></body></html>');w.document.close();
   w.document.body.append(title,date,w.document.importNode(content,true));
   wrap.remove();
-  w.focus();
-  w.onload=()=>setTimeout(()=>{w.print();w.onafterprint=()=>w.close()},300);
-  setTimeout(()=>{try{w.print()}catch(e){}},700);
+  let didPrint=false;
+  const printNow=()=>{if(didPrint)return;didPrint=true;w.focus();w.onafterprint=()=>w.close();w.print()};
+  w.onload=()=>setTimeout(printNow,250);
+  setTimeout(()=>{try{printNow()}catch(e){}},700);
  };
  bar.querySelector("#wahedPageSavePdf").onclick=async()=>{
   const btn=bar.querySelector("#wahedPageSavePdf");btn.disabled=true;btn.textContent="PDF তৈরি হচ্ছে…";let wrap;
