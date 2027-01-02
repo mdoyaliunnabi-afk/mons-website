@@ -1,5 +1,10 @@
 plugins { id 'com.android.application' }
 
+def signingStoreFile = System.getenv('WAHED_KEYSTORE_PATH')
+def signingStorePassword = System.getenv('WAHED_KEYSTORE_PASSWORD')
+def signingKeyAlias = System.getenv('WAHED_KEY_ALIAS')
+def signingKeyPassword = System.getenv('WAHED_KEY_PASSWORD')
+
 android {
     namespace 'com.wahedpharmacy.pos'
     compileSdk 35
@@ -9,8 +14,29 @@ android {
         applicationId 'com.wahedpharmacy.pos'
         minSdk 23
         targetSdk 34
-        versionCode 11
-        versionName '1.1.0'
+        versionCode 12
+        versionName '1.1.1'
+    }
+
+    signingConfigs {
+        release {
+            if (signingStoreFile && signingStorePassword && signingKeyAlias && signingKeyPassword) {
+                storeFile file(signingStoreFile)
+                storePassword signingStorePassword
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (!signingStoreFile || !signingStorePassword || !signingKeyAlias || !signingKeyPassword) {
+                throw new GradleException('Stable release signing is not configured. Add the required GitHub Actions secrets.')
+            }
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
     }
 
     compileOptions {
