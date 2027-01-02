@@ -258,9 +258,9 @@ main.wrap{padding-top:13px!important}
 <label>Full Name</label><input id="loginCustomerName" class="field" placeholder="Enter your full name" autocomplete="name">
 <label>Mobile Number</label><input id="loginCustomerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
 <label>Email (Optional)</label><input id="loginCustomerEmail" class="field" type="email" placeholder="name@example.com" autocomplete="email">
-<div id="authAddressFields"><label>Village / House</label><input id="loginVillage" class="field" placeholder="Village or house name"><label>Area</label><input id="loginArea" class="field" placeholder="Areaর নাম"><label>Sub-district (Upazila)</label><input id="loginUpazila" class="field" placeholder="Sub-district (Upazila)"><label>District</label><input id="loginDistrict" class="field" value="Bogura" placeholder="District"></div>
+<div id="authAddressFields"><label>Village / House</label><input id="loginVillage" class="field" placeholder="Village or house name"><label>Area</label><input id="loginArea" class="field" placeholder="Area name"><label>Sub-district (Upazila)</label><input id="loginUpazila" class="field" placeholder="Sub-district (Upazila)"><label>District</label><input id="loginDistrict" class="field" value="Bogura" placeholder="District"></div>
 <label>Password</label><input id="loginCustomerPassword" class="field" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
-<label id="confirmPasswordLabel">Password আবার লিখুন</label><input id="loginCustomerPassword2" class="field" type="password" placeholder="Password নিশ্চিত করুন" autocomplete="new-password">
+<label id="confirmPasswordLabel">Confirm Password</label><input id="loginCustomerPassword2" class="field" type="password" placeholder="Re-enter your password" autocomplete="new-password">
 </div>
 <div id="profileActions" hidden><p id="profileSummary"></p><button id="editCustomerProfile" type="button">Edit Profile</button><button id="logoutCustomer" type="button" class="auth-secondary">Log Out</button></div>
 <button id="customerLoginBtn" type="button">Create Account</button>
@@ -351,8 +351,8 @@ function authMetaFromForm(){return {full_name:$("loginCustomerName").value.trim(
 function setAuthMode(mode){
  customerAuthMode=mode;customerProfileEdit=false;setAuthError("");
  const signup=mode==="signup",profile=mode==="profile";
- $("authTitle").textContent=profile?"My Profile":signup?"নতুন Create Account":"Log In to Your Account";
- $("authDescription").textContent=profile?"View and update your personal information.":signup?"Mobile Number ও Password দিয়ে অ্যাকাউন্ট খুলুন।":"Mobile Number ও Password দিয়ে প্রবেশ করুন।";
+ $("authTitle").textContent=profile?"My Profile":signup?"Create Your Account":"Log In to Your Account";
+ $("authDescription").textContent=profile?"View and update your personal information.":signup?"Create an account with your mobile number and password.":"Enter your mobile number and password to log in.";
  $("authFields").hidden=profile&&!customerProfileEdit;$("profileActions").hidden=!profile;
  $("authAddressFields").hidden=!signup&&!(profile&&customerProfileEdit);
  $("loginCustomerName").readOnly=!signup&&!customerProfileEdit;$("loginCustomerPhone").readOnly=!signup;
@@ -385,15 +385,15 @@ $("customerLoginBtn").addEventListener("click",async()=>{
   customerProfileEdit=false;await showCustomerLogin();$("customerLoginGate").classList.add("show");setAuthMode("profile");return;
  }
  if(!/^01[3-9]\d{8}$/.test(phone)){setAuthError("সঠিক ১১ সংখ্যার বাংলাদেশি Mobile Number লিখুন।");return}
- if(password.length<8){setAuthError("Password At least 8 charactersের হতে হবে।");return}
+ if(password.length<8){setAuthError("Password must be at least 8 characters long.");return}
  const btn=$("customerLoginBtn");btn.disabled=true;btn.textContent="Please wait…";
  try{
   if(customerAuthMode==="signup"){
    if(!meta.full_name){setAuthError("Enter your full name লিখুন।");return}
-   if(password!==$("loginCustomerPassword2").value){setAuthError("দুইটি Password এক হয়নি।");return}
+   if(password!==$("loginCustomerPassword2").value){setAuthError("Passwords do not match.");return}
    const {data,error}=await db.auth.signUp({phone,password,options:{data:meta}});
    if(error)throw error;
-   if(!data.session){setAuthError("অ্যাকাউন্ট তৈরি হয়েছে, তবে Supabase-এ Phone confirmation চালু থাকায় Log In করা যায়নি। OTP ছাড়া চালাতে Supabase Auth → Providers → Phone-এ confirmation বন্ধ করতে হবে।");return}
+   if(!data.session){setAuthError("Your account was created, but login is unavailable because phone confirmation is enabled. Please contact the administrator.");return}
   }else{
    const {error}=await db.auth.signInWithPassword({phone,password});if(error)throw error;
   }
