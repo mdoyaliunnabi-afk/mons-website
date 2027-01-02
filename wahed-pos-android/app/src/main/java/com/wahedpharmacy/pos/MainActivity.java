@@ -106,8 +106,9 @@ public class MainActivity extends Activity {
                         done.put(MediaStore.Downloads.IS_PENDING, 0);
                         getContentResolver().update(uri, done, null, null);
                     }
+                    final String notificationName = safeName;
                     runOnUiThread(() -> {
-                        showPdfSavedNotification(safeName, uri);
+                        showPdfSavedNotification(notificationName, uri);
                         try {
                             Intent viewPdf = new Intent(Intent.ACTION_VIEW);
                             viewPdf.setDataAndType(uri, "application/pdf");
