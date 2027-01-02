@@ -38,7 +38,6 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.Base64;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -54,11 +53,7 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 try {
                     byte[] bytes;
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        bytes = Base64.getDecoder().decode(base64);
-                    } else {
-                        bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
-                    }
+                    bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
                     String safeName = filename == null ? "Wahed-Pharmacy.pdf" : filename.replaceAll("[^a-zA-Z0-9._-]", "_");
                     if (!safeName.toLowerCase().endsWith(".pdf")) safeName += ".pdf";
                     ContentValues values = new ContentValues();
