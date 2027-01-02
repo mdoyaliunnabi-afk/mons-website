@@ -2479,6 +2479,15 @@ async function wahedMakeReceiptPdf(markup,filename,format="a4"){
  }finally{host.remove()}
 }
 function wahedDownloadBlob(blob,filename){
+ if(window.WahedAndroid&&typeof window.WahedAndroid.savePdf==="function"&&blob instanceof Blob){
+  try{
+   const reader=new FileReader();
+   reader.onload=()=>{try{const data=String(reader.result||"").split(",")[1]||"";if(!data)throw Error("PDF data পাওয়া যায়নি");window.WahedAndroid.savePdf(data,filename||"Wahed-Pharmacy.pdf");}catch(e){msg("PDF Downloads-এ সেভ হয়নি: "+(e.message||e),true);}};
+   reader.onerror=()=>msg("PDF ফাইল পড়া যায়নি। আবার চেষ্টা করুন।",true);
+   reader.readAsDataURL(blob);
+   return;
+  }catch(e){msg("PDF সেভ করা যায়নি: "+(e.message||e),true);return;}
+ }
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 async function wahedShareReceiptPdf(blob,filename,title){
@@ -2802,7 +2811,7 @@ body.theme-light header #headerCartButton{
 @media(max-width:480px){#view #catalogueProductItems article.panel{gap:8px!important;padding:9px!important}#view #catalogueProductItems article.panel img{width:62px!important;height:62px!important;flex:0 0 62px!important}#view #catalogueProductItems .save-product-btn,#view #catalogueProductItems article.panel button.secondary{flex:1 1 100%!important;width:100%!important;max-width:100%!important;min-height:38px!important;font-size:12px!important}}
 </style>
 </body></html>`;
-  w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500);
+  w.document.open();w.document.write(html);w.document.close();w.focus();
   setTimeout(()=>{try{const p=w.document.querySelector(".receipt-print-paper");const h=Math.max(100,Math.ceil((p?p.scrollHeight:w.document.body.scrollHeight)*25.4/96)+16);const st=w.document.createElement("style");st.textContent="@page{size:80mm "+h+"mm;margin:0}";w.document.head.appendChild(st)}catch(e){}w.print()},500);
  };
  $("receiptDownload").onclick=async()=>{const btn=$("receiptDownload");btn.disabled=true;btn.textContent="PDF তৈরি হচ্ছে…";try{const filename="wahed-sales-receipt-"+String(r.number||"receipt").replace(/[^a-z0-9-]/gi,"-")+".pdf";const blob=await wahedMakeReceiptPdf('<div style="width:100%;background:#fff;padding:8px">'+receiptMarkup(r)+'</div>',filename,"a4");wahedDownloadBlob(blob,filename);msg("Sales Receipt PDF Downloads-এ সেভ হয়েছে।");}catch(e){msg("PDF সেভ হয়নি: "+(e.message||e),true)}finally{btn.disabled=false;btn.textContent="Save PDF"}};
