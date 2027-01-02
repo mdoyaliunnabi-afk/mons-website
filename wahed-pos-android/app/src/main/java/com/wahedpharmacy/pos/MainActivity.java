@@ -21,6 +21,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
 import android.print.PrintManager;
+import android.print.PrintAttributes;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
@@ -253,7 +254,13 @@ public class MainActivity extends Activity {
             try {
                 PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                 if (printManager == null) throw new IllegalStateException("Print service পাওয়া যায়নি");
-                printManager.print(jobName, source.createPrintDocumentAdapter(jobName), null);
+                PrintAttributes printAttributes = new PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .setResolution(new PrintAttributes.Resolution("wahed_pharmacy", "Wahed Pharmacy", 300, 300))
+                    .setMinMargins(new PrintAttributes.Margins(250, 250, 250, 250))
+                    .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                    .build();
+                printManager.print(jobName, source.createPrintDocumentAdapter(jobName), printAttributes);
             } catch (Exception e) {
                 Toast.makeText(this, "Print চালু করা যায়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
