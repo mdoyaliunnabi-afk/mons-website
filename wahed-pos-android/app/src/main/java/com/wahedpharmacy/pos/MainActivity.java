@@ -6,14 +6,15 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.os.Handler;
-import android.os.Looper;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -39,7 +40,6 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        // Always fetch the live POS website; do not keep an old HTML page in WebView cache.
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.clearCache(false);
         webView.setWebViewClient(new WebViewClient() {
@@ -56,16 +56,15 @@ public class MainActivity extends Activity {
         checkForApkUpdate();
     }
 
-
     private void checkForApkUpdate() {
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
-                URL url = new URL("https://api.github.com/repos/mdoyaliunnabi-afk/mons-website/releases/latest");
+                URL url = new URL("https://api.github.com/repos/mdoyaliunnabi-afk/mons-website/releases?per_page=100");
                 connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("GET");
-                connection.setConnectTimeout(7000);
-                connection.setReadTimeout(7000);
+                connection.setConnectTimeout(8000);
+                connection.setReadTimeout(8000);
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
                 connection.setRequestProperty("User-Agent", "WahedPharmacyPOS");
                 if (connection.getResponseCode() != 200) return;
@@ -74,11 +73,28 @@ public class MainActivity extends Activity {
                 String line;
                 while ((line = reader.readLine()) != null) body.append(line);
                 reader.close();
-                JSONObject release = new JSONObject(body.toString());
-                String tag = release.optString("tag_name", "");
-                String current = BuildConfig.VERSION_NAME;
-                if (isNewerVersion(tag, current)) {
-                    new Handler(Looper.getMainLooper()).post(() -> showApkUpdateDialog(tag));
+                JSONArray releases = new JSONArray(body.toString());
+                JSONObject latest = null;
+                String prefix = "wahed-pos-v";
+                for (int i = 0; i < releases.length(); i++) {
+                    JSONObject release = releases.getJSONObject(i);
+                    String tag = release.optString("tag_name", "");
+                    if (!tag.startsWith(prefix)) continue;
+                    JSONArray assets = release.optJSONArray("assets");
+                    boolean hasApk = false;
+                    if (assets != null) {
+                        for (int j = 0; j < assets.length(); j++) {
+                            if ("WahedPharmacyPOS.apk".equals(assets.getJSONObject(j).optString("name"))) hasApk = true;
+                        }
+                    }
+                    if (hasApk && (latest == null || isNewerVersion(tag, latest.optString("tag_name", "")))) latest = release;
+                }
+                if (latest != null) {
+                    String tag = latest.optString("tag_name", "");
+                    if (isNewerVersion(tag, BuildConfig.VERSION_NAME)) {
+                        String apkUrl = "https://github.com/mdoyaliunnabi-afk/mons-website/releases/download/" + tag + "/WahedPharmacyPOS.apk";
+                        new Handler(Looper.getMainLooper()).post(() -> showApkUpdateDialog(tag, apkUrl));
+                    }
                 }
             } catch (Exception ignored) {
                 // Update checks are optional; the POS remains usable if GitHub is unavailable.
@@ -88,11 +104,9 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    private boolean isNewerVersion(String tag, String current) {
-        String latest = tag.replaceAll("[^0-9.]", "");
-        String installed = current.replaceAll("[^0-9.]", "");
-        String[] a = latest.split("\\.");
-        String[] b = installed.split("\\.");
+    private boolean isNewerVersion(String first, String second) {
+        String[] a = first.replaceAll("[^0-9.]", "").split("\\.");
+        String[] b = second.replaceAll("[^0-9.]", "").split("\\.");
         try {
             for (int i = 0; i < Math.max(a.length, b.length); i++) {
                 int x = i < a.length ? Integer.parseInt(a[i]) : 0;
@@ -103,16 +117,13 @@ public class MainActivity extends Activity {
         return false;
     }
 
-    private void showApkUpdateDialog(String version) {
+    private void showApkUpdateDialog(String version, String apkUrl) {
         if (isFinishing()) return;
         new AlertDialog.Builder(this)
             .setTitle("নতুন আপডেট পাওয়া গেছে")
-            .setMessage("Wahed Pharmacy POS-এর নতুন সংস্করণ " + version + " পাওয়া গেছে। আপডেট করলে আপনার অনলাইন বিক্রি, স্টক বা Supabase-এর তথ্য মুছে যাবে না।")
-            .setPositiveButton("এখন আপডেট করুন", (dialog, which) -> {
-                Intent intent = new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://github.com/mdoyaliunnabi-afk/mons-website/releases/latest/download/WahedPharmacyPOS.apk"));
-                startActivity(intent);
-            })
+            .setMessage("Wahed Pharmacy POS-এর নতুন সংস্করণ " + version + " পাওয়া গেছে। এখন আপডেট করবেন?")
+            .setPositiveButton("এখন আপডেট করুন", (dialog, which) ->
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))))
             .setNegativeButton("পরে", null)
             .show();
     }
