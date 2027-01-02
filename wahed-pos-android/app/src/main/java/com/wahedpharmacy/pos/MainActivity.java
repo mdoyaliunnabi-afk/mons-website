@@ -2,27 +2,206 @@ package com.wahedpharmacy.pos;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
+import android.app.DownloadManager;
+import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.Window;
-import android.view.WindowManager;
+import android.provider.MediaStore;
+import android.print.PrintManager;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
+import android.view.Window;
+import android.view.WindowManager;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
+
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Base64;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private WebView popupWebView;
+    private Dialog popupDialog;
+
+    private final class PdfBridge {
+        private final WebView source;
+        PdfBridge(WebView source) { this.source = source; }
+
+        @JavascriptInterface
+        public void savePdf(String base64, String filename) {
+            new Thread(() -> {
+                try {
+                    byte[] bytes;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        bytes = Base64.getDecoder().decode(base64);
+                    } else {
+                        bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+                    }
+                    String safeName = filename == null ? "Wahed-Pharmacy.pdf" : filename.replaceAll("[^a-zA-Z0-9._-]", "_");
+                    if (!safeName.toLowerCase().endsWith(".pdf")) safeName += ".pdf";
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Wahed Pharmacy");
+                        values.put(MediaStore.Downloads.IS_PENDING, 1);
+                    }
+                    Uri collection = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                        ? MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                        : MediaStore.Files.getContentUri("external");
+                    Uri uri = getContentResolver().insert(collection, values);
+                    if (uri == null) throw new Exception("Downloads folder তৈরি করা যায়নি");
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        if (out == null) throw new Exception("ফাইল লেখা যায়নি");
+                        out.write(bytes);
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ContentValues done = new ContentValues();
+                        done.put(MediaStore.Downloads.IS_PENDING, 0);
+                        getContentResolver().update(uri, done, null, null);
+                    }
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "PDF Downloads/Wahed Pharmacy-তে সেভ হয়েছে", Toast.LENGTH_LONG).show());
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void printPage(String title) {
+            runOnUiThread(() -> startNativePrint(source, title));
+        }
+    }
+
+    private void configureWebView(WebView target) {
+        WebSettings settings = target.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        target.addJavascriptInterface(new PdfBridge(target), "WahedAndroid");
+        target.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            try {
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                request.setMimeType(mimeType);
+                request.addRequestHeader("Cookie", CookieManager.getInstance().getCookie(url));
+                request.addRequestHeader("User-Agent", userAgent);
+                request.setTitle(URLUtil.guessFileName(url, contentDisposition, mimeType));
+                request.setDescription("Wahed Pharmacy download");
+                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                    URLUtil.guessFileName(url, contentDisposition, mimeType));
+                ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
+                Toast.makeText(this, "ডাউনলোড শুরু হয়েছে", Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                Toast.makeText(this, "ডাউনলোড শুরু করা যায়নি", Toast.LENGTH_LONG).show();
+            }
+        });
+        target.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
+                openPopupWindow(resultMsg);
+                return true;
+            }
+
+            @Override
+            public void onCloseWindow(WebView window) {
+                closePopupWindow();
+            }
+        });
+        target.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                injectNativeHelpers(view);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                String host = uri.getHost();
+                if (host != null && (host.equals("mdoyaliunnabi-afk.github.io") || host.equals("blob"))) return false;
+                if ("about".equals(uri.getScheme()) || "blob".equals(uri.getScheme()) || "data".equals(uri.getScheme())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
+                return true;
+            }
+        });
+    }
+
+    private void injectNativeHelpers(WebView target) {
+        String script = "(function(){try{" +
+            "if(window.__wahedNativeHooks)return;window.__wahedNativeHooks=true;" +
+            "window.print=function(){try{WahedAndroid.printPage(document.title||'Wahed Pharmacy')}catch(e){}};" +
+            "document.addEventListener('click',function(e){" +
+            "var a=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!a)return;" +
+            "var h=a.href||'';if(h.indexOf('blob:')!==0)return;e.preventDefault();e.stopImmediatePropagation();" +
+            "fetch(h).then(function(r){return r.blob()}).then(function(b){" +
+            "var fr=new FileReader();fr.onload=function(){var x=String(fr.result).split(',')[1]||'';WahedAndroid.savePdf(x,a.download||'Wahed-Pharmacy.pdf')};fr.readAsDataURL(b)" +
+            "}).catch(function(){alert('PDF ফাইল পড়া যায়নি। আবার চেষ্টা করুন।')});" +
+            "},true);" +
+            "}catch(e){}})();";
+        target.evaluateJavascript(script, null);
+    }
+
+    private void openPopupWindow(android.os.Message resultMsg) {
+        closePopupWindow();
+        popupWebView = new WebView(this);
+        configureWebView(popupWebView);
+        popupDialog = new Dialog(this);
+        popupDialog.setContentView(popupWebView);
+        popupDialog.setOnDismissListener(d -> {
+            if (popupWebView != null) {
+                popupWebView.stopLoading();
+                popupWebView.destroy();
+                popupWebView = null;
+            }
+            popupDialog = null;
+        });
+        popupDialog.show();
+        popupDialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+        WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+        transport.setWebView(popupWebView);
+        resultMsg.sendToTarget();
+    }
+
+    private void closePopupWindow() {
+        if (popupDialog != null && popupDialog.isShowing()) popupDialog.dismiss();
+    }
+
+    private void startNativePrint(WebView source, String title) {
+        try {
+            PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+            String jobName = (title == null || title.trim().isEmpty()) ? "Wahed Pharmacy" : title;
+            printManager.print(jobName, source.createPrintDocumentAdapter(jobName), null);
+        } catch (Exception e) {
+            Toast.makeText(this, "Print চালু করা যায়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,26 +213,23 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         setContentView(webView);
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setLoadsImagesAutomatically(true);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        configureWebView(webView);
         webView.clearCache(false);
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                String host = uri.getHost();
-                if (host != null && host.equals("mdoyaliunnabi-afk.github.io")) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
-                return true;
-            }
-        });
         webView.loadUrl("https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/");
         checkForApkUpdate();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (popupDialog != null && popupDialog.isShowing()) {
+            closePopupWindow();
+            return;
+        }
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+            return;
+        }
+        super.onBackPressed();
     }
 
     private void checkForApkUpdate() {
@@ -126,11 +302,5 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))))
             .setNegativeButton("পরে", null)
             .show();
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
     }
 }
