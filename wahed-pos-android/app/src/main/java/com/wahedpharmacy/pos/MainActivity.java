@@ -223,7 +223,7 @@ public class MainActivity extends Activity {
         // This prevents Android's print adapter from capturing a blank or stale page.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             try {
-                source.postVisualStateCallback(1L, requestId -> handler.postDelayed(launchPrint, 250));
+                source.postVisualStateCallback(1L, new WebView.VisualStateCallback() {\n                    @Override\n                    public void onComplete(long requestId) { handler.postDelayed(launchPrint, 250); }\n                });
                 handler.postDelayed(launchPrint, 1800);
             } catch (Exception e) {
                 handler.postDelayed(launchPrint, 500);
