@@ -1475,7 +1475,7 @@ function addPagePdfActions(view){
  bar.querySelector("#wahedPagePrintPdf").onclick=()=>{
   const wrap=makePrintable();
   const w=window.open("","_blank");
-  if(!w){wrap.remove();alert("Print খুলতে Popup অনুমতি দিন, তারপর আবার চেষ্টা করুন।");return}
+  if(!w){wrap.remove();if(window.WahedAndroid&&typeof window.WahedAndroid.printPage==="function"){window.WahedAndroid.printPage("Wahed Pharmacy - "+page);msg("Print dialog খোলা হচ্ছে।")}else{alert("Print window খোলা যায়নি। Browser popup অনুমতি দিন।")}return}
   const css='*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff!important;color:#17243b!important;font:12px Arial,sans-serif}body{padding:10mm}.wahed-print-title{font-size:20px;margin:0 0 5px}.wahed-print-date{font-size:10px;margin:0 0 12px;color:#555}#view{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#17243b!important}#view *{visibility:visible!important;box-shadow:none!important;position:static!important;transform:none!important}#view header,#view .nav,#view .bottom-tools,#view .foot,#view #appMenu,#view #settingsMenu,#view .no-print,#view [data-no-print],#view .actions,#view .page-actions,#view button,#view input,#view select,#view textarea{display:none!important}table{width:100%;border-collapse:collapse;table-layout:auto}thead{display:table-header-group}tfoot{display:table-footer-group}tr,th,td{break-inside:avoid;page-break-inside:avoid}th,td{overflow-wrap:anywhere}.wahed-products-print-table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:10px!important}.wahed-products-print-table th,.wahed-products-print-table td{border:1px solid #cbd5e1!important;padding:7px 6px!important;vertical-align:middle!important;color:#17243b!important;background:#fff!important}.wahed-products-print-table th{font-weight:700!important;background:#eef3f8!important;text-align:left!important}.wahed-products-print-table th:nth-child(1),.wahed-products-print-table td:nth-child(1){width:6%;text-align:center}.wahed-products-print-table th:nth-child(2),.wahed-products-print-table td:nth-child(2){width:10%;text-align:center}.wahed-products-print-table th:nth-child(3),.wahed-products-print-table td:nth-child(3){width:24%}.wahed-products-print-table th:nth-child(4),.wahed-products-print-table td:nth-child(4){width:25%}.wahed-products-print-table th:nth-child(5),.wahed-products-print-table td:nth-child(5){width:19%}.wahed-products-print-table th:nth-child(6),.wahed-products-print-table td:nth-child(6){width:10%;text-align:center}.wahed-products-print-table img{width:38px!important;height:38px!important;max-width:100%!important;object-fit:contain!important}.wahed-products-print-table .wahed-product-print-content{font:inherit!important;color:#17243b!important}.wahed-products-print-table button{display:none!important}@page{size:A4 landscape;margin:8mm}@media print{body{padding:0}}';
   const title=w.document.createElement("h1");title.className="wahed-print-title";title.textContent="Wahed Pharmacy — "+page;
   const date=w.document.createElement("p");date.className="wahed-print-date";date.textContent="Generated: "+new Date().toLocaleString();
@@ -1502,7 +1502,7 @@ function addPagePdfActions(view){
   try{
    if(page==="Products"){
     const sourceTable=view.querySelector("#plist .tablewrap table");
-    if(!sourceTable)throw new Error("Products তালিকা পাওয়া যায়নি।");
+
     const loadScript=url=>new Promise((resolve,reject)=>{
      const sc=document.createElement("script");let done=false;
      const timer=setTimeout(()=>{if(done)return;done=true;sc.remove();reject(new Error("PDF library load timeout"))},12000);
@@ -1523,7 +1523,7 @@ function addPagePdfActions(view){
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4",compress:true});
     const headers=["SL","Picture","Product","Generic / Company","Barcode","Stock"];
-    const sourceRows=Array.from(sourceTable.querySelectorAll("tbody tr"));
+    const sourceRows=sourceTable?Array.from(sourceTable.querySelectorAll("tbody tr")):[];
     const imageData=await Promise.all(sourceRows.map(async row=>{
      const img=row.children[1]?.querySelector("img");if(!img)return null;
      const src=img.currentSrc||img.src;if(!src)return null;
@@ -1572,7 +1572,7 @@ function addPagePdfActions(view){
     ["SL","Picture","Product","Generic / Company","Barcode","Stock"].forEach((label,index)=>{const th=document.createElement("th");th.textContent=label;th.style.cssText="width:"+widths[index]+";border:1px solid #94a3b8;padding:8px 6px;background:#eaf0f7;color:#17243b;text-align:left;font-weight:700";head.appendChild(th)});
     const thead=document.createElement("thead");thead.appendChild(head);out.appendChild(thead);
     const body=document.createElement("tbody");
-    Array.from(sourceTable.querySelectorAll("tbody tr")).forEach((row,rowIndex)=>{
+    (sourceTable?Array.from(sourceTable.querySelectorAll("tbody tr")):[]).forEach((row,rowIndex)=>{
      const cells=Array.from(row.children);if(cells.length<6)return;
      const tr=document.createElement("tr");
      for(let index=0;index<6;index++){
