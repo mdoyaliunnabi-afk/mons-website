@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shop Medicines | Wahed Pharmacy Bogura</title>
 <meta name="description" content="Shop allopathic medicines from Wahed Pharmacy, Kutubpur Bazar, Shariakandi, Bogura. View live POS prices and stock and place an order.">
 <meta name="robots" content="index,follow">
@@ -66,6 +66,8 @@ body{background:linear-gradient(180deg,#f4f8ff 0,#f7f9fc 360px);color:var(--ink)
 
 .group-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 14px}.group-heading h3{margin:0;color:#17365f;font-size:22px}.group-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}.group-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:4px 0 34px}.group-card{border:1px solid #e1eaf6;background:#fff;border-radius:18px;padding:17px;text-align:left;box-shadow:0 6px 20px #1a477c0c;min-height:142px;color:var(--ink);transition:.18s}.group-card:hover{transform:translateY(-3px);border-color:#9fc4f3}.group-icon{width:48px;height:48px;border-radius:15px;background:#eaf2ff;color:#1769d2;display:grid;place-items:center;font-size:25px;margin-bottom:12px}.group-card strong{display:block;font-size:15px;color:#17365f}.group-card small{display:block;color:var(--muted);margin-top:5px}.group-back{border:1px solid #dce6f3;background:#fff;color:#1456ad;border-radius:11px;padding:10px 13px;font-weight:750;margin:18px 0 4px}.group-view[hidden],.medicine-view[hidden]{display:none!important}@media(max-width:760px){.group-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.group-card{min-height:132px;padding:14px}}
 
+/* Keep the app header below Android/iOS status-bar safe area */
+.top{padding-top:calc(11px + env(safe-area-inset-top, 0px))}
 /* Mobile app shell */
 :root{--app-blue:#1769d2;--app-ink:#172b4d}
 html{scroll-padding-top:82px}
