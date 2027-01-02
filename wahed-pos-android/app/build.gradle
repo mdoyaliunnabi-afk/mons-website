@@ -3,6 +3,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.wahedpharmacy.pos'
     compileSdk 35
+    buildFeatures { buildConfig true }
 
     defaultConfig {
         applicationId 'com.wahedpharmacy.pos'
