@@ -1,4 +1,4 @@
-const CACHE="wahed-pos-v382-isolated-print-window";
+const CACHE="wahed-pos-v383-unified-a4-print";
 const FILES=["./","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
