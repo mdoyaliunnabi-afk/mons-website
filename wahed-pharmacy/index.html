@@ -1472,20 +1472,22 @@ function addPagePdfActions(view){
   document.body.appendChild(wrap);
   return wrap;
  };
- bar.querySelector("#wahedPagePrintPdf").onclick=()=>{const wrap=makePrintable();
-  const w=window.open("","_blank");
-  if(!w){wrap.remove();alert("Print window খোলা যায়নি। Browser popup অনুমতি দিন।");return}
-  const css='*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff!important;color:#17243b!important;font:12px Arial,sans-serif}body{padding:10mm}.wahed-print-title{font-size:20px;margin:0 0 5px}.wahed-print-date{font-size:10px;margin:0 0 12px;color:#555}#view{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#17243b!important}#view *{visibility:visible!important;box-shadow:none!important;position:static!important;transform:none!important}#view header,#view .nav,#view .bottom-tools,#view .foot,#view #appMenu,#view #settingsMenu,#view .no-print,#view [data-no-print],#view .actions,#view .page-actions,#view button,#view input,#view select,#view textarea{display:none!important}table{width:100%;border-collapse:collapse;table-layout:auto}thead{display:table-header-group}tfoot{display:table-footer-group}tr,th,td{break-inside:avoid;page-break-inside:avoid}th,td{overflow-wrap:anywhere}.wahed-products-print-table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:10px!important}.wahed-products-print-table th,.wahed-products-print-table td{border:1px solid #cbd5e1!important;padding:7px 6px!important;vertical-align:middle!important;color:#17243b!important;background:#fff!important}.wahed-products-print-table th{font-weight:700!important;background:#eef3f8!important;text-align:left!important}.wahed-products-print-table th:nth-child(1),.wahed-products-print-table td:nth-child(1){width:6%;text-align:center}.wahed-products-print-table th:nth-child(2),.wahed-products-print-table td:nth-child(2){width:10%;text-align:center}.wahed-products-print-table th:nth-child(3),.wahed-products-print-table td:nth-child(3){width:24%}.wahed-products-print-table th:nth-child(4),.wahed-products-print-table td:nth-child(4){width:25%}.wahed-products-print-table th:nth-child(5),.wahed-products-print-table td:nth-child(5){width:19%}.wahed-products-print-table th:nth-child(6),.wahed-products-print-table td:nth-child(6){width:10%;text-align:center}.wahed-products-print-table img{width:38px!important;height:38px!important;max-width:100%!important;object-fit:contain!important}.wahed-products-print-table .wahed-product-print-content{font:inherit!important;color:#17243b!important}.wahed-products-print-table button{display:none!important}@page{size:A4 landscape;margin:8mm}@media print{body{padding:0}}';
-  const title=w.document.createElement("h1");title.className="wahed-print-title";title.textContent="Wahed Pharmacy — "+page;
-  const date=w.document.createElement("p");date.className="wahed-print-date";date.textContent="Generated: "+new Date().toLocaleString();
-  const content=wrap.querySelector("#view")||wrap.lastElementChild||wrap;
-  w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Wahed Pharmacy - '+esc(page)+'</title><style>'+css+'</style></head><body></body></html>');w.document.close();
-  w.document.body.append(title,date,w.document.importNode(content,true));
-  wrap.remove();
-  let didPrint=false;
-  const printNow=()=>{if(didPrint)return;didPrint=true;if(w.WahedAndroid&&typeof w.WahedAndroid.printPage==="function"){w.WahedAndroid.printPage("Wahed Pharmacy - "+page);return}w.focus();w.onafterprint=()=>w.close();w.print()};
-  w.onload=()=>setTimeout(printNow,250);
-  setTimeout(()=>{try{printNow()}catch(e){}},700);
+ bar.querySelector("#wahedPagePrintPdf").onclick=()=>{
+  const wrap=makePrintable();
+  const printStyle=document.createElement("style");
+  printStyle.id="wahedNativePrintIsolation";
+  printStyle.textContent="@media print{html,body{background:#fff!important;margin:0!important;padding:0!important}body>*{display:none!important}body>.wahed-pdf-capture{display:block!important;position:static!important;left:auto!important;top:auto!important;width:100%!important;max-width:none!important;min-height:0!important;padding:8mm!important;margin:0!important;opacity:1!important;visibility:visible!important;overflow:visible!important;pointer-events:auto!important;transform:none!important;contain:none!important}body>.wahed-pdf-capture *{visibility:visible!important;box-shadow:none!important}body>.wahed-pdf-capture header,body>.wahed-pdf-capture .nav,body>.wahed-pdf-capture .bottom-tools,body>.wahed-pdf-capture .foot,body>.wahed-pdf-capture #appMenu,body>.wahed-pdf-capture #settingsMenu,body>.wahed-pdf-capture .no-print,body>.wahed-pdf-capture [data-no-print],body>.wahed-pdf-capture .actions,body>.wahed-pdf-capture .page-actions,body>.wahed-pdf-capture button,body>.wahed-pdf-capture input,body>.wahed-pdf-capture select,body>.wahed-pdf-capture textarea{display:none!important}body>.wahed-pdf-capture table{width:100%!important;border-collapse:collapse!important}body>.wahed-pdf-capture thead{display:table-header-group}body>.wahed-pdf-capture tr{break-inside:avoid;page-break-inside:avoid}}@page{size:A4 landscape;margin:8mm}";
+  document.head.appendChild(printStyle);
+  const nativeBridge=window.WahedAndroid;
+  if(nativeBridge&&typeof nativeBridge.printPage==="function"){
+   nativeBridge.printPage("Wahed Pharmacy - "+page);
+   setTimeout(()=>{printStyle.remove();wrap.remove()},12000);
+  }else{
+   const clean=()=>{printStyle.remove();wrap.remove();window.removeEventListener("afterprint",clean)};
+   window.addEventListener("afterprint",clean);
+   window.print();
+   setTimeout(clean,60000);
+  }
  };
  bar.querySelector("#wahedPageSavePdf").onclick=async()=>{
   const btn=bar.querySelector("#wahedPageSavePdf");
