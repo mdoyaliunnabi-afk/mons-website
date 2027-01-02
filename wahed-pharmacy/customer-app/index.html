@@ -8,7 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/customer-app/">
 <meta name="theme-color" content="#1559b7">
-<link rel="manifest" href="./customer-store.webmanifest?v=7">
+<link rel="manifest" href="./customer-store.webmanifest?v=8">
 <link rel="icon" href="../customer-icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./customer-icon-192.png">
 <style>
@@ -507,7 +507,7 @@ if (wahedInstallButton) {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=7", { scope: "./", updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=8", { scope: "./", updateViaCache: "none" });
       await navigator.serviceWorker.ready;
       await registration.update();
       if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
