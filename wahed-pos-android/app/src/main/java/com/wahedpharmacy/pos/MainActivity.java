@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
                         done.put(MediaStore.Downloads.IS_PENDING, 0);
                         getContentResolver().update(uri, done, null, null);
                     }
-                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "PDF Downloads/Wahed Pharmacy-তে সেভ হয়েছে", Toast.LENGTH_LONG).show());
+                    runOnUiThread(() -> {\n                        try {\n                            Intent viewPdf = new Intent(Intent.ACTION_VIEW);\n                            viewPdf.setDataAndType(uri, "application/pdf");\n                            viewPdf.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);\n                            startActivity(Intent.createChooser(viewPdf, "PDF Preview"));\n                        } catch (Exception openError) {\n                            Toast.makeText(MainActivity.this, "PDF Downloads/Wahed Pharmacy-তে সেভ হয়েছে। PDF viewer পাওয়া যায়নি।", Toast.LENGTH_LONG).show();\n                        }\n                    });
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(MainActivity.this, "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show());
                 }
