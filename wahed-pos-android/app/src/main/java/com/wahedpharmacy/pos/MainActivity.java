@@ -157,6 +157,7 @@ public class MainActivity extends Activity {
         String script = "(function(){try{" +
             "if(window.__wahedNativeHooks)return;window.__wahedNativeHooks=true;" +
             "window.print=function(){try{WahedAndroid.printPage(document.title||'Wahed Pharmacy')}catch(e){}};" +
+            "var nativeDocWrite=Document.prototype.write;Document.prototype.write=function(){var args=Array.prototype.map.call(arguments,function(v){return String(v).replace(/<\\/head>/i, '<script>window.print=function(){WahedAndroid.printPage(document.title||\\'Wahed Pharmacy\\')}<\\/script></head>')});return nativeDocWrite.apply(this,args)};" +
             "document.addEventListener('click',function(e){" +
             "var a=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!a)return;" +
             "var h=a.href||'';if(h.indexOf('blob:')!==0)return;e.preventDefault();e.stopImmediatePropagation();" +
