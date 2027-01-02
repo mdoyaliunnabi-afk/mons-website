@@ -45,4 +45,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="wahed-pos-v${{ steps.version.outputs.version }}"
-          gh release create "$TAG" WahedPharmacyPOS.apk --title "Wahed Pharmacy POS $TAG" --notes "Android APK wrapper for Wahed Pharmacy POS."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" WahedPharmacyPOS.apk --clobber
+          else
+            gh release create "$TAG" WahedPharmacyPOS.apk --title "Wahed Pharmacy POS $TAG" --notes "Android APK wrapper for Wahed Pharmacy POS."
+          fi
