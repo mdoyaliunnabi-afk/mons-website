@@ -7,6 +7,7 @@ import android.app.DownloadManager;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -263,7 +264,9 @@ public class MainActivity extends Activity {
                 }
                 if (latest != null) {
                     String tag = latest.optString("tag_name", "");
-                    if (isNewerVersion(tag, BuildConfig.VERSION_NAME)) {
+                    SharedPreferences prefs = getSharedPreferences("wahed_update_prefs", MODE_PRIVATE);
+                    String dismissedVersion = prefs.getString("dismissed_update_version", "");
+                    if (isNewerVersion(tag, BuildConfig.VERSION_NAME) && !tag.equals(dismissedVersion)) {
                         String apkUrl = "https://github.com/mdoyaliunnabi-afk/mons-website/releases/download/" + tag + "/WahedPharmacyPOS.apk";
                         new Handler(Looper.getMainLooper()).post(() -> showApkUpdateDialog(tag, apkUrl));
                     }
@@ -296,7 +299,9 @@ public class MainActivity extends Activity {
             .setMessage("Wahed Pharmacy POS-এর নতুন সংস্করণ " + version + " পাওয়া গেছে। এখন আপডেট করবেন?")
             .setPositiveButton("এখন আপডেট করুন", (dialog, which) ->
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))))
-            .setNegativeButton("পরে", null)
+            .setNegativeButton("পরে", (dialog, which) ->
+                getSharedPreferences("wahed_update_prefs", MODE_PRIVATE)
+                    .edit().putString("dismissed_update_version", version).apply())
             .show();
     }
 }
