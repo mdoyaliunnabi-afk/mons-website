@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -45,6 +49,30 @@ public class MainActivity extends Activity {
     private WebView popupWebView;
     private Dialog popupDialog;
 
+    private void showPdfSavedNotification(String filename, Uri uri) {
+        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) return;
+        String channelId = "wahed_pdf_downloads";
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(channelId, "PDF downloads", NotificationManager.IMPORTANCE_DEFAULT);
+            channel.setDescription("Wahed Pharmacy POS PDF download notifications");
+            manager.createNotificationChannel(channel);
+        }
+        Intent open = new Intent(Intent.ACTION_VIEW);
+        open.setDataAndType(uri, "application/pdf");
+        open.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent pending = PendingIntent.getActivity(this, 701, Intent.createChooser(open, "PDF Preview"),
+            PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+            ? new Notification.Builder(this, channelId) : new Notification.Builder(this);
+        builder.setSmallIcon(R.drawable.ic_launcher)
+            .setContentTitle("PDF ডাউনলোড সম্পন্ন")
+            .setContentText(filename + " — খুলতে চাপ দিন")
+            .setAutoCancel(true)
+            .setContentIntent(pending);
+        manager.notify((int) (System.currentTimeMillis() & 0x0fffffff), builder.build());
+    }
+
     private final class PdfBridge {
         private final WebView source;
         PdfBridge(WebView source) { this.source = source; }
@@ -79,6 +107,7 @@ public class MainActivity extends Activity {
                         getContentResolver().update(uri, done, null, null);
                     }
                     runOnUiThread(() -> {
+                        showPdfSavedNotification(safeName, uri);
                         try {
                             Intent viewPdf = new Intent(Intent.ACTION_VIEW);
                             viewPdf.setDataAndType(uri, "application/pdf");
@@ -248,6 +277,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 702);
+        }
         Window window = getWindow();
         window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         window.setStatusBarColor(Color.rgb(91, 33, 182));
