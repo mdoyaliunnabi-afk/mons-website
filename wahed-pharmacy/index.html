@@ -1590,13 +1590,6 @@ function addPagePdfActions(view){
    if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,2500))]);
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const filename="wahed-pharmacy-"+String(page).toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+new Date().toISOString().slice(0,10)+".pdf";
-   await window.html2pdf().set({
-    margin:8,filename,
-    image:{type:"jpeg",quality:0.96},
-    html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",logging:false,scrollX:0,scrollY:0,width:1100,windowWidth:1100},
-    jsPDF:{unit:"mm",format:"a4",orientation:"landscape",compress:true},
-    pagebreak:{mode:["css","legacy"],avoid:["tr","thead","h2","h3"]}
-   });
    const pagePdf=await window.html2pdf().set({margin:8,filename,image:{type:"jpeg",quality:0.96},html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",logging:false,scrollX:0,scrollY:0,width:1100,windowWidth:1100},jsPDF:{unit:"mm",format:"a4",orientation:"landscape",compress:true},pagebreak:{mode:["css","legacy"],avoid:["tr","thead","h2","h3"]}}).from(capture).outputPdf("blob");
    await wahedDownloadBlob(pagePdf,filename);
    msg("PDF সেভ হয়েছে; Preview খুলছে।");
@@ -3097,7 +3090,7 @@ async function saveCustomerReportPdf(reportWindow){
    const lines=doc.splitTextToSize(txt,270);let y=24;
    lines.forEach(line=>{if(y>195){doc.addPage();y=14}doc.text(String(line),12,y);y+=5});
    const blob=doc.output("blob"),reader=new reportWindow.FileReader();
-   reader.onload=()=>{const data=String(reader.result||"").split(",")[1]||"";if(reportWindow.WahedAndroid&&data)reportWindow.WahedAndroid.savePdf(data,"wahed-pharmacy-customer-details-due.pdf");else{const url=reportWindow.URL.createObjectURL(blob),a=reportWindow.document.createElement("a");a.href=url;a.download="wahed-pharmacy-customer-details-due.pdf";a.click();setTimeout(()=>reportWindow.URL.revokeObjectURL(url),60000)}};
+   reader.onload=()=>{const data=String(reader.result||"").split(",")[1]||"";const bridge=window.WahedAndroid;if(bridge&&data)bridge.savePdf(data,"wahed-pharmacy-customer-details-due.pdf");else{const url=reportWindow.URL.createObjectURL(blob),a=reportWindow.document.createElement("a");a.href=url;a.download="wahed-pharmacy-customer-details-due.pdf";a.click();setTimeout(()=>reportWindow.URL.revokeObjectURL(url),60000)}};
    reader.readAsDataURL(blob);btn.textContent="✓ PDF তৈরি হয়েছে";
   }catch(fallbackError){reportWindow.alert("PDF সেভ হয়নি: "+(fallbackError&&fallbackError.message||e&&e.message||e));btn.textContent="⬇ Save PDF to Phone";}
  }
