@@ -1,4 +1,4 @@
-const CACHE = "wahed-customer-independent-v8";
+const CACHE = "wahed-customer-independent-v9";
 const SHELL = ["./", "./index.html", "./customer-store.webmanifest", "../customer-icon-192.png", "../customer-icon-512.png"];
 
 self.addEventListener("install", event => {
