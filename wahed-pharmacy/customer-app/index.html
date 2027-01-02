@@ -220,12 +220,35 @@ main.wrap{padding-top:13px!important}
 .medicine-art-name{font-size:clamp(8px,2.4vw,11px);font-weight:900;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
 .medicine-art small{font-size:8px;opacity:.8;font-weight:750;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .popular-card .medicine-art{width:85%;height:85%;min-height:48px}.popular-card .medicine-art-symbol{font-size:20px}.popular-card .medicine-art-name{font-size:8px}
+
+/* Keep the app header clear of the Android status bar and make Cart obvious */
+@media(max-width:760px){
+  .top{padding-top:30px;padding-left:14px;padding-right:14px}
+  .top .brand{gap:8px;align-items:center}
+  .brand-copy{min-width:0;flex:1}
+  .brand h1{font-size:16px;letter-spacing:-.2px}
+  .brand p{font-size:9px;white-space:normal;line-height:1.25}
+  .head-actions{gap:7px;flex-shrink:0}
+  .head-actions button{width:38px;height:38px;flex:0 0 38px}
+  #headerCart{width:43px;height:43px;flex-basis:43px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:12px;font-size:17px;line-height:1}
+  #headerCart .cart-label{font-size:8px;line-height:1.1;font-weight:800;color:#fff}
+  #headerCartCount{right:-4px;top:-5px}
+}
+@media(max-width:360px){
+  .top{padding-top:30px}
+  .brand h1{font-size:15px}
+  .brand p{font-size:8px}
+  .head-actions{gap:5px}
+  .head-actions button{width:35px;height:35px;flex-basis:35px}
+  #headerCart{width:41px;height:41px;flex-basis:41px}
+}
+
 </style>
 </head>
 <body>
 <div id="customerLoginGate" class="login-gate"><div class="login-card"><h2>Wahed Pharmacy</h2><p>Sign in with your name and mobile number to browse and order medicines.</p><label>Your Name</label><input id="loginCustomerName" class="field" placeholder="Enter your name" autocomplete="name"><label>Mobile Number</label><input id="loginCustomerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"><button id="customerLoginBtn" type="button">Continue</button><p id="loginError" style="color:#c0392b;margin-bottom:0"></p></div></div>
 
-<header class="top"><div class="wrap"><div class="brand"><div class="logo">✚</div><div class="brand-copy"><h1>Wahed Pharmacy</h1><p>Kutubpur Bazar, Shariakandi, Bogura</p></div><div class="head-actions"><button type="button" id="headerCart" aria-label="Cart">🛒<span id="headerCartCount">0</span></button><button type="button" id="headerAccount" aria-label="Account">●</button><button type="button" id="installCustomerApp" aria-label="Install app" title="Install app">⬇</button></div></div><div class="home-search"><span>⌕</span><input id="homeSearch" placeholder="Search medicine..." aria-label="Search medicine"><span class="scan-mark">▦</span></div></div></header>
+<header class="top"><div class="wrap"><div class="brand"><div class="logo">✚</div><div class="brand-copy"><h1>Wahed Pharmacy</h1><p>Kutubpur Bazar, Shariakandi, Bogura</p></div><div class="head-actions"><button type="button" id="headerCart" aria-label="Cart"><span class="cart-symbol">🛒</span><small class="cart-label">Cart</small><span id="headerCartCount">0</span></button><button type="button" id="headerAccount" aria-label="Account">●</button><button type="button" id="installCustomerApp" aria-label="Install app" title="Install app">⬇</button></div></div><div class="home-search"><span>⌕</span><input id="homeSearch" placeholder="Search medicine..." aria-label="Search medicine"><span class="scan-mark">▦</span></div></div></header>
 
 <main class="wrap" style="padding:0 16px">
 <section id="groupView" class="group-view"><div class="promo-banner"><div><b>CARE CLOSE<br><em>TO HOME</em></b><strong>Your Health. Our Priority</strong><small>✓ Genuine Medicine<br>✓ Best Service<br>✓ Home Delivery</small></div><div class="promo-art">✚<span>💊</span></div></div><div class="group-heading"><div class="heading-label"><span class="heading-symbol">▦</span><div><h3>Medicine Categories</h3><p>Choose a category to explore</p></div></div><button id="refresh" class="text-action" type="button">Refresh ↻</button></div><div id="groupStatus" class="status">Loading medicine groups...</div><section id="groups" class="group-grid"><div class="empty">Loading medicine groups...</div></section><div class="group-heading popular-heading"><div class="heading-label"><span class="heading-symbol">★</span><div><h3>Popular Medicines</h3><p>Browse medicines available at our pharmacy</p></div></div><button id="seeAllMedicines" class="text-action" type="button">See All →</button></div><div id="popularProducts" class="popular-grid"><div class="empty">Loading medicines...</div></div><div class="trust-strip"><div class="trust-icon">✓</div><div><b>100% Genuine Medicine</b><small>Buy with confidence from Wahed Pharmacy</small></div></div><div class="delivery-strip"><div class="delivery-icon">🛵</div><div><b>Home Delivery Available</b><small>In Kutubpur, Shariakandi & nearby areas</small></div></div></section>
