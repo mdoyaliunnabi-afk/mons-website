@@ -8,7 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/customer-app/">
 <meta name="theme-color" content="#1559b7">
-<link rel="manifest" href="./customer-store.webmanifest?v=8">
+<link rel="manifest" href="./customer-store.webmanifest?v=9">
 <link rel="icon" href="../customer-icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./customer-icon-192.png">
 <style>
@@ -474,40 +474,15 @@ window.addEventListener("appinstalled", () => {
   }
 });
 if (wahedInstallButton) {
-  wahedInstallButton.addEventListener("click", async () => {
-    if (wahedInstallPrompt) {
-      try {
-        await wahedInstallPrompt.prompt();
-        const choice = await wahedInstallPrompt.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          wahedInstallButton.textContent = "✓";
-          wahedInstallButton.title = "Wahed Pharmacy installed";
-        } else {
-          wahedInstallButton.textContent = "⬇";
-          wahedInstallButton.title = "Tap to install Wahed Pharmacy";
-        }
-      } catch (error) {
-        console.error("Install prompt failed:", error);
-        alert("ইনস্টল অপশন খোলা যায়নি। Chrome-এ পেজটি খুলে আবার Download আইকনে চাপুন।");
-      } finally {
-        wahedInstallPrompt = null;
-      }
-      return;
-    }
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isAndroid = /android/i.test(navigator.userAgent);
-    const help = isIOS
-      ? "iPhone-এ Safari দিয়ে এই পেজ খুলুন। Share আইকনে চাপুন, তারপর Add to Home Screen নির্বাচন করে Add চাপুন।"
-      : isAndroid
-        ? "Android-এ Chrome দিয়ে এই পেজ খুলুন। Download আইকনে আবার চাপুন। Install অপশন না এলে Chrome-এর ⋮ মেনু থেকে Install app নির্বাচন করুন; সেটি না থাকলে Add to Home screen চাপুন।"
-        : "এই পেজটি Chrome বা Edge-এ খুলুন। Address bar-এর Install আইকন অথবা ব্রাউজারের মেনু থেকে Install Wahed Pharmacy নির্বাচন করুন।";
-    alert("Wahed Pharmacy ইনস্টল করুন\n\n" + help + "\n\nইনস্টল হলে অ্যাপটি ফোনের Apps তালিকায় ও Home Screen-এ পাওয়া যাবে।");
+  wahedInstallButton.addEventListener("click", () => {
+    // Download the standalone Android package; Android will ask the user to confirm installation.
+    window.location.href = "https://github.com/mdoyaliunnabi-afk/mons-website/releases/latest/download/WahedPharmacy.apk";
   });
 }
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=8", { scope: "./", updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=9", { scope: "./", updateViaCache: "none" });
       await navigator.serviceWorker.ready;
       await registration.update();
       if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
