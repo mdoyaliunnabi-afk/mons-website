@@ -243,12 +243,30 @@ main.wrap{padding-top:13px!important}
   #headerCart{width:41px;height:41px;flex-basis:41px}
 }
 
+
+/* Customer secure account/profile */
+.customer-auth-card{max-height:92vh;overflow:auto}.customer-profile-mark{width:72px;height:72px;border-radius:50%;margin:0 auto 12px;background:#eaf2ff;color:#1769d2;display:grid;place-items:center;border:3px solid #d7e8ff}.customer-auth-card h2,.customer-auth-card>p{text-align:center}.customer-auth-card label{display:block;font-size:13px;font-weight:750;color:#29466d;margin-top:7px}.customer-auth-card .field{margin:5px 0 8px}.customer-auth-card button{display:block}.customer-auth-card .auth-secondary{background:#edf4ff;color:#1456ad;margin-top:7px}.customer-auth-card button[hidden],.customer-auth-card [hidden]{display:none!important}#headerAccount{display:grid;place-items:center}#headerAccount svg{width:22px;height:22px;stroke:currentColor}
 </style>
 </head>
 <body>
-<div id="customerLoginGate" class="login-gate"><div class="login-card"><h2>Wahed Pharmacy</h2><p>Sign in with your name and mobile number to browse and order medicines.</p><label>Your Name</label><input id="loginCustomerName" class="field" placeholder="Enter your name" autocomplete="name"><label>Mobile Number</label><input id="loginCustomerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"><button id="customerLoginBtn" type="button">Continue</button><p id="loginError" style="color:#c0392b;margin-bottom:0"></p></div></div>
+<div id="customerLoginGate" class="login-gate"><div class="login-card customer-auth-card">
+<div class="customer-profile-mark" id="customerProfileMark"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.1 3.5-6.2 8-6.2s7.3 2.1 8 6.2"/></svg></div>
+<h2 id="authTitle">Wahed Pharmacy</h2><p id="authDescription">অ্যাকাউন্ট খুলুন অথবা আপনার অ্যাকাউন্টে প্রবেশ করুন।</p>
+<div id="authFields">
+<label>পূর্ণ নাম</label><input id="loginCustomerName" class="field" placeholder="আপনার পুরো নাম" autocomplete="name">
+<label>মোবাইল নম্বর</label><input id="loginCustomerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
+<label>ইমেইল (ঐচ্ছিক)</label><input id="loginCustomerEmail" class="field" type="email" placeholder="name@example.com" autocomplete="email">
+<div id="authAddressFields"><label>গ্রাম / বাড়ি</label><input id="loginVillage" class="field" placeholder="গ্রাম বা বাড়ির নাম"><label>এলাকা</label><input id="loginArea" class="field" placeholder="এলাকার নাম"><label>উপজেলা</label><input id="loginUpazila" class="field" placeholder="উপজেলা"><label>জেলা</label><input id="loginDistrict" class="field" value="বগুড়া" placeholder="জেলা"></div>
+<label>পাসওয়ার্ড</label><input id="loginCustomerPassword" class="field" type="password" minlength="8" placeholder="কমপক্ষে ৮ অক্ষর" autocomplete="new-password">
+<label id="confirmPasswordLabel">পাসওয়ার্ড আবার লিখুন</label><input id="loginCustomerPassword2" class="field" type="password" placeholder="পাসওয়ার্ড নিশ্চিত করুন" autocomplete="new-password">
+</div>
+<div id="profileActions" hidden><p id="profileSummary"></p><button id="editCustomerProfile" type="button">প্রোফাইল সম্পাদনা</button><button id="logoutCustomer" type="button" class="auth-secondary">লগ আউট</button></div>
+<button id="customerLoginBtn" type="button">অ্যাকাউন্ট তৈরি করুন</button>
+<button id="authModeToggle" type="button" class="auth-secondary">আগে থেকেই অ্যাকাউন্ট আছে? লগ ইন</button>
+<button id="closeAuthGate" type="button" class="auth-secondary">বন্ধ করুন</button>
+<p id="loginError" role="status" style="color:#c0392b;margin-bottom:0"></p></div></div>
 
-<header class="top"><div class="wrap"><div class="brand"><div class="logo">✚</div><div class="brand-copy"><h1>Wahed Pharmacy</h1><p>Kutubpur Bazar, Shariakandi, Bogura</p></div><div class="head-actions"><button type="button" id="headerCart" aria-label="Cart"><span class="cart-symbol">🛒</span><small class="cart-label">Cart</small><span id="headerCartCount">0</span></button><button type="button" id="headerAccount" aria-label="Account">●</button><button type="button" id="installCustomerApp" aria-label="Install app" title="Install app">⬇</button></div></div><div class="home-search"><span>⌕</span><input id="homeSearch" placeholder="Search medicine..." aria-label="Search medicine"><span class="scan-mark">▦</span></div></div></header>
+<header class="top"><div class="wrap"><div class="brand"><div class="logo">✚</div><div class="brand-copy"><h1>Wahed Pharmacy</h1><p>Kutubpur Bazar, Shariakandi, Bogura</p></div><div class="head-actions"><button type="button" id="headerCart" aria-label="Cart"><span class="cart-symbol">🛒</span><small class="cart-label">Cart</small><span id="headerCartCount">0</span></button><button type="button" id="headerAccount" aria-label="My account" title="My account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.1 3.5-6.2 8-6.2s7.3 2.1 8 6.2"/></svg></button><button type="button" id="installCustomerApp" aria-label="Install app" title="Install app">⬇</button></div></div><div class="home-search"><span>⌕</span><input id="homeSearch" placeholder="Search medicine..." aria-label="Search medicine"><span class="scan-mark">▦</span></div></div></header>
 
 <main class="wrap" style="padding:0 16px">
 <section id="groupView" class="group-view"><div class="promo-banner"><div><b>CARE CLOSE<br><em>TO HOME</em></b><strong>Your Health. Our Priority</strong><small>✓ Genuine Medicine<br>✓ Best Service<br>✓ Home Delivery</small></div><div class="promo-art">✚<span>💊</span></div></div><div class="group-heading"><div class="heading-label"><span class="heading-symbol">▦</span><div><h3>Medicine Categories</h3><p>Choose a category to explore</p></div></div><button id="refresh" class="text-action" type="button">Refresh ↻</button></div><div id="groupStatus" class="status">Loading medicine groups...</div><section id="groups" class="group-grid"><div class="empty">Loading medicine groups...</div></section><div class="group-heading popular-heading"><div class="heading-label"><span class="heading-symbol">★</span><div><h3>Popular Medicines</h3><p>Browse medicines available at our pharmacy</p></div></div><button id="seeAllMedicines" class="text-action" type="button">See All →</button></div><div id="popularProducts" class="popular-grid"><div class="empty">Loading medicines...</div></div><div class="trust-strip"><div class="trust-icon">✓</div><div><b>100% Genuine Medicine</b><small>Buy with confidence from Wahed Pharmacy</small></div></div><div class="delivery-strip"><div class="delivery-icon">🛵</div><div><b>Home Delivery Available</b><small>In Kutubpur, Shariakandi & nearby areas</small></div></div></section>
@@ -314,19 +332,81 @@ function updatePaymentPanel(){
  const sub=cartSubtotal(),fee=0;const hasUnknownPrice=cartProducts.some(p=>p.sale_price==null);
  $("orderTotals").innerHTML=(hasStockout?'<div style="background:#fff4e5;color:#8a4b08;border-radius:9px;padding:9px;margin-bottom:9px;font-weight:700">Stock Out ওষুধ আছে। ডেলিভারি কমপক্ষে ২৪ ঘণ্টা লাগবে। WhatsApp-এ দাম ও স্টক নিশ্চিত করা হবে।</div>':'')+'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Medicine Subtotal'+(hasStockout?' (আনুমানিক)':'')+'</span><b>'+(hasUnknownPrice?"দাম নিশ্চিত হবে":money(sub))+'</b></div>'+(bk?'':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery Fee</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>Grand Total</b><b>'+(hasUnknownPrice?"দাম নিশ্চিত হবে":money(sub+fee))+'</b></div>';
 }
-const CUSTOMER_SESSION_KEY="wahed_customer_session_v1";
-function showCustomerLogin(){
- let saved=null;try{saved=JSON.parse(localStorage.getItem(CUSTOMER_SESSION_KEY)||"null")}catch{}
- if(saved?.name&&saved?.phone){$("customerName").value=saved.name;$("customerPhone").value=saved.phone;$("customerLoginGate").classList.remove("show");return}
- $("customerLoginGate").classList.add("show");
+const CUSTOMER_SESSION_KEY="wahed_customer_session_v2";
+let customerAuthMode="signup",customerProfileEdit=false;
+const authFieldIds=["loginCustomerName","loginCustomerPhone","loginCustomerEmail","loginVillage","loginArea","loginUpazila","loginDistrict"];
+function setAuthError(message){$("loginError").textContent=message||""}
+function fillAuthForm(meta={},phone=""){
+ $("loginCustomerName").value=meta.full_name||meta.name||"";
+ $("loginCustomerPhone").value=phone||meta.phone||"";
+ $("loginCustomerEmail").value=meta.email||"";
+ $("loginVillage").value=meta.village||"";
+ $("loginArea").value=meta.area||"";
+ $("loginUpazila").value=meta.upazila||"";
+ $("loginDistrict").value=meta.district||"বগুড়া";
 }
-$("customerLoginBtn").addEventListener("click",()=>{
-  const name=$("loginCustomerName").value.trim(),phone=$("loginCustomerPhone").value.replace(/[\s-]/g,"");
-  if(!name||!/^01[3-9]\d{8}$/.test(phone)){$("loginError").textContent="Enter your name and a valid 11-digit Bangladesh mobile number.";return}
- localStorage.setItem(CUSTOMER_SESSION_KEY,JSON.stringify({name,phone}));
- $("customerName").value=name;$("customerPhone").value=phone;$("customerLoginGate").classList.remove("show");
+function authMetaFromForm(){return {full_name:$("loginCustomerName").value.trim(),phone:$("loginCustomerPhone").value.replace(/[\s-]/g,""),email:$("loginCustomerEmail").value.trim(),village:$("loginVillage").value.trim(),area:$("loginArea").value.trim(),upazila:$("loginUpazila").value.trim(),district:$("loginDistrict").value.trim()}}
+function setAuthMode(mode){
+ customerAuthMode=mode;customerProfileEdit=false;setAuthError("");
+ const signup=mode==="signup",profile=mode==="profile";
+ $("authTitle").textContent=profile?"আমার প্রোফাইল":signup?"নতুন অ্যাকাউন্ট তৈরি করুন":"অ্যাকাউন্টে লগ ইন";
+ $("authDescription").textContent=profile?"আপনার ব্যক্তিগত তথ্য দেখুন ও পরিবর্তন করুন।":signup?"মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলুন।":"মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।";
+ $("authFields").hidden=profile&&!customerProfileEdit;$("profileActions").hidden=!profile;
+ $("authAddressFields").hidden=!signup&&!(profile&&customerProfileEdit);
+ $("loginCustomerName").readOnly=!signup&&!customerProfileEdit;$("loginCustomerPhone").readOnly=!signup;
+ $("loginCustomerEmail").readOnly=!signup&&!customerProfileEdit;
+ $("loginCustomerPassword").hidden=profile;$("loginCustomerPassword2").hidden=!signup;
+ $("confirmPasswordLabel").hidden=!signup;
+ $("customerLoginBtn").textContent=profile?(customerProfileEdit?"পরিবর্তন সংরক্ষণ":""):(signup?"অ্যাকাউন্ট তৈরি করুন":"লগ ইন");
+ $("customerLoginBtn").hidden=profile&&!customerProfileEdit;
+ $("authModeToggle").hidden=profile;$("authModeToggle").textContent=signup?"আগে থেকেই অ্যাকাউন্ট আছে? লগ ইন":"নতুন অ্যাকাউন্ট খুলুন";
+ $("closeAuthGate").hidden=!profile;
+}
+async function showCustomerLogin(){
+ if(!db){$("customerLoginGate").classList.add("show");setAuthError("সার্ভারের সঙ্গে সংযোগ পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।");return}
+ const {data:{session}}=await db.auth.getSession();
+ if(session?.user){
+  const u=session.user,meta=u.user_metadata||{};fillAuthForm(meta,u.phone||"");
+  $("profileSummary").textContent=(meta.full_name||"Customer")+" · "+(u.phone||"")+" · "+[meta.village,meta.area,meta.upazila,meta.district].filter(Boolean).join(", ");
+  $("customerName").value=meta.full_name||"";$("customerPhone").value=u.phone||"";
+  $("customerLoginGate").classList.remove("show");localStorage.setItem(CUSTOMER_SESSION_KEY,JSON.stringify({name:meta.full_name||"",phone:u.phone||""}));return;
+ }
+ $("customerLoginGate").classList.add("show");setAuthMode("signup");
+}
+$("customerLoginBtn").addEventListener("click",async()=>{
+ setAuthError("");const meta=authMetaFromForm(),password=$("loginCustomerPassword").value;
+ const phone=meta.phone;
+ if(customerAuthMode==="profile"&&customerProfileEdit){
+  if(!meta.full_name){setAuthError("আপনার পুরো নাম লিখুন।");return}
+  const {error}=await db.auth.updateUser({data:{...meta}});
+  if(error){setAuthError(error.message);return}
+  customerProfileEdit=false;await showCustomerLogin();$("customerLoginGate").classList.add("show");setAuthMode("profile");return;
+ }
+ if(!/^01[3-9]\d{8}$/.test(phone)){setAuthError("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর লিখুন।");return}
+ if(password.length<8){setAuthError("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");return}
+ const btn=$("customerLoginBtn");btn.disabled=true;btn.textContent="অপেক্ষা করুন…";
+ try{
+  if(customerAuthMode==="signup"){
+   if(!meta.full_name){setAuthError("আপনার পুরো নাম লিখুন।");return}
+   if(password!==$("loginCustomerPassword2").value){setAuthError("দুইটি পাসওয়ার্ড এক হয়নি।");return}
+   const {data,error}=await db.auth.signUp({phone,password,options:{data:meta}});
+   if(error)throw error;
+   if(!data.session){setAuthError("অ্যাকাউন্ট তৈরি হয়েছে, তবে Supabase-এ Phone confirmation চালু থাকায় লগ ইন করা যায়নি। OTP ছাড়া চালাতে Supabase Auth → Providers → Phone-এ confirmation বন্ধ করতে হবে।");return}
+  }else{
+   const {error}=await db.auth.signInWithPassword({phone,password});if(error)throw error;
+  }
+  $("loginCustomerPassword").value="";$("loginCustomerPassword2").value="";
+  await showCustomerLogin();
+ }catch(error){setAuthError(error?.message||"অ্যাকাউন্টে প্রবেশ করা যায়নি।")}
+ finally{btn.disabled=false;if(customerAuthMode==="signup")btn.textContent="অ্যাকাউন্ট তৈরি করুন";else if(customerAuthMode==="login")btn.textContent="লগ ইন"}
 });
-
+$("authModeToggle").onclick=()=>{setAuthMode(customerAuthMode==="signup"?"login":"signup");$("loginCustomerPassword").value="";$("loginCustomerPassword2").value=""};
+$("editCustomerProfile").onclick=()=>{customerProfileEdit=true;setAuthMode("profile");$("authFields").hidden=false;$("profileActions").hidden=true;$("customerLoginBtn").hidden=false;$("customerLoginBtn").textContent="পরিবর্তন সংরক্ষণ";$("loginCustomerName").readOnly=false;$("loginCustomerEmail").readOnly=false;$("authAddressFields").hidden=false};
+$("logoutCustomer").onclick=async()=>{await db.auth.signOut();localStorage.removeItem(CUSTOMER_SESSION_KEY);setAuthMode("signup");fillAuthForm();$("customerLoginGate").classList.add("show")};
+$("closeAuthGate").onclick=()=>{$("customerLoginGate").classList.remove("show")};
+$("headerAccount").onclick=async()=>{const {data:{session}}=await db.auth.getSession();if(session?.user){const u=session.user;fillAuthForm(u.user_metadata||{},u.phone||"");$("profileSummary").textContent=(u.user_metadata?.full_name||"Customer")+" · "+(u.phone||"");$("customerLoginGate").classList.add("show");setAuthMode("profile")}else{setAuthMode("signup");$("customerLoginGate").classList.add("show")}};
+$("menuAccount").onclick=async()=>{$("closeCustomerMenu").click();$("headerAccount").click()};
+db?.auth.onAuthStateChange((_event,session)=>{if(session?.user){const m=session.user.user_metadata||{};$("customerName").value=m.full_name||"";$("customerPhone").value=session.user.phone||""}});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>n==null?"Contact for price":"৳ "+Number(n).toFixed(2);
 const medicineName=p=>{const n=String(p?.name||"").replace(/\s+/g," ").trim();return /^aec$/i.test(n)?"AEC":/^napa extra$/i.test(n)?"Napa Extra":n};
