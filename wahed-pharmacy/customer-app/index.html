@@ -334,7 +334,7 @@ function updatePaymentPanel(){
  const sub=cartSubtotal(),fee=0;const hasUnknownPrice=cartProducts.some(p=>p.sale_price==null);
  $("orderTotals").innerHTML=(hasStockout?'<div style="background:#fff4e5;color:#8a4b08;border-radius:9px;padding:9px;margin-bottom:9px;font-weight:700">Stock Out ওষুধ আছে। ডেলিভারি কমপক্ষে ২৪ ঘণ্টা লাগবে। WhatsApp-এ দাম ও স্টক নিশ্চিত করা হবে।</div>':'')+'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Medicine Subtotal'+(hasStockout?' (আনুমানিক)':'')+'</span><b>'+(hasUnknownPrice?"দাম নিশ্চিত হবে":money(sub))+'</b></div>'+(bk?'':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery Fee</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>Grand Total</b><b>'+(hasUnknownPrice?"দাম নিশ্চিত হবে":money(sub+fee))+'</b></div>';
 }
-<link rel="manifest" href="./customer-store.webmanifest?v=11">
+
 let customerAuthMode="signup",customerProfileEdit=false;
 const authFieldIds=["loginCustomerName","loginCustomerPhone","loginCustomerEmail","loginVillage","loginArea","loginUpazila","loginDistrict"];
 function setAuthError(message){$("loginError").textContent=message||""}
