@@ -8,7 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/customer-app/">
 <meta name="theme-color" content="#1559b7">
-<link rel="manifest" href="./customer-store.webmanifest?v=10">
+<link rel="manifest" href="./customer-store.webmanifest?v=11">
 <link rel="icon" href="../customer-icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./customer-icon-192.png">
 <style>
@@ -257,7 +257,7 @@ main.wrap{padding-top:13px!important}
 <div id="authFields">
 <label>Full Name</label><input id="loginCustomerName" class="field" placeholder="Enter your full name" autocomplete="name">
 <label>Mobile Number</label><input id="loginCustomerPhone" class="field" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
-<label>Email (Optional)</label><input id="loginCustomerEmail" class="field" type="email" placeholder="name@example.com" autocomplete="email">
+<label id="emailLabel">Email Address (Required for login)</label><input id="loginCustomerEmail" class="field" type="email" placeholder="name@example.com" autocomplete="email">
 <div id="authAddressFields"><label>Village / House</label><input id="loginVillage" class="field" placeholder="Village or house name"><label>Area</label><input id="loginArea" class="field" placeholder="Area name"><label>Sub-district (Upazila)</label><input id="loginUpazila" class="field" placeholder="Sub-district (Upazila)"><label>District</label><input id="loginDistrict" class="field" value="Bogura" placeholder="District"></div>
 <label>Password</label><input id="loginCustomerPassword" class="field" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
 <label id="confirmPasswordLabel">Confirm Password</label><input id="loginCustomerPassword2" class="field" type="password" placeholder="Re-enter your password" autocomplete="new-password">
@@ -334,14 +334,14 @@ function updatePaymentPanel(){
  const sub=cartSubtotal(),fee=0;const hasUnknownPrice=cartProducts.some(p=>p.sale_price==null);
  $("orderTotals").innerHTML=(hasStockout?'<div style="background:#fff4e5;color:#8a4b08;border-radius:9px;padding:9px;margin-bottom:9px;font-weight:700">Stock Out ওষুধ আছে। ডেলিভারি কমপক্ষে ২৪ ঘণ্টা লাগবে। WhatsApp-এ দাম ও স্টক নিশ্চিত করা হবে।</div>':'')+'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Medicine Subtotal'+(hasStockout?' (আনুমানিক)':'')+'</span><b>'+(hasUnknownPrice?"দাম নিশ্চিত হবে":money(sub))+'</b></div>'+(bk?'':'<div style="display:flex;justify-content:space-between;padding:4px 0;color:#168447"><span>Cash on Delivery Fee</span><b>৳ ০.০০</b></div>')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;font-size:18px"><b>Grand Total</b><b>'+(hasUnknownPrice?"দাম নিশ্চিত হবে":money(sub+fee))+'</b></div>';
 }
-const CUSTOMER_SESSION_KEY="wahed_customer_session_v2";
+<link rel="manifest" href="./customer-store.webmanifest?v=11">
 let customerAuthMode="signup",customerProfileEdit=false;
 const authFieldIds=["loginCustomerName","loginCustomerPhone","loginCustomerEmail","loginVillage","loginArea","loginUpazila","loginDistrict"];
 function setAuthError(message){$("loginError").textContent=message||""}
-function fillAuthForm(meta={},phone=""){
+function fillAuthForm(meta={},phone="",email=""){
  $("loginCustomerName").value=meta.full_name||meta.name||"";
  $("loginCustomerPhone").value=phone||meta.phone||"";
- $("loginCustomerEmail").value=meta.email||"";
+ $("loginCustomerEmail").value=email||meta.email||";
  $("loginVillage").value=meta.village||"";
  $("loginArea").value=meta.area||"";
  $("loginUpazila").value=meta.upazila||"";
@@ -352,10 +352,10 @@ function setAuthMode(mode){
  customerAuthMode=mode;customerProfileEdit=false;setAuthError("");
  const signup=mode==="signup",profile=mode==="profile";
  $("authTitle").textContent=profile?"My Profile":signup?"Create Your Account":"Log In to Your Account";
- $("authDescription").textContent=profile?"View and update your personal information.":signup?"Create an account with your mobile number and password.":"Enter your mobile number and password to log in.";
+ $("authDescription").textContent=profile?"View and update your personal information.":signup?"Create an account with your email address, mobile number and password.":"Enter your email address and password to log in.";
  $("authFields").hidden=profile&&!customerProfileEdit;$("profileActions").hidden=!profile;
  $("authAddressFields").hidden=!signup&&!(profile&&customerProfileEdit);
- $("loginCustomerName").readOnly=!signup&&!customerProfileEdit;$("loginCustomerPhone").readOnly=!signup;
+ $("loginCustomerName").readOnly=!signup&&!customerProfileEdit;$("loginCustomerPhone").readOnly=!signup;$("loginCustomerPhone").hidden=mode==="login";
  $("loginCustomerEmail").readOnly=!signup&&!customerProfileEdit;
  $("loginCustomerPassword").hidden=profile;$("loginCustomerPassword2").hidden=!signup;
  $("confirmPasswordLabel").hidden=!signup;
@@ -368,34 +368,35 @@ async function showCustomerLogin(){
  if(!db){$("customerLoginGate").classList.add("show");setAuthError("Unable to connect to the server. Please try again later.");return}
  const {data:{session}}=await db.auth.getSession();
  if(session?.user){
-  const u=session.user,meta=u.user_metadata||{};fillAuthForm(meta,u.phone||"");
-  $("profileSummary").textContent=(meta.full_name||"Customer")+" · "+(u.phone||"")+" · "+[meta.village,meta.area,meta.upazila,meta.district].filter(Boolean).join(", ");
-  $("customerName").value=meta.full_name||"";$("customerPhone").value=u.phone||"";
+  const u=session.user,meta=u.user_metadata||{};fillAuthForm(meta,meta.phone||"",u.email||"");
+  $("profileSummary").textContent=(meta.full_name||"Customer")+" · "+(meta.phone||"")+" · "+(u.email||"")+" · "+[meta.village,meta.area,meta.upazila,meta.district].filter(Boolean).join(", ");
+  $("customerName").value=meta.full_name||"";$("customerPhone").value=meta.phone||"";
   $("customerLoginGate").classList.remove("show");localStorage.setItem(CUSTOMER_SESSION_KEY,JSON.stringify({name:meta.full_name||"",phone:u.phone||""}));return;
  }
  $("customerLoginGate").classList.add("show");setAuthMode("signup");
 }
 $("customerLoginBtn").addEventListener("click",async()=>{
  setAuthError("");const meta=authMetaFromForm(),password=$("loginCustomerPassword").value;
- const phone=meta.phone;
+  const phone=meta.phone,email=meta.email.toLowerCase();
  if(customerAuthMode==="profile"&&customerProfileEdit){
   if(!meta.full_name){setAuthError("Enter your full name লিখুন।");return}
   const {error}=await db.auth.updateUser({data:{...meta}});
   if(error){setAuthError(error.message);return}
   customerProfileEdit=false;await showCustomerLogin();$("customerLoginGate").classList.add("show");setAuthMode("profile");return;
  }
- if(!/^01[3-9]\d{8}$/.test(phone)){setAuthError("সঠিক ১১ সংখ্যার বাংলাদেশি Mobile Number লিখুন।");return}
+ if(customerAuthMode!=="login"&&!/^01[3-9]\d{8}$/.test(phone)){setAuthError("Enter a valid 11-digit Bangladesh mobile number.");return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setAuthError("Enter a valid email address. This email will be used to log in.");return}
  if(password.length<8){setAuthError("Password must be at least 8 characters long.");return}
  const btn=$("customerLoginBtn");btn.disabled=true;btn.textContent="Please wait…";
  try{
   if(customerAuthMode==="signup"){
    if(!meta.full_name){setAuthError("Enter your full name লিখুন।");return}
    if(password!==$("loginCustomerPassword2").value){setAuthError("Passwords do not match.");return}
-   const {data,error}=await db.auth.signUp({phone,password,options:{data:meta}});
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{...meta,phone}}});
    if(error)throw error;
-   if(!data.session){setAuthError("Your account was created, but login is unavailable because phone confirmation is enabled. Please contact the administrator.");return}
+   if(!data.session){setAuthError("Account created. Please check your email and confirm it, then log in. To allow instant signup without email confirmation, the owner must turn off Confirm email in Supabase.");return}
   }else{
-   const {error}=await db.auth.signInWithPassword({phone,password});if(error)throw error;
+   const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
   }
   $("loginCustomerPassword").value="";$("loginCustomerPassword2").value="";
   await showCustomerLogin();
@@ -625,7 +626,7 @@ if (wahedInstallButton) {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=10", { scope: "./", updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=11", { scope: "./", updateViaCache: "none" });
       await navigator.serviceWorker.ready;
       await registration.update();
       if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
