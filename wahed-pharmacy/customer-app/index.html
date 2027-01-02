@@ -449,7 +449,7 @@ function renderGroups(){
  const order=["Tablets","Capsules","Syrups & Suspensions","Injections","Drops","Creams, Gels & Ointments","Inhalers & Respiratory","Suppositories","Other Forms"];const names=Object.keys(counts).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
  $("groupStatus").textContent=medicines.length+" allopathic medicines in "+names.length+" groups";
  $("groups").innerHTML=names.length?names.map(g=>'<button class="group-card" type="button" data-group="'+esc(g)+'"><span class="group-icon">'+groupIcon(g)+'</span><strong>'+esc(g)+'</strong><small>'+counts[g]+' '+(counts[g]===1?"medicine":"medicines")+'</small></button>').join(""):'<div class="empty">No medicines are available yet.</div>';
- document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.group;$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent=activeGroup;$("activeGroupDescription").textContent="All "+activeGroup.toLowerCase()+" available from Wahed Pharmacy.";$("search").value="";render()});
+ document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{saveCustomerPageHistory();activeGroup=b.dataset.group;$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent=activeGroup;$("activeGroupDescription").textContent="All "+activeGroup.toLowerCase()+" available from Wahed Pharmacy.";$("search").value="";render()});
 }
 
 function medicineArtwork(p){
@@ -460,8 +460,27 @@ function medicineArtwork(p){
  return '<div class="medicine-art" style="--art-bg:'+colors[0]+';--art-fg:'+colors[1]+'"><span class="medicine-art-symbol">'+symbol+'</span><span class="medicine-art-name">'+esc(medicineName(p))+'</span><small>'+esc(p?.strength||p?.dosage_form||"MEDICINE")+'</small></div>';
 }
 
+
+// Android phone-back support for in-page customer app screens.
+function saveCustomerPageHistory(){
+ history.pushState({wahedCustomerPage:true,groupHidden:$("groupView").hidden,medicineHidden:$("medicineView").hidden,detailHidden:$("productDetailView").hidden,menuOpen:$("customerMenu").classList.contains("open"),cartOpen:$("modal").classList.contains("open"),activeGroup:activeGroup},"",location.href);
+}
+window.addEventListener("popstate",event=>{
+ const state=event.state;
+ if(!state||!state.wahedCustomerPage)return;
+ $("groupView").hidden=state.groupHidden;
+ $("medicineView").hidden=state.medicineHidden;
+ $("productDetailView").hidden=state.detailHidden;
+ $("customerMenu").classList.toggle("open",!!state.menuOpen);
+ $("customerMenu").setAttribute("aria-hidden",state.menuOpen?"false":"true");
+ $("modal").classList.toggle("open",!!state.cartOpen);
+ activeGroup=state.activeGroup||null;
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+
 let detailReturnView="medicineView";
 function openProductDetail(id,fromView){
+ saveCustomerPageHistory();
  const p=medicines.find(x=>String(x.id)===String(id));if(!p)return;
  detailReturnView=fromView||"medicineView";
  const src=String(p.image_url||"");
@@ -543,9 +562,9 @@ async function load(){
   $("products").innerHTML='<div class="empty">Could not load medicines. Check your internet connection and refresh.<br><small>'+esc(error?.message||"Unknown error")+'</small></div>';
  }
 }
-document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const action=b.dataset.nav;$("productDetailView").hidden=true;if(action==="home"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;window.scrollTo({top:0,behavior:"smooth"});}else if(action==="categories"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;$("groups").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="cart"){$("modal").classList.add("open");}else if(action==="orders"){$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="menu"){$("customerMenu").classList.add("open");$("customerMenu").setAttribute("aria-hidden","false");}}));
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{saveCustomerPageHistory();document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const action=b.dataset.nav;$("productDetailView").hidden=true;if(action==="home"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;window.scrollTo({top:0,behavior:"smooth"});}else if(action==="categories"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;$("groups").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="cart"){$("modal").classList.add("open");}else if(action==="orders"){$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="menu"){$("customerMenu").classList.add("open");$("customerMenu").setAttribute("aria-hidden","false");}}));
 $("headerCart").onclick=()=>$("modal").classList.add("open");$("closeCustomerMenu").onclick=()=>{$("customerMenu").classList.remove("open");$("customerMenu").setAttribute("aria-hidden","true")};$("customerMenu").onclick=e=>{if(e.target===$("customerMenu"))$("closeCustomerMenu").click()};$("menuOrders").onclick=()=>{$("closeCustomerMenu").click();$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"})};
-$("seeAllMedicines").onclick=()=>{activeGroup="All Medicines";$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent="All Medicines";$("activeGroupDescription").textContent="Browse all medicines available from Wahed Pharmacy.";$("search").value="";render()};
+$("seeAllMedicines").onclick=()=>{saveCustomerPageHistory();activeGroup="All Medicines";$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent="All Medicines";$("activeGroupDescription").textContent="Browse all medicines available from Wahed Pharmacy.";$("search").value="";render()};
 $("homeSearch").addEventListener("input",e=>{const q=e.target.value.trim();if(q){activeGroup="All Medicines";$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent="Search Results";$("search").value=q;render()}else if(activeGroup==="All Medicines"){$("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null}});
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener("change",updatePaymentPanel));
 $("copyBkash").onclick=async()=>{try{await navigator.clipboard.writeText("01902322241");alert("bKash number copied.")}catch(e){alert("bKash নম্বর: 01902322241")}};
