@@ -1607,8 +1607,8 @@ function addPagePdfActions(view){
     }
     if(!(window.jspdf&&window.jspdf.jsPDF))throw e;
     const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
-    const pageText=(view.innerText||"").replace(/\\n{3,}/g,"\\n\\n").trim();
-    const lines=doc.splitTextToSize(pageText||("Wahed Pharmacy - "+page+"\\nNo data available"),180);
+    const pageText=(view.innerText||"").replace(/\n{3,}/g,"\n\n").trim();
+    const lines=doc.splitTextToSize(pageText||("Wahed Pharmacy - "+page+"\nNo data available"),180);
     doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("Wahed Pharmacy",14,16);
     doc.setFont("helvetica","normal");doc.setFontSize(9);
     let y=24;
