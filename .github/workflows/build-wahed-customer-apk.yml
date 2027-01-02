@@ -25,6 +25,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Read app version
+        id: version
+        run: |
+          VERSION=$(sed -n "s/.*versionName '\\([^']*\\)'.*/\\1/p" wahed-customer-android/app/build.gradle)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build APK
         working-directory: wahed-customer-android
         run: gradle assembleDebug --no-daemon
@@ -39,5 +44,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="wahed-customer-v1.0.${{ github.run_number }}"
+          TAG="wahed-customer-v${{ steps.version.outputs.version }}"
           gh release create "$TAG" WahedPharmacy.apk --title "Wahed Pharmacy Customer App $TAG" --notes "Android APK for Wahed Pharmacy Customer App."
