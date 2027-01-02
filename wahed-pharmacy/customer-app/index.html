@@ -215,7 +215,7 @@ main.wrap{padding-top:13px!important}
 }
 
 
-.medicine-art{width:78%;height:88%;min-height:68px;border-radius:12px;background:linear-gradient(145deg,#fff,var(--art-bg));border:1px solid color-mix(in srgb,var(--art-fg) 24%,white);box-shadow:0 5px 13px #173e7514;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 5px;text-align:center;color:var(--art-fg);overflow:hidden}
+.product-detail{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0 28px;box-shadow:0 5px 20px #173e7510}.product-detail-photo{height:220px;display:grid;place-items:center;background:#f3f7fd;border-radius:15px;margin:12px 0}.product-detail-photo img{max-width:100%;max-height:100%;object-fit:contain}.product-detail h2{font-size:22px;color:var(--checkout-ink);margin:10px 0}.product-detail-info{line-height:1.8;color:var(--checkout-ink);font-size:14px}.detail-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}.detail-actions button,.detail-actions a{display:flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:12px;text-decoration:none;font-weight:800;color:#fff;background:#168447}.detail-actions .detail-back{background:#edf3fb;color:#24415f}.medicine-art{width:78%;height:88%;min-height:68px;border-radius:12px;background:linear-gradient(145deg,#fff,var(--art-bg));border:1px solid color-mix(in srgb,var(--art-fg) 24%,white);box-shadow:0 5px 13px #173e7514;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 5px;text-align:center;color:var(--art-fg);overflow:hidden}
 .medicine-art-symbol{font-size:27px;line-height:1.1}
 .medicine-art-name{font-size:clamp(8px,2.4vw,11px);font-weight:900;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
 .medicine-art small{font-size:8px;opacity:.8;font-weight:750;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -230,6 +230,7 @@ main.wrap{padding-top:13px!important}
 <main class="wrap" style="padding:0 16px">
 <section id="groupView" class="group-view"><div class="promo-banner"><div><b>CARE CLOSE<br><em>TO HOME</em></b><strong>Your Health. Our Priority</strong><small>✓ Genuine Medicine<br>✓ Best Service<br>✓ Home Delivery</small></div><div class="promo-art">✚<span>💊</span></div></div><div class="group-heading"><div class="heading-label"><span class="heading-symbol">▦</span><div><h3>Medicine Categories</h3><p>Choose a category to explore</p></div></div><button id="refresh" class="text-action" type="button">Refresh ↻</button></div><div id="groupStatus" class="status">Loading medicine groups...</div><section id="groups" class="group-grid"><div class="empty">Loading medicine groups...</div></section><div class="group-heading popular-heading"><div class="heading-label"><span class="heading-symbol">★</span><div><h3>Popular Medicines</h3><p>Browse medicines available at our pharmacy</p></div></div><button id="seeAllMedicines" class="text-action" type="button">See All →</button></div><div id="popularProducts" class="popular-grid"><div class="empty">Loading medicines...</div></div><div class="trust-strip"><div class="trust-icon">✓</div><div><b>100% Genuine Medicine</b><small>Buy with confidence from Wahed Pharmacy</small></div></div><div class="delivery-strip"><div class="delivery-icon">🛵</div><div><b>Home Delivery Available</b><small>In Kutubpur, Shariakandi & nearby areas</small></div></div></section>
 <section id="medicineView" class="medicine-view" hidden><button id="backToGroups" class="group-back" type="button">← All medicine groups</button><div class="group-heading"><div><h3 id="activeGroupTitle">Medicines</h3><p id="activeGroupDescription">Available products from Wahed Pharmacy.</p></div></div><div class="controls"><input id="search" class="search" placeholder="Search medicine, generic name or company..." aria-label="Search medicines"></div><div class="status"><span id="count">Loading medicines...</span></div><section id="products" class="grid"><div class="empty">Loading medicines...</div></section></section>
+<section id="productDetailView" hidden><div class="product-detail"><button id="detailBack" class="group-back" type="button">← Back to products</button><div id="productDetailContent"></div></div></section>
 </main>
 <section class="wrap" id="trackOrderPanel" style="padding:14px 16px 0">
  <div style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 2px 10px #0b4d3b08">
@@ -353,10 +354,30 @@ function medicineArtwork(p){
  return '<div class="medicine-art" style="--art-bg:'+colors[0]+';--art-fg:'+colors[1]+'"><span class="medicine-art-symbol">'+symbol+'</span><span class="medicine-art-name">'+esc(medicineName(p))+'</span><small>'+esc(p?.strength||p?.dosage_form||"MEDICINE")+'</small></div>';
 }
 
+let detailReturnView="medicineView";
+function openProductDetail(id,fromView){
+ const p=medicines.find(x=>String(x.id)===String(id));if(!p)return;
+ detailReturnView=fromView||"medicineView";
+ const src=String(p.image_url||"");
+ const photo=(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src))?'<div class="product-detail-photo"><img src="'+esc(src)+'" alt="'+esc(medicineName(p))+'"></div>':'<div class="product-detail-photo">'+medicineArtwork(p)+'</div>';
+ const info=[p.generic_name&&("Generic: "+p.generic_name),p.strength&&("Strength: "+p.strength),p.dosage_form&&("Form: "+p.dosage_form),p.company&&("Manufacturer: "+p.company),p.pack_size&&("Pack: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean);
+ const message="আসসালামু আলাইকুম, Wahed Pharmacy। আমি এই ওষুধটি সম্পর্কে জানতে/অর্ডার করতে চাই।%0Aওষুধ: "+encodeURIComponent(medicineName(p))+"%0AGeneric: "+encodeURIComponent(p.generic_name||"তথ্য নেই")+"%0AStrength: "+encodeURIComponent(p.strength||"তথ্য নেই")+"%0AManufacturer: "+encodeURIComponent(p.company||"তথ্য নেই")+"%0AStock: "+encodeURIComponent(p.in_stock?"Available":"Out of stock / confirm");
+ $("productDetailContent").innerHTML=photo+'<h2>'+esc(medicineName(p))+'</h2><div class="product-detail-info">'+(info.map(esc).join("<br>")||"Medicine information")+'<br><b>Price:</b> '+(p.sale_price==null?"দাম জানতে যোগাযোগ":money(p.sale_price))+'<br><b>Status:</b> '+(p.in_stock?"In Stock":"Stock Out")+'</div><div class="detail-actions"><a href="https://wa.me/8801980706869?text='+message+'" target="_blank" rel="noopener">☏ WhatsApp-এ যোগাযোগ করুন</a>'+(p.orderable?'<button type="button" id="detailAddCart" class="add">🛒 Add to Cart</button>':'')+'<button type="button" id="detailBackBottom" class="detail-back">← Back to products</button></div>';
+ $("groupView").hidden=true;$("medicineView").hidden=true;$("productDetailView").hidden=false;window.scrollTo({top:0,behavior:"smooth"});
+ const add=$("detailAddCart");if(add)add.onclick=()=>{cart[p.id]=(cart[p.id]||0)+1;updateCart();add.textContent="✓ Added to Cart";};
+ $("detailBackBottom").onclick=closeProductDetail;
+}
+function closeProductDetail(){
+ $("productDetailView").hidden=true;
+ if(detailReturnView==="groupView"){$("groupView").hidden=false;$("medicineView").hidden=true;}
+ else{$("groupView").hidden=true;$("medicineView").hidden=false;}
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 function renderPopular(){
  const host=$("popularProducts");if(!host)return;const list=medicines.slice(0,6);
  host.innerHTML=list.length?list.map(p=>'<article class="popular-card"><div class="product-photo"></div><div class="name">'+esc(medicineName(p))+'</div><div class="meta">'+esc(p.company||"")+'</div><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"In Stock":"Out of Stock")+'</span><div class="price">'+(p.sale_price==null?"দাম জানতে যোগাযোগ":money(p.sale_price))+'</div><button class="add" '+(!p.orderable?"disabled":"")+' data-popadd="'+p.id+'">'+"🛒 Add to Cart"+'</button></article>').join(""):'<div class="empty">No medicines available.</div>';
  const cards=[...host.querySelectorAll(".popular-card")];cards.forEach((card,i)=>{const p=list[i],box=card.querySelector(".product-photo"),src=String(p.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=medicineName(p);img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{box.innerHTML=medicineArtwork(p)}});
+ host.querySelectorAll(".popular-card").forEach((card,i)=>{card.style.cursor="pointer";card.onclick=e=>{if(e.target.closest("button"))return;openProductDetail(list[i].id,"groupView")}});
  host.querySelectorAll("[data-popadd]").forEach(b=>b.onclick=()=>{const id=b.dataset.popadd,p=medicines.find(x=>x.id===id);if(p?.orderable){cart[id]=(cart[id]||0)+1;updateCart()}});
 }
 function render(){
@@ -367,6 +388,7 @@ function render(){
  // Product photos use the image URL already published by the POS; show a clean fallback if absent.
  const cards=[...$("products").querySelectorAll(".card")];
  cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{box.innerHTML=medicineArtwork(p)}card.insertBefore(box,card.firstChild)});
+ document.querySelectorAll("#products .card").forEach((card,i)=>{card.style.cursor="pointer";card.onclick=e=>{if(e.target.closest("button"))return;openProductDetail(list[i].id,"medicineView")}});
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
 }
 function updateCart(){
@@ -414,14 +436,14 @@ async function load(){
   $("products").innerHTML='<div class="empty">Could not load medicines. Check your internet connection and refresh.<br><small>'+esc(error?.message||"Unknown error")+'</small></div>';
  }
 }
-document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const action=b.dataset.nav;if(action==="home"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;window.scrollTo({top:0,behavior:"smooth"});}else if(action==="categories"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;$("groups").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="cart"){$("modal").classList.add("open");}else if(action==="orders"){$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="menu"){$("customerMenu").classList.add("open");$("customerMenu").setAttribute("aria-hidden","false");}}));
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const action=b.dataset.nav;$("productDetailView").hidden=true;if(action==="home"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;window.scrollTo({top:0,behavior:"smooth"});}else if(action==="categories"){ $("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null;$("groups").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="cart"){$("modal").classList.add("open");}else if(action==="orders"){$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"});}else if(action==="menu"){$("customerMenu").classList.add("open");$("customerMenu").setAttribute("aria-hidden","false");}}));
 $("headerCart").onclick=()=>$("modal").classList.add("open");$("headerAccount").onclick=()=>{$("customerLoginGate").classList.add("show")};$("closeCustomerMenu").onclick=()=>{$("customerMenu").classList.remove("open");$("customerMenu").setAttribute("aria-hidden","true")};$("customerMenu").onclick=e=>{if(e.target===$("customerMenu"))$("closeCustomerMenu").click()};$("menuAccount").onclick=()=>{$("closeCustomerMenu").click();let saved=null;try{saved=JSON.parse(localStorage.getItem(CUSTOMER_SESSION_KEY)||"null")}catch{}$("loginCustomerName").value=saved?.name||"";$("loginCustomerPhone").value=saved?.phone||"";$("customerLoginGate").classList.add("show")};$("menuOrders").onclick=()=>{$("closeCustomerMenu").click();$("trackOrderPanel").scrollIntoView({behavior:"smooth",block:"start"})};
 $("seeAllMedicines").onclick=()=>{activeGroup="All Medicines";$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent="All Medicines";$("activeGroupDescription").textContent="Browse all medicines available from Wahed Pharmacy.";$("search").value="";render()};
 $("homeSearch").addEventListener("input",e=>{const q=e.target.value.trim();if(q){activeGroup="All Medicines";$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent="Search Results";$("search").value=q;render()}else if(activeGroup==="All Medicines"){$("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null}});
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener("change",updatePaymentPanel));
 $("copyBkash").onclick=async()=>{try{await navigator.clipboard.writeText("01902322241");alert("bKash number copied.")}catch(e){alert("bKash নম্বর: 01902322241")}};
 $("trackOrderBtn").onclick=trackOrder;$("trackOrderRef").addEventListener("keydown",e=>{if(e.key==="Enter")trackOrder()});$("trackMobile").addEventListener("keydown",e=>{if(e.key==="Enter")trackOrder()});
-$("search").addEventListener("input",render);$("backToGroups").onclick=()=>{$("medicineView").hidden=true;$("groupView").hidden=false;activeGroup=null};$("refresh").onclick=load;
+$("search").addEventListener("input",render);$("backToGroups").onclick=()=>{$("medicineView").hidden=true;$("productDetailView").hidden=true;$("groupView").hidden=false;activeGroup=null};$("detailBack").onclick=closeProductDetail;$("refresh").onclick=load;
 $("cartBtn").onclick=()=>$("modal").classList.add("open");$("close").onclick=()=>$("modal").classList.remove("open");
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("open")});
 $("sendOrder").onclick=async()=>{
