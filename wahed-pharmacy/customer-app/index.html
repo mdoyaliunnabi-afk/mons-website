@@ -8,7 +8,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/customer-app/">
 <meta name="theme-color" content="#1559b7">
-<link rel="manifest" href="./customer-store.webmanifest?v=9">
+<link rel="manifest" href="./customer-store.webmanifest?v=10">
 <link rel="icon" href="../customer-icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./customer-icon-192.png">
 <style>
@@ -215,7 +215,7 @@ main.wrap{padding-top:13px!important}
 }
 
 
-.product-detail{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0 28px;box-shadow:0 5px 20px #173e7510}.product-detail-photo{height:220px;display:grid;place-items:center;background:#f3f7fd;border-radius:15px;margin:12px 0}.product-detail-photo img{max-width:100%;max-height:100%;object-fit:contain}.product-detail h2{font-size:22px;color:var(--checkout-ink);margin:10px 0}.product-detail-info{line-height:1.8;color:var(--checkout-ink);font-size:14px}.detail-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}.detail-actions button,.detail-actions a{display:flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:12px;text-decoration:none;font-weight:800;color:#fff;background:#168447}.detail-actions .detail-back{background:#edf3fb;color:#24415f}.medicine-art{width:78%;height:88%;min-height:68px;border-radius:12px;background:linear-gradient(145deg,#fff,var(--art-bg));border:1px solid color-mix(in srgb,var(--art-fg) 24%,white);box-shadow:0 5px 13px #173e7514;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 5px;text-align:center;color:var(--art-fg);overflow:hidden}
+.product-detail{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0 28px;box-shadow:0 5px 20px #173e7510}.product-detail-photo{height:220px;display:grid;place-items:center;background:#f3f7fd;border-radius:15px;margin:12px 0}.product-detail-photo img{max-width:100%;max-height:100%;object-fit:contain}.product-detail h2{font-size:22px;color:var(--checkout-ink);margin:10px 0}.product-detail-info{line-height:1.8;color:var(--checkout-ink);font-size:14px}.detail-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}.detail-actions button,.detail-actions a{display:flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:12px;text-decoration:none;font-weight:800;color:#fff;background:#168447}.detail-actions .detail-back{background:#edf3fb;color:#24415f}.detail-actions .detail-whatsapp{background:#168447;color:#fff;width:100%;font:inherit;font-weight:850;cursor:pointer}.medicine-art{width:78%;height:88%;min-height:68px;border-radius:12px;background:linear-gradient(145deg,#fff,var(--art-bg));border:1px solid color-mix(in srgb,var(--art-fg) 24%,white);box-shadow:0 5px 13px #173e7514;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 5px;text-align:center;color:var(--art-fg);overflow:hidden}
 .medicine-art-symbol{font-size:27px;line-height:1.1}
 .medicine-art-name{font-size:clamp(8px,2.4vw,11px);font-weight:900;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
 .medicine-art small{font-size:8px;opacity:.8;font-weight:750;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -362,10 +362,11 @@ function openProductDetail(id,fromView){
  const photo=(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src))?'<div class="product-detail-photo"><img src="'+esc(src)+'" alt="'+esc(medicineName(p))+'"></div>':'<div class="product-detail-photo">'+medicineArtwork(p)+'</div>';
  const info=[p.generic_name&&("Generic: "+p.generic_name),p.strength&&("Strength: "+p.strength),p.dosage_form&&("Form: "+p.dosage_form),p.company&&("Manufacturer: "+p.company),p.pack_size&&("Pack: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean);
  const message="আসসালামু আলাইকুম, Wahed Pharmacy। আমি এই ওষুধটি সম্পর্কে জানতে/অর্ডার করতে চাই।%0Aওষুধ: "+encodeURIComponent(medicineName(p))+"%0AGeneric: "+encodeURIComponent(p.generic_name||"তথ্য নেই")+"%0AStrength: "+encodeURIComponent(p.strength||"তথ্য নেই")+"%0AManufacturer: "+encodeURIComponent(p.company||"তথ্য নেই")+"%0AStock: "+encodeURIComponent(p.in_stock?"Available":"Out of stock / confirm");
- $("productDetailContent").innerHTML=photo+'<h2>'+esc(medicineName(p))+'</h2><div class="product-detail-info">'+(info.map(esc).join("<br>")||"Medicine information")+'<br><b>Price:</b> '+(p.sale_price==null?"দাম জানতে যোগাযোগ":money(p.sale_price))+'<br><b>Status:</b> '+(p.in_stock?"In Stock":"Stock Out")+'</div><div class="detail-actions"><a href="https://wa.me/8801980706869?text='+message+'" target="_blank" rel="noopener">☏ WhatsApp-এ যোগাযোগ করুন</a>'+(p.orderable?'<button type="button" id="detailAddCart" class="add">🛒 Add to Cart</button>':'')+'<button type="button" id="detailBackBottom" class="detail-back">← Back to products</button></div>';
+ $("productDetailContent").innerHTML=photo+'<h2>'+esc(medicineName(p))+'</h2><div class="product-detail-info">'+(info.map(esc).join("<br>")||"Medicine information")+'<br><b>Price:</b> '+(p.sale_price==null?"দাম জানতে যোগাযোগ":money(p.sale_price))+'<br><b>Status:</b> '+(p.in_stock?"In Stock":"Stock Out")+'</div><div class="detail-actions"><button type="button" id="detailWhatsApp" class="detail-whatsapp">☏ WhatsApp-এ যোগাযোগ করুন</button>'+(p.orderable?'<button type="button" id="detailAddCart" class="add">🛒 Add to Cart</button>':'')+'<button type="button" id="detailBackBottom" class="detail-back">← Back to products</button></div>';
  $("groupView").hidden=true;$("medicineView").hidden=true;$("productDetailView").hidden=false;window.scrollTo({top:0,behavior:"smooth"});
+ const wa=$("detailWhatsApp");if(wa)wa.onclick=()=>{const url="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("আসসালামু আলাইকুম, Wahed Pharmacy। আমি এই ওষুধটি সম্পর্কে জানতে/অর্ডার করতে চাই।\nওষুধ: "+medicineName(p)+"\nGeneric: "+(p.generic_name||"তথ্য নেই")+"\nStrength: "+(p.strength||"তথ্য নেই")+"\nManufacturer: "+(p.company||"তথ্য নেই")+"\nStock: "+(p.in_stock?"Available":"Out of stock / confirm"));window.location.assign(url);};
  const add=$("detailAddCart");if(add)add.onclick=()=>{cart[p.id]=(cart[p.id]||0)+1;updateCart();add.textContent="✓ Added to Cart";};
- $("detailBackBottom").onclick=closeProductDetail;
+ const back=$("detailBackBottom");if(back)back.onclick=closeProductDetail;
 }
 function closeProductDetail(){
  $("productDetailView").hidden=true;
@@ -377,7 +378,7 @@ function renderPopular(){
  const host=$("popularProducts");if(!host)return;const list=medicines.slice(0,6);
  host.innerHTML=list.length?list.map(p=>'<article class="popular-card"><div class="product-photo"></div><div class="name">'+esc(medicineName(p))+'</div><div class="meta">'+esc(p.company||"")+'</div><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"In Stock":"Out of Stock")+'</span><div class="price">'+(p.sale_price==null?"দাম জানতে যোগাযোগ":money(p.sale_price))+'</div><button class="add" '+(!p.orderable?"disabled":"")+' data-popadd="'+p.id+'">'+"🛒 Add to Cart"+'</button></article>').join(""):'<div class="empty">No medicines available.</div>';
  const cards=[...host.querySelectorAll(".popular-card")];cards.forEach((card,i)=>{const p=list[i],box=card.querySelector(".product-photo"),src=String(p.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=medicineName(p);img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{box.innerHTML=medicineArtwork(p)}});
- host.querySelectorAll(".popular-card").forEach((card,i)=>{card.style.cursor="pointer";card.onclick=e=>{if(e.target.closest("button"))return;openProductDetail(list[i].id,"groupView")}});
+ host.querySelectorAll(".popular-card").forEach((card,i)=>{card.style.cursor="pointer";card.setAttribute("role","button");card.setAttribute("tabindex","0");card.onclick=e=>{if(e.target.closest("button"))return;openProductDetail(list[i].id,"groupView")};card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openProductDetail(list[i].id,"groupView")}}});
  host.querySelectorAll("[data-popadd]").forEach(b=>b.onclick=()=>{const id=b.dataset.popadd,p=medicines.find(x=>x.id===id);if(p?.orderable){cart[id]=(cart[id]||0)+1;updateCart()}});
 }
 function render(){
@@ -388,7 +389,7 @@ function render(){
  // Product photos use the image URL already published by the POS; show a clean fallback if absent.
  const cards=[...$("products").querySelectorAll(".card")];
  cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{box.innerHTML=medicineArtwork(p)}card.insertBefore(box,card.firstChild)});
- document.querySelectorAll("#products .card").forEach((card,i)=>{card.style.cursor="pointer";card.onclick=e=>{if(e.target.closest("button"))return;openProductDetail(list[i].id,"medicineView")}});
+ document.querySelectorAll("#products .card").forEach((card,i)=>{card.style.cursor="pointer";card.setAttribute("role","button");card.setAttribute("tabindex","0");card.onclick=e=>{if(e.target.closest("button"))return;openProductDetail(list[i].id,"medicineView")};card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openProductDetail(list[i].id,"medicineView")}}});
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
 }
 function updateCart(){
@@ -519,7 +520,7 @@ if (wahedInstallButton) {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=9", { scope: "./", updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register("./store-app-sw.js?v=10", { scope: "./", updateViaCache: "none" });
       await navigator.serviceWorker.ready;
       await registration.update();
       if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
