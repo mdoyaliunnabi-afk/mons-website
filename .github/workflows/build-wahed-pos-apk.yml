@@ -25,6 +25,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Read app version
+        id: version
+        run: |
+          VERSION=$(sed -n "s/.*versionName '\\([^']*\\)'.*/\\1/p" wahed-pos-android/app/build.gradle)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build APK
         working-directory: wahed-pos-android
         run: gradle assembleDebug --no-daemon
@@ -39,9 +44,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="wahed-pos-v1.0.0"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" WahedPharmacyPOS.apk --clobber
-          else
-            gh release create "$TAG" WahedPharmacyPOS.apk --title "Wahed Pharmacy POS Android App" --notes "Android APK wrapper for the private Wahed Pharmacy POS web app."
-          fi
+          TAG="wahed-pos-v${{ steps.version.outputs.version }}"
+          gh release create "$TAG" WahedPharmacyPOS.apk --title "Wahed Pharmacy POS $TAG" --notes "Android APK wrapper for Wahed Pharmacy POS."
