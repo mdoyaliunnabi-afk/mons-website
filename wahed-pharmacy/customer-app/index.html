@@ -341,7 +341,7 @@ function setAuthError(message){$("loginError").textContent=message||""}
 function fillAuthForm(meta={},phone="",email=""){
  $("loginCustomerName").value=meta.full_name||meta.name||"";
  $("loginCustomerPhone").value=phone||meta.phone||"";
- $("loginCustomerEmail").value=email||meta.email||";
+ $("loginCustomerEmail").value=email||meta.email||"";
  $("loginVillage").value=meta.village||"";
  $("loginArea").value=meta.area||"";
  $("loginUpazila").value=meta.upazila||"";
@@ -371,7 +371,7 @@ async function showCustomerLogin(){
   const u=session.user,meta=u.user_metadata||{};fillAuthForm(meta,meta.phone||"",u.email||"");
   $("profileSummary").textContent=(meta.full_name||"Customer")+" · "+(meta.phone||"")+" · "+(u.email||"")+" · "+[meta.village,meta.area,meta.upazila,meta.district].filter(Boolean).join(", ");
   $("customerName").value=meta.full_name||"";$("customerPhone").value=meta.phone||"";
-  $("customerLoginGate").classList.remove("show");localStorage.setItem(CUSTOMER_SESSION_KEY,JSON.stringify({name:meta.full_name||"",phone:u.phone||""}));return;
+  $("customerLoginGate").classList.remove("show");localStorage.setItem(CUSTOMER_SESSION_KEY,JSON.stringify({name:meta.full_name||"",phone:meta.phone||""}));return;
  }
  $("customerLoginGate").classList.add("show");setAuthMode("signup");
 }
@@ -404,10 +404,10 @@ $("customerLoginBtn").addEventListener("click",async()=>{
  finally{btn.disabled=false;if(customerAuthMode==="signup")btn.textContent="Create Account";else if(customerAuthMode==="login")btn.textContent="Log In"}
 });
 $("authModeToggle").onclick=()=>{setAuthMode(customerAuthMode==="signup"?"login":"signup");$("loginCustomerPassword").value="";$("loginCustomerPassword2").value=""};
-$("editCustomerProfile").onclick=()=>{customerProfileEdit=true;setAuthMode("profile");$("authFields").hidden=false;$("profileActions").hidden=true;$("customerLoginBtn").hidden=false;$("customerLoginBtn").textContent="Save Changes";$("loginCustomerName").readOnly=false;$("loginCustomerEmail").readOnly=false;$("authAddressFields").hidden=false};
+$("editCustomerProfile").onclick=()=>{customerProfileEdit=true;setAuthMode("profile");$("authFields").hidden=false;$("profileActions").hidden=true;$("customerLoginBtn").hidden=false;$("customerLoginBtn").textContent="Save Changes";$("loginCustomerName").readOnly=false;$("loginCustomerEmail").readOnly=true;$("authAddressFields").hidden=false};
 $("logoutCustomer").onclick=async()=>{await db.auth.signOut();localStorage.removeItem(CUSTOMER_SESSION_KEY);setAuthMode("signup");fillAuthForm();$("customerLoginGate").classList.add("show")};
 $("closeAuthGate").onclick=()=>{$("customerLoginGate").classList.remove("show")};
-$("headerAccount").onclick=async()=>{const {data:{session}}=await db.auth.getSession();if(session?.user){const u=session.user;fillAuthForm(u.user_metadata||{},u.phone||"");$("profileSummary").textContent=(u.user_metadata?.full_name||"Customer")+" · "+(u.phone||"");$("customerLoginGate").classList.add("show");setAuthMode("profile")}else{setAuthMode("signup");$("customerLoginGate").classList.add("show")}};
+$("headerAccount").onclick=async()=>{const {data:{session}}=await db.auth.getSession();if(session?.user){const u=session.user;fillAuthForm(u.user_metadata||{},u.user_metadata?.phone||"",u.email||"");$("profileSummary").textContent=(u.user_metadata?.full_name||"Customer")+" · "+(u.user_metadata?.phone||"")+" · "+(u.email||"");$("customerLoginGate").classList.add("show");setAuthMode("profile")}else{setAuthMode("signup");$("customerLoginGate").classList.add("show")}};
 $("menuAccount").onclick=async()=>{$("closeCustomerMenu").click();$("headerAccount").click()};
 db?.auth.onAuthStateChange((_event,session)=>{if(session?.user){const m=session.user.user_metadata||{};$("customerName").value=m.full_name||"";$("customerPhone").value=session.user.phone||""}});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
