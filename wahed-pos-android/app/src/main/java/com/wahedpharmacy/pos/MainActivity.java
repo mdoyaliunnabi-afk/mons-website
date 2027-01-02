@@ -200,12 +200,36 @@ public class MainActivity extends Activity {
     }
 
     private void startNativePrint(WebView source, String title) {
-        try {
-            PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
-            String jobName = (title == null || title.trim().isEmpty()) ? "Wahed Pharmacy" : title;
-            printManager.print(jobName, source.createPrintDocumentAdapter(jobName), null);
-        } catch (Exception e) {
-            Toast.makeText(this, "Print চালু করা যায়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        if (source == null || isFinishing() || isDestroyed()) {
+            Toast.makeText(this, "Print page পাওয়া যায়নি। আবার চেষ্টা করুন।", Toast.LENGTH_LONG).show();
+            return;
+        }
+        final String jobName = (title == null || title.trim().isEmpty()) ? "Wahed Pharmacy" : title;
+        final Handler handler = new Handler(Looper.getMainLooper());
+        final boolean[] started = {false};
+        Runnable launchPrint = () -> {
+            if (started[0]) return;
+            started[0] = true;
+            if (isFinishing() || isDestroyed()) return;
+            try {
+                PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (printManager == null) throw new IllegalStateException("Print service পাওয়া যায়নি");
+                printManager.print(jobName, source.createPrintDocumentAdapter(jobName), null);
+            } catch (Exception e) {
+                Toast.makeText(this, "Print চালু করা যায়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        };
+        // Wait until the popup/report WebView has actually drawn its latest content.
+        // This prevents Android's print adapter from capturing a blank or stale page.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                source.postVisualStateCallback(1L, requestId -> handler.postDelayed(launchPrint, 250));
+                handler.postDelayed(launchPrint, 1800);
+            } catch (Exception e) {
+                handler.postDelayed(launchPrint, 500);
+            }
+        } else {
+            handler.postDelayed(launchPrint, 500);
         }
     }
 
