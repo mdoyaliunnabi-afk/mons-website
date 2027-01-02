@@ -214,6 +214,12 @@ main.wrap{padding-top:13px!important}
   #medicineView .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
+
+.medicine-art{width:78%;height:88%;min-height:68px;border-radius:12px;background:linear-gradient(145deg,#fff,var(--art-bg));border:1px solid color-mix(in srgb,var(--art-fg) 24%,white);box-shadow:0 5px 13px #173e7514;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 5px;text-align:center;color:var(--art-fg);overflow:hidden}
+.medicine-art-symbol{font-size:27px;line-height:1.1}
+.medicine-art-name{font-size:clamp(8px,2.4vw,11px);font-weight:900;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+.medicine-art small{font-size:8px;opacity:.8;font-weight:750;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popular-card .medicine-art{width:85%;height:85%;min-height:48px}.popular-card .medicine-art-symbol{font-size:20px}.popular-card .medicine-art-name{font-size:8px}
 </style>
 </head>
 <body>
@@ -338,10 +344,19 @@ function renderGroups(){
  $("groups").innerHTML=names.length?names.map(g=>'<button class="group-card" type="button" data-group="'+esc(g)+'"><span class="group-icon">'+groupIcon(g)+'</span><strong>'+esc(g)+'</strong><small>'+counts[g]+' '+(counts[g]===1?"medicine":"medicines")+'</small></button>').join(""):'<div class="empty">No medicines are available yet.</div>';
  document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.group;$("groupView").hidden=true;$("medicineView").hidden=false;$("activeGroupTitle").textContent=activeGroup;$("activeGroupDescription").textContent="All "+activeGroup.toLowerCase()+" available from Wahed Pharmacy.";$("search").value="";render()});
 }
+
+function medicineArtwork(p){
+ const palette=["#e8f2ff|#2468bd","#e9f8ef|#17834d","#fff3e5|#c47719","#f2edff|#7650b8","#e8f7f8|#16818b","#fff0f2|#c34c67"];
+ const key=String(p?.name||"medicine");let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;
+ const colors=palette[hash%palette.length].split("|"),form=String(p?.dosage_form||"").toLowerCase();
+ const symbol=/syrup|suspension|liquid/.test(form)?"🧴":/injection/.test(form)?"💉":/drop/.test(form)?"💧":/cream|gel|ointment/.test(form)?"🧴":/capsule/.test(form)?"💊":/inhal/.test(form)?"🌬️":/powder/.test(form)?"🧂":"▦";
+ return '<div class="medicine-art" style="--art-bg:'+colors[0]+';--art-fg:'+colors[1]+'"><span class="medicine-art-symbol">'+symbol+'</span><span class="medicine-art-name">'+esc(medicineName(p))+'</span><small>'+esc(p?.strength||p?.dosage_form||"MEDICINE")+'</small></div>';
+}
+
 function renderPopular(){
  const host=$("popularProducts");if(!host)return;const list=medicines.slice(0,6);
  host.innerHTML=list.length?list.map(p=>'<article class="popular-card"><div class="product-photo"></div><div class="name">'+esc(medicineName(p))+'</div><div class="meta">'+esc(p.company||"")+'</div><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"In Stock":"Out of Stock")+'</span><div class="price">'+(p.sale_price==null?"দাম জানতে যোগাযোগ":money(p.sale_price))+'</div><button class="add" '+(!p.orderable?"disabled":"")+' data-popadd="'+p.id+'">'+"🛒 Add to Cart"+'</button></article>').join(""):'<div class="empty">No medicines available.</div>';
- const cards=[...host.querySelectorAll(".popular-card")];cards.forEach((card,i)=>{const p=list[i],box=card.querySelector(".product-photo"),src=String(p.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=medicineName(p);img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const icon=document.createElement("span");icon.className="product-placeholder";icon.textContent="💊";box.appendChild(icon)}});
+ const cards=[...host.querySelectorAll(".popular-card")];cards.forEach((card,i)=>{const p=list[i],box=card.querySelector(".product-photo"),src=String(p.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=medicineName(p);img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{box.innerHTML=medicineArtwork(p)}});
  host.querySelectorAll("[data-popadd]").forEach(b=>b.onclick=()=>{const id=b.dataset.popadd,p=medicines.find(x=>x.id===id);if(p?.orderable){cart[id]=(cart[id]||0)+1;updateCart()}});
 }
 function render(){
@@ -351,7 +366,7 @@ function render(){
  $("products").innerHTML=list.length?list.map(p=>'<article class="card"><span class="pill '+(p.in_stock?"":"out")+'">'+(p.in_stock?"In Stock":"Stock Out")+'</span><div class="name">'+esc(medicineName(p))+'</div><div class="meta">'+[p.generic_name&&("Generic: "+p.generic_name),p.strength&&("Strength: "+p.strength),p.dosage_form&&("Form: "+p.dosage_form),p.company&&("Manufacturer: "+p.company),p.pack_size&&("Pack: "+p.pack_size+" "+(p.pack_unit||""))].filter(Boolean).map(esc).join("<br>")+'</div><div class="bottom"><div><div class="price">'+(p.sale_price==null?"দাম জানতে যোগাযোগ":money(p.sale_price))+'</div><div class="meta">'+(p.in_stock?"Available: "+Number(p.available_quantity).toLocaleString("en-US"):"Currently unavailable")+'</div></div><button class="add" '+(!p.orderable?"disabled":"")+' data-add="'+p.id+'">Add to cart</button></div></article>').join(""):'<div class="empty">No medicines found. Try another search.</div>';
  // Product photos use the image URL already published by the POS; show a clean fallback if absent.
  const cards=[...$("products").querySelectorAll(".card")];
- cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{const fallback=document.createElement("span");fallback.className="product-placeholder";const form=String(p?.dosage_form||"").toLowerCase();fallback.textContent=/syrup|liquid/.test(form)?"🧴":/oil/.test(form)?"💧":/powder/.test(form)?"🧂":"💊";box.appendChild(fallback)}card.insertBefore(box,card.firstChild)});
+ cards.forEach((card,i)=>{const p=list[i];const box=document.createElement("div");box.className="product-photo";const src=String(p?.image_url||"");if(/^https:\/\//i.test(src)||/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src)){const img=document.createElement("img");img.src=src;img.alt=p.name||"Medicine";img.loading="lazy";img.onerror=()=>img.remove();box.appendChild(img)}else{box.innerHTML=medicineArtwork(p)}card.insertBefore(box,card.firstChild)});
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;updateCart()});
 }
 function updateCart(){
