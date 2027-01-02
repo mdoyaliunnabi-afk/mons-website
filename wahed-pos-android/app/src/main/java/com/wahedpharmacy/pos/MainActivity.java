@@ -322,8 +322,11 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
             .setTitle("নতুন আপডেট পাওয়া গেছে")
             .setMessage("Wahed Pharmacy POS-এর নতুন সংস্করণ " + version + " পাওয়া গেছে। এখন আপডেট করবেন?")
-            .setPositiveButton("এখন আপডেট করুন", (dialog, which) ->
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))))
+            .setPositiveButton("এখন আপডেট করুন", (dialog, which) -> {
+                getSharedPreferences("wahed_update_prefs", MODE_PRIVATE)
+                    .edit().putString("dismissed_update_version", version).apply();
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)));
+            })
             .setNegativeButton("পরে", (dialog, which) ->
                 getSharedPreferences("wahed_update_prefs", MODE_PRIVATE)
                     .edit().putString("dismissed_update_version", version).apply())
