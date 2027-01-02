@@ -171,6 +171,15 @@ public class MainActivity extends Activity {
         configureWebView(popupWebView);
         popupDialog = new Dialog(this);
         popupDialog.setContentView(popupWebView);
+        popupDialog.setCancelable(true);
+        popupDialog.setCanceledOnTouchOutside(false);
+        popupDialog.setOnKeyListener((dialog, keyCode, event) -> {
+            if (keyCode == android.view.KeyEvent.KEYCODE_BACK && event.getAction() == android.view.KeyEvent.ACTION_UP) {
+                closePopupWindow();
+                return true;
+            }
+            return false;
+        });
         popupDialog.setOnDismissListener(d -> {
             if (popupWebView != null) {
                 popupWebView.stopLoading();
@@ -214,6 +223,22 @@ public class MainActivity extends Activity {
         webView.clearCache(false);
         webView.loadUrl("https://mdoyaliunnabi-afk.github.io/mons-website/wahed-pharmacy/");
         checkForApkUpdate();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK &&
+            event.getAction() == android.view.KeyEvent.ACTION_UP) {
+            if (popupDialog != null && popupDialog.isShowing()) {
+                closePopupWindow();
+                return true;
+            }
+            if (webView != null && webView.canGoBack()) {
+                webView.goBack();
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     @Override
