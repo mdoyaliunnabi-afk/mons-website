@@ -1600,7 +1600,29 @@ function addPagePdfActions(view){
     pagebreak:{mode:["css","legacy"],avoid:["tr","thead","h2","h3"]}
    }).from(capture).save();
    msg("PDF তৈরি ও ডাউনলোড হয়েছে।");
-  }catch(e){msg("PDF তৈরি হয়নি: "+(e&&e.message||e),true)}
+  }catch(e){
+   try{
+    if(!(window.jspdf&&window.jspdf.jsPDF)){
+     await loadPdfLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js");
+    }
+    if(!(window.jspdf&&window.jspdf.jsPDF))throw e;
+    const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
+    const pageText=(view.innerText||"").replace(/\\n{3,}/g,"\\n\\n").trim();
+    const lines=doc.splitTextToSize(pageText||("Wahed Pharmacy - "+page+"\\nNo data available"),180);
+    doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("Wahed Pharmacy",14,16);
+    doc.setFont("helvetica","normal");doc.setFontSize(9);
+    let y=24;
+    lines.forEach(line=>{if(y>282){doc.addPage();y=14}doc.text(String(line),14,y);y+=5});
+    const blob=doc.output("blob");
+    if(window.WahedAndroid&&typeof window.WahedAndroid.savePdf==="function"){
+     const reader=new FileReader();reader.onload=()=>{const data=String(reader.result||"").split(",")[1]||"";window.WahedAndroid.savePdf(data,"wahed-pharmacy-"+String(page).toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf")};
+     reader.readAsDataURL(blob);
+    }else{
+     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="wahed-pharmacy-"+String(page).toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+    msg("PDF তৈরি হয়েছে।");
+   }catch(fallbackError){msg("PDF তৈরি হয়নি: "+(fallbackError&&fallbackError.message||e&&e.message||e),true)}
+  }
   finally{if(capture)capture.remove();btn.disabled=false;btn.textContent="⬇ Save PDF"}
  };
 }
@@ -3275,7 +3297,7 @@ function generateCustomReport(){
  m.textContent='রিপোর্ট তৈরি হয়েছে: '+from+' থেকে '+to;m.className='muted';
  out.innerHTML='<div class="panel"><h3>Wahed Pharmacy — Custom Date Report</h3><p>'+from+' থেকে '+to+'</p>'+(missingCost.length?'<div class="alert">সতর্কতা: '+missingCost.length+'টি বিক্রিত পণ্যের ক্রয়মূল্য নেই। লাভের হিসাব অসম্পূর্ণ হতে পারে।</div>':'')+'<div class="grid">'+[['Total Sales',money(st)],['Received',money(sp)],['Sales Due (Period)',money(Math.max(0,st-sp))],['COGS',money(cogs)],['Gross Profit / Loss',money(gross)],['Purchases',money(pt)],['Expenses',money(et)],['Net Profit / Loss',money(net)]].map(x=>'<div class="stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><h3>Sales ('+ss.length+')</h3>'+table(['Date','Customer','Total','Paid','Due'],ss.map(s=>[fmt(s.sold_at),esc(s.customer_name||'Walk-in'),money(s.total),money(s.paid),money(Number(s.total)-Number(s.paid))]))+'<h3>Purchases ('+pp.length+')</h3>'+table(['Date','Invoice','Total','Paid','Due'],pp.map(p=>[fmt(p.purchased_at),esc(p.invoice_no||'—'),money(p.total),money(p.paid),money(Number(p.total)-Number(p.paid))]))+'<h3>Expenses ('+ee.length+')</h3>'+table(['Date','Expense','Amount'],ee.map(e=>[fmt(e.expense_date),esc(e.title),money(e.amount)]))+'</div><div class="actions"><button type="button" onclick="printCustomReport()">Download Custom Report PDF</button></div>';
 }
-function printCustomReport(){if(!customReportData)return;window.print()}
+function printCustomReport(){if(window.WahedAndroid&&typeof window.WahedAndroid.printPage==="function"){window.WahedAndroid.printPage("Wahed Pharmacy Custom Date Report");return}window.print()}
 function exportCustomReportCSV(){
  if(!customReportData)return;const d=customReportData,rows=[['Wahed Pharmacy Custom Date Report',d.from+' to '+d.to],['Summary','Amount'],['Total Sales',d.st],['Received',d.sp],['Customer Due',d.st-d.sp],['Purchases',d.pt],['Expenses',d.et],['Net Profit / Loss',d.net],[],['Sales','Date','Customer','Total','Paid','Due'],...d.ss.map(s=>['Sale',s.sold_at,s.customer_name||'Walk-in',s.total,s.paid,Number(s.total)-Number(s.paid)]),[],['Purchases','Date','Invoice','Total','Paid','Due'],...d.pp.map(p=>['Purchase',p.purchased_at,p.invoice_no||'',p.total,p.paid,Number(p.total)-Number(p.paid)]),[],['Expenses','Date','Title','Amount'],...d.ee.map(e=>['Expense',e.expense_date,e.title,e.amount])];
  const csv='\\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\\r\\n');downloadFile('wahed-custom-report-'+d.from+'-to-'+d.to+'.csv',csv,'text/csv;charset=utf-8');
